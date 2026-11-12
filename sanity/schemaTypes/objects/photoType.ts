@@ -29,7 +29,7 @@ export const photoType = defineType({
       name: "alt",
       title: "Alternatieve tekst",
       description:
-        "Beschrijf de foto voor zoekmachines en schermlezers. Beheerd in alle talen, hergebruikt overal.",
+        "Korte beschrijving van wat op de foto staat, voor Google en schermlezers (niet zichtbaar). Eén keer per foto; geldt overal waar de foto gebruikt wordt.",
       type: "internationalizedArrayString",
       validation: (rule) =>
         rule.custom((alt) =>
@@ -39,7 +39,7 @@ export const photoType = defineType({
     defineField({
       name: "credit",
       title: "Credit",
-      description: "Optioneel — fotograaf of bronvermelding.",
+      description: "Optioneel, intern: fotograaf of bron. Niet zichtbaar op de site.",
       type: "string",
     }),
   ],

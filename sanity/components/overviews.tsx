@@ -1,0 +1,375 @@
+"use client";
+
+import {
+  BasketIcon,
+  BlockquoteIcon,
+  CaseIcon,
+  CommentIcon,
+  DocumentIcon,
+  EnvelopeIcon,
+  HelpCircleIcon,
+  HomeIcon,
+  ImageIcon,
+  ImagesIcon,
+  LinkIcon,
+  MenuIcon,
+  OlistIcon,
+  PackageIcon,
+  SearchIcon,
+  StarIcon,
+  ThListIcon,
+  UserIcon,
+} from "@sanity/icons";
+import { HOME, SERVICES, SETTINGS, list, overviewInput, photo, text, there, type Section } from "./PageOverview";
+
+/* The website, page by page, from top to bottom: which field fills which part.
+   Keep in sync with components/landing/LandingApp.tsx and
+   components/service/ServicePageApp.tsx (section order) and sanity/lib/queries.ts. */
+
+const footer: Section = {
+  title: "Footer",
+  icon: ThListIcon,
+  where: "Helemaal onderaan elke pagina: naam + zin, links, contact, BTW/bank, copyright.",
+  spots: [
+    there("Zin onder de naam", SETTINGS, "footer.tagline"),
+    there("Links", SETTINGS, "nav.uitvaart"),
+    there("Contact & BTW", SETTINGS, "business.phoneDisplay"),
+    there("Copyright", SETTINGS, "footer.rights"),
+  ],
+};
+
+const seo = (fallback: string): Section => ({
+  title: "Google & delen",
+  icon: SearchIcon,
+  optional: true,
+  where: `Niet zichtbaar op de pagina: hoe ze in Google en bij delen (WhatsApp, Facebook) verschijnt. Leeg = ${fallback}.`,
+  spots: [text("Titel in Google", "seo.metaTitle"), text("Beschrijving", "seo.metaDescription"), photo("Foto bij delen", "seo.ogImage")],
+});
+
+/* ---------- Homepagina (/nl) ---------- */
+
+const HOME_SECTIONS: Section[] = [
+  {
+    title: "Bovenbalk & zijmenu",
+    icon: MenuIcon,
+    where: "Logo, talen en licht/donker bovenaan; het zijmenu dat meescrolt. Labels gelden voor de hele site.",
+    spots: [
+      there("Zijmenu: Werk", SETTINGS, "ui.railWork"),
+      there("Filosofie", SETTINGS, "nav.filosofie"),
+      there("Diensten", SETTINGS, "ui.railServices"),
+      there("Traject", SETTINGS, "ui.railProcess"),
+      there("Contact", SETTINGS, "nav.contact"),
+    ],
+  },
+  {
+    title: "1. Eerste scherm",
+    icon: StarIcon,
+    where: "Het eerste wat je ziet: kleine regel, grote titel op twee regels, tekst, scroll-hint.",
+    spots: [
+      text("Kleine regel", "hero.overline"),
+      text("Titel regel 1", "hero.titleLine1"),
+      text("Titel regel 2", "hero.titleLine2"),
+      text("Tekst", "hero.sub"),
+      text("Scroll-hint", "hero.cue"),
+    ],
+  },
+  {
+    title: "2. Fotogalerij",
+    icon: ImagesIcon,
+    where: "Drie foto's naast elkaar; de middelste wordt groot bij het scrollen en er verschijnt een grote zin over. Daaronder de namen van de diensten.",
+    spots: [
+      there("Kleine regel", SETTINGS, "ui.showcaseHeading"),
+      list("3 foto's", "showcase"),
+      text("Grote zin over de foto's", "philosophy.pull"),
+      ...SERVICES.map((s) => there(`Naam ${s.title}`, s, "name")),
+    ],
+  },
+  {
+    title: "3. Filosofie",
+    icon: UserIcon,
+    where: "Wie je bent: grote inleiding, je portret, tekst en je naam + beroep.",
+    spots: [
+      text("Kleine regel", "philosophy.overline"),
+      text("Grote inleiding", "philosophy.lead"),
+      photo("Portret", "philosophy.portrait"),
+      text("Tekst", "philosophy.body"),
+      there("Naam & beroep", SETTINGS, "business.siteName"),
+    ],
+  },
+  {
+    title: "4. Dienst-rijen",
+    icon: LinkIcon,
+    where: "Drie rijen onder elkaar (Uitvaart, Portret, Huwelijk): tekst links, foto rechts, knop naar de dienstpagina. De teksten staan in het document van elke dienst.",
+    spots: [
+      ...SERVICES.map((s) => there(`Tekst ${s.title}`, s, "landing.title")),
+      list("Foto's", "showcase"),
+      there("Knop", SETTINGS, "ui.serviceCta"),
+    ],
+  },
+  {
+    title: "5. Extra galerij",
+    icon: ImageIcon,
+    optional: true,
+    where: "Een rij extra foto's na de dienst-rijen. Leeg = dit deel wordt niet getoond.",
+    spots: [list("Foto's", "gallery")],
+  },
+  {
+    title: "6. Traject",
+    icon: OlistIcon,
+    where: "Hoe een samenwerking verloopt: titel, tekst en de stappen naast elkaar.",
+    spots: [text("Kleine regel", "process.overline"), text("Titel", "process.title"), text("Tekst", "process.note"), list("Stappen", "process.steps")],
+  },
+  {
+    title: "7. Slot",
+    icon: BlockquoteIcon,
+    where: "Het grote statement onderaan, met een regel en een knop eronder.",
+    spots: [
+      text("Kleine regel", "closing.overline"),
+      text("Statement", "closing.statement"),
+      text("Regel eronder", "closing.sub"),
+      text("Knop", "hero.cta"),
+    ],
+  },
+  {
+    title: "8. Contact",
+    icon: CommentIcon,
+    where: "Titel, tekst, knoppen Bel/Mail en de lijst telefoon/e-mail/adres/Instagram. Geldt voor de hele site.",
+    spots: [
+      there("Titel & tekst", SETTINGS, "contactSection.title"),
+      there("Knoppen", SETTINGS, "contactSection.callBtn"),
+      there("Nummer, e-mail, adres", SETTINGS, "business.phoneDisplay"),
+    ],
+  },
+  footer,
+  seo("de standaard uit Op elke pagina"),
+];
+
+/* ---------- Dienstpagina (/nl/diensten/<slug>) ---------- */
+
+const serviceSections = (doc: Record<string, unknown>): Section[] => {
+  const id = String(doc._id ?? "").replace(/^drafts\./, "");
+  const others = SERVICES.filter((s) => s.id !== id);
+  return [
+    {
+      title: "Bovenbalk",
+      icon: MenuIcon,
+      where: "Terug-link linksboven, talen en licht/donker. Geldt voor alle diensten.",
+      spots: [there("Terug-link", SETTINGS, "ui.spBack")],
+    },
+    {
+      title: "1. Eerste scherm",
+      icon: StarIcon,
+      where: "Klein label, grote titel op twee regels, tekst en de grote foto. De opmaak kies je zelf.",
+      spots: [
+        text("Klein label", "page.crumb"),
+        text("Opmaak", "page.heroVariant"),
+        text("Kleine regel", "page.head.overline"),
+        text("Titel regel 1", "page.head.titleLine1"),
+        text("Titel regel 2", "page.head.titleLine2"),
+        text("Tekst", "page.head.sub"),
+        photo("Grote foto", "page.head.fig.image"),
+      ],
+    },
+    {
+      title: "2. Waarom",
+      icon: BlockquoteIcon,
+      where: "Waarom deze dienst: inleiding, alinea's, een groot citaat en een foto.",
+      spots: [
+        text("Kleine regel", "page.why.overline"),
+        text("Inleiding", "page.why.lead"),
+        list("Alinea's", "page.why.paragraphs"),
+        text("Citaat", "page.why.pull"),
+        photo("Foto", "page.why.fig.image"),
+      ],
+    },
+    {
+      title: "3. Werkwijze",
+      icon: OlistIcon,
+      where: "Hoe het verloopt: titel, tekst en de stappen.",
+      spots: [text("Kleine regel", "page.how.overline"), text("Titel", "page.how.title"), text("Tekst", "page.how.note"), list("Stappen", "page.how.steps")],
+    },
+    {
+      title: "4. Het stuk",
+      icon: PackageIcon,
+      where: "Wat de klant krijgt: foto met label, titel, tekst en een genummerde lijst kenmerken.",
+      spots: [
+        text("Kleine regel", "page.piece.overline"),
+        text("Titel", "page.piece.title"),
+        text("Tekst", "page.piece.body"),
+        list("Kenmerken", "page.piece.specs"),
+        text("Label op foto", "page.piece.resultValue"),
+        photo("Foto", "page.piece.fig.image"),
+      ],
+    },
+    {
+      title: "5. Galerij",
+      icon: ImagesIcon,
+      where: "Vier foto's: A, B, C zijn de foto's van Eerste scherm, Waarom en Het stuk; D kies je apart. Titel en tekst gelden voor alle diensten.",
+      spots: [
+        there("Titel & tekst", SETTINGS, "ui.spGalleryTitle"),
+        photo("Kader D", "page.galleryImage"),
+        there("Onderschriften", SETTINGS, "ui.navWhy"),
+      ],
+    },
+    {
+      title: "6. Formules",
+      icon: BasketIcon,
+      where: "De formules als kaarten met prijs en knop; eventueel een optie (leren boek) en een nota eronder.",
+      spots: [
+        text("Kleine regel", "page.packages.overline"),
+        text("Titel", "page.packages.title"),
+        text("Tekst", "page.packages.note"),
+        list("Formules", "page.packages.items"),
+        text("Prijs", "page.packages.priceNote"),
+        there("Badge & knop", SETTINGS, "ui.spPopular"),
+      ],
+    },
+    {
+      title: "7. Vragen",
+      icon: HelpCircleIcon,
+      where: "Veelgestelde vragen om open te klappen (ook in Google).",
+      spots: [text("Kleine regel", "page.faq.overline"), text("Titel", "page.faq.title"), list("Vragen", "page.faq.items")],
+    },
+    {
+      title: "8. Aanvraag",
+      icon: EnvelopeIcon,
+      optional: true,
+      where: "Onderaan: titel, tekst, het formulier (één vraag per scherm) en de knoppen Bel/Mail. Leeg = de standaardvragen en -teksten.",
+      spots: [
+        text("Kleine regel", "contactForm.overline"),
+        text("Titel", "contactForm.title"),
+        text("Tekst", "contactForm.intro"),
+        list("Vragen", "contactForm.steps"),
+        text("Knoppen in het formulier", "contactForm.nextLabel"),
+        there("Bel / Mail", SETTINGS, "contactSection.callBtn"),
+      ],
+    },
+    {
+      title: "9. Andere diensten",
+      icon: LinkIcon,
+      where: "Twee kaartjes naar de andere diensten. Elk kaartje komt uit het document van die dienst (tab “Kaartje bij andere diensten”).",
+      spots: [there("Kleine regel", SETTINGS, "ui.spCross"), ...others.map((s) => there(`Kaartje ${s.title}`, s, "note"))],
+    },
+    footer,
+    {
+      title: "Elders: rij op de homepagina",
+      icon: HomeIcon,
+      where: "Niet op deze pagina, maar de rij van deze dienst op de homepagina (deel 4). De foto ernaast staat in de Homepagina.",
+      spots: [
+        text("Klein label", "landing.kicker"),
+        text("Grote naam", "landing.title"),
+        text("Tekst", "landing.why"),
+        list("Kenmerken", "landing.specs"),
+        text("Label op foto", "landing.resultValue"),
+        there("Foto", HOME, "showcase"),
+      ],
+    },
+    {
+      title: "Elders: kaartje bij de andere diensten",
+      icon: DocumentIcon,
+      where: "Niet op deze pagina, maar onderaan de twee andere dienstpagina's.",
+      spots: [text("Nummer", "number"), text("Naam", "name"), text("Korte zin", "note"), photo("Foto", "indexImage"), text("Label in kader", "indexFigLabel")],
+    },
+    seo("titel en tekst van het eerste scherm"),
+  ];
+};
+
+/* ---------- Op elke pagina (siteSettings) ---------- */
+
+const SETTINGS_SECTIONS: Section[] = [
+  {
+    title: "Bovenbalk",
+    icon: MenuIcon,
+    where: "Bovenaan elke pagina.",
+    spots: [text("Knop licht/donker", "ui.themeLabel"), text("Dienstpagina: terug-link", "ui.spBack")],
+  },
+  {
+    title: "Homepagina: zijmenu",
+    icon: MenuIcon,
+    where: "Het zijmenu op de homepagina, van boven naar onder.",
+    spots: [
+      text("Werk", "ui.railWork"),
+      text("Filosofie", "nav.filosofie"),
+      text("Diensten", "ui.railServices"),
+      text("Traject", "ui.railProcess"),
+      text("Contact", "nav.contact"),
+    ],
+  },
+  {
+    title: "Homepagina: galerij & dienst-rijen",
+    icon: HomeIcon,
+    where: "Kleine regel boven de fotogalerij (deel 2) en de knop in elke dienst-rij (deel 4).",
+    spots: [text("Kleine regel galerij", "ui.showcaseHeading"), text("Knop dienst-rij", "ui.serviceCta")],
+  },
+  {
+    title: "Homepagina: contact",
+    icon: CommentIcon,
+    where: "Deel 8 van de homepagina. De knoppen Bel/Mail staan ook onderaan elke dienstpagina.",
+    spots: [
+      text("Kleine regel", "contactSection.overline"),
+      text("Titel", "contactSection.title"),
+      text("Tekst", "contactSection.body"),
+      text("Knop bellen", "contactSection.callBtn"),
+      text("Knop mailen", "contactSection.mailBtn"),
+      text("Labels", "contactSection.phoneLabel"),
+      text("Telefoon", "business.phoneDisplay"),
+      text("E-mail", "business.email"),
+      text("Adres", "business.streetAddress"),
+      text("Instagram", "business.instagramHandle"),
+    ],
+  },
+  {
+    title: "Homepagina: filosofie",
+    icon: UserIcon,
+    where: "Onder de tekst naast je portret.",
+    spots: [text("Naam", "business.siteName"), text("Beroep", "business.jobTitle")],
+  },
+  {
+    title: "Dienstpagina's: galerij, formules, andere diensten",
+    icon: DocumentIcon,
+    where: "Labels die op de drie dienstpagina's hetzelfde zijn.",
+    spots: [
+      text("Galerij: titel", "ui.spGalleryTitle"),
+      text("Galerij: tekst", "ui.spGalleryNote"),
+      text("Onderschrift A", "ui.navWhy"),
+      text("Onderschrift C", "ui.navPiece"),
+      text("Badge formule", "ui.spPopular"),
+      text("Knop formule", "ui.spAsk"),
+      text("Andere diensten", "ui.spCross"),
+    ],
+  },
+  {
+    title: "Footer",
+    icon: ThListIcon,
+    where: "Onderaan elke pagina.",
+    spots: [
+      text("Zin onder de naam", "footer.tagline"),
+      text("Kolomtitel pagina's", "footer.navTitle"),
+      text("Link Uitvaart", "nav.uitvaart"),
+      text("Link Portret", "nav.portret"),
+      text("Link Huwelijk", "nav.huwelijk"),
+      text("Link homepagina", "nav.werk"),
+      text("Kolomtitel contact", "footer.contactTitle"),
+      text("Kolomtitel administratief", "footer.legalTitle"),
+      text("BTW-nummer", "business.vatNumber"),
+      text("IBAN", "business.iban"),
+      text("Copyright", "footer.rights"),
+      text("Slotregel", "footer.made"),
+    ],
+  },
+  {
+    title: "Google & delen (standaard)",
+    icon: CaseIcon,
+    optional: true,
+    where: "Niet zichtbaar: standaard voor Google en delen, en lokale zoekresultaten (werkgebied, adres).",
+    spots: [text("Titel", "seo.metaTitle"), text("Beschrijving", "seo.metaDescription"), photo("Foto bij delen", "seo.ogImage"), list("Werkgebied", "business.areaServed")],
+  },
+];
+
+export const HomeOverviewInput = overviewInput({ label: "Homepagina", sections: HOME_SECTIONS, storageKey: "overview-home" });
+export const ServiceOverviewInput = overviewInput({
+  label: "Dienstpagina",
+  sections: serviceSections,
+  storageKey: "overview-service",
+});
+export const SettingsOverviewInput = overviewInput({ label: "Op elke pagina", sections: SETTINGS_SECTIONS, storageKey: "overview-settings" });

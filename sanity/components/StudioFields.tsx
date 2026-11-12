@@ -216,8 +216,19 @@ export function StudioItem(props: ItemProps) {
 
 /* ---------- form.components.field ---------- */
 
+/* Boxes (objects) and lists (arrays) are sections of the page: their
+   description says *where on the site* they are, so it stays visible under
+   the title. Single values (reference, image, slug, geopoint) get the ⓘ. */
+const NOT_SECTION = ["reference", "image", "slug", "geopoint", "file"];
+function isSection(props: FieldProps): boolean {
+  const { jsonType } = props.schemaType;
+  if (jsonType !== "object" && jsonType !== "array") return false;
+  return !chain(props.schemaType).some((n) => NOT_SECTION.includes(n));
+}
+
 export function StudioField(props: FieldProps) {
   if (isI18nArray(props.schemaType.name)) return <TabsField {...props} />;
+  if (isSection(props)) return props.renderDefault(props);
 
   const help =
     props.description && props.name !== "value" ? <Help text={props.description} /> : null;

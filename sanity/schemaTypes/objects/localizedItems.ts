@@ -6,12 +6,12 @@ import { nlValue } from "../utils";
 
 export const localizedItemType = defineType({
   name: "localizedItem",
-  title: "Line",
+  title: "Regel",
   type: "object",
   fields: [
     defineField({
       name: "value",
-      title: "Text",
+      title: "Tekst",
       type: "internationalizedArrayString",
       validation: (rule) => rule.required(),
     }),
@@ -26,12 +26,12 @@ export const localizedItemType = defineType({
 
 export const localizedParagraphType = defineType({
   name: "localizedParagraph",
-  title: "Paragraph",
+  title: "Alinea",
   type: "object",
   fields: [
     defineField({
       name: "text",
-      title: "Text",
+      title: "Tekst",
       type: "internationalizedArrayText",
       validation: (rule) => rule.required(),
     }),

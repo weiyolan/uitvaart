@@ -4,25 +4,27 @@ import { nlValue } from "../utils";
 
 export const processStepType = defineType({
   name: "processStep",
-  title: "Process step",
+  title: "Stap",
   type: "object",
   icon: OlistIcon,
   fields: [
     defineField({
       name: "no",
-      title: "Numeral",
-      description: "e.g. “I” or “01” — shared across languages.",
+      title: "Nummer",
+      description: "Boven de stap, bv. “I” of “01”. Gelijk in alle talen.",
       type: "string",
     }),
     defineField({
       name: "name",
-      title: "Name",
+      title: "Naam",
+      description: "Korte titel van de stap.",
       type: "internationalizedArrayString",
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: "text",
-      title: "Text",
+      title: "Tekst",
+      description: "Uitleg onder de naam.",
       type: "internationalizedArrayText",
       validation: (rule) => rule.required(),
     }),
@@ -30,7 +32,7 @@ export const processStepType = defineType({
   preview: {
     select: { no: "no", name: "name" },
     prepare({ no, name }) {
-      return { title: [no, nlValue(name)].filter(Boolean).join(" — ") };
+      return { title: [no, nlValue(name)].filter(Boolean).join(" — ") || "Stap" };
     },
   },
 });

@@ -5,32 +5,33 @@ import { SearchIcon } from "@sanity/icons";
    content (coalesced in GROQ) when these are empty. */
 export const seoType = defineType({
   name: "seo",
-  title: "SEO",
+  title: "Google & delen",
   type: "object",
   icon: SearchIcon,
   fields: [
     defineField({
       name: "metaTitle",
-      title: "Meta title",
-      description: "Overrides the page title in search results if provided.",
+      title: "Titel in Google",
+      description: "De blauwe titel in Google en de titel in het browsertabblad. Leeg = de standaard (zie hierboven).",
       type: "internationalizedArrayString",
     }),
     defineField({
       name: "metaDescription",
-      title: "Meta description",
-      description: "± 150 characters. Shown in search results and link previews.",
+      title: "Beschrijving in Google",
+      description: "± 150 tekens. De grijze tekst onder de titel in Google, en bij delen op WhatsApp/Facebook.",
       type: "internationalizedArrayText",
     }),
     defineField({
       name: "ogImage",
-      title: "Social share image",
-      description: "Pick a photo from the library. 1200×630 works best for link previews.",
+      title: "Foto bij delen",
+      description: "Foto die verschijnt als iemand de link deelt (WhatsApp, Facebook …). Liefst liggend, 1200×630. Leeg = de standaardfoto uit Op elke pagina.",
       type: "reference",
       to: [{ type: "photo" }],
     }),
     defineField({
       name: "noIndex",
-      title: "Hide from search engines",
+      title: "Verbergen voor Google",
+      description: "Aan = deze pagina verschijnt niet in Google. Normaal uit laten.",
       type: "boolean",
       initialValue: false,
     }),

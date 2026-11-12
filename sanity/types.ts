@@ -106,12 +106,12 @@ export type HomePage = {
     _key: string;
   }>;
   philosophy?: {
-    overline?: InternationalizedArrayString;
     pull?: InternationalizedArrayText;
+    overline?: InternationalizedArrayString;
     lead?: InternationalizedArrayText;
+    portrait?: PhotoReference;
     body?: InternationalizedArrayText;
     indexOverline?: InternationalizedArrayString;
-    portrait?: PhotoReference;
   };
   gallery?: Array<
     {
@@ -170,36 +170,9 @@ export type Service = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  name?: InternationalizedArrayString;
-  slug?: Slug;
-  order?: number;
-  number?: string;
-  note?: InternationalizedArrayString;
-  indexFigLabel?: InternationalizedArrayString;
-  indexFigCorner?: string;
-  indexImage?: PhotoReference;
-  landing?: {
-    overline?: InternationalizedArrayString;
-    kicker?: InternationalizedArrayString;
-    title?: InternationalizedArrayString;
-    why?: InternationalizedArrayText;
-    bodyTitle?: InternationalizedArrayString;
-    paragraphs?: Array<
-      {
-        _key: string;
-      } & LocalizedParagraph
-    >;
-    specs?: Array<
-      {
-        _key: string;
-      } & LocalizedItem
-    >;
-    resultLabel?: InternationalizedArrayString;
-    resultValue?: InternationalizedArrayString;
-  };
   page?: {
-    heroVariant?: "centered" | "split" | "wide";
     crumb?: InternationalizedArrayString;
+    heroVariant?: "centered" | "split" | "wide";
     head?: {
       overline?: InternationalizedArrayString;
       titleLine1?: InternationalizedArrayString;
@@ -241,17 +214,12 @@ export type Service = {
       resultValue?: InternationalizedArrayString;
       fig?: FilmFigure;
     };
+    galleryImage?: PhotoReference;
     packages?: {
       overline?: InternationalizedArrayString;
       title?: InternationalizedArrayString;
       note?: InternationalizedArrayText;
       priceNote?: InternationalizedArrayString;
-      koffietafelNote?: InternationalizedArrayText;
-      bookAddon?: {
-        enabled?: boolean;
-        label?: InternationalizedArrayString;
-        priceNote?: InternationalizedArrayString;
-      };
       items?: Array<{
         name?: InternationalizedArrayString;
         tagline?: InternationalizedArrayString;
@@ -264,6 +232,12 @@ export type Service = {
         _type: "packageItem";
         _key: string;
       }>;
+      bookAddon?: {
+        enabled?: boolean;
+        label?: InternationalizedArrayString;
+        priceNote?: InternationalizedArrayString;
+      };
+      koffietafelNote?: InternationalizedArrayText;
     };
     faq?: {
       overline?: InternationalizedArrayString;
@@ -275,7 +249,6 @@ export type Service = {
         _key: string;
       }>;
     };
-    galleryImage?: PhotoReference;
   };
   contactForm?: {
     overline?: InternationalizedArrayString;
@@ -286,20 +259,47 @@ export type Service = {
         _key: string;
       } & FormStep
     >;
-    submitLabel?: InternationalizedArrayString;
-    submittingLabel?: InternationalizedArrayString;
-    backLabel?: InternationalizedArrayString;
     nextLabel?: InternationalizedArrayString;
+    backLabel?: InternationalizedArrayString;
+    progressLabel?: InternationalizedArrayString;
     reviewLabel?: InternationalizedArrayString;
     reviewTitle?: InternationalizedArrayString;
-    progressLabel?: InternationalizedArrayString;
+    consentLabel?: InternationalizedArrayString;
+    submitLabel?: InternationalizedArrayString;
+    submittingLabel?: InternationalizedArrayString;
     successTitle?: InternationalizedArrayString;
     successBody?: InternationalizedArrayText;
     errorBody?: InternationalizedArrayText;
-    consentLabel?: InternationalizedArrayString;
     requiredError?: InternationalizedArrayString;
     emailError?: InternationalizedArrayString;
   };
+  landing?: {
+    kicker?: InternationalizedArrayString;
+    title?: InternationalizedArrayString;
+    why?: InternationalizedArrayText;
+    specs?: Array<
+      {
+        _key: string;
+      } & LocalizedItem
+    >;
+    resultLabel?: InternationalizedArrayString;
+    resultValue?: InternationalizedArrayString;
+    overline?: InternationalizedArrayString;
+    bodyTitle?: InternationalizedArrayString;
+    paragraphs?: Array<
+      {
+        _key: string;
+      } & LocalizedParagraph
+    >;
+  };
+  note?: InternationalizedArrayString;
+  indexImage?: PhotoReference;
+  indexFigLabel?: InternationalizedArrayString;
+  indexFigCorner?: string;
+  name?: InternationalizedArrayString;
+  slug?: Slug;
+  order?: number;
+  number?: string;
   seo?: Seo;
 };
 
@@ -315,32 +315,33 @@ export type SiteSettings = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  business?: {
-    siteName?: string;
-    jobTitle?: InternationalizedArrayString;
-    streetAddress?: string;
-    postalCode?: string;
-    city?: string;
-    countryCode?: string;
-    phone?: string;
-    phoneDisplay?: string;
-    email?: string;
-    instagramUrl?: string;
-    instagramHandle?: string;
-    vatNumber?: string;
-    bankName?: string;
-    iban?: string;
-    areaServed?: Array<string>;
-    geo?: Geopoint;
-    priceRange?: string;
-  };
   nav?: {
     filosofie?: InternationalizedArrayString;
+    contact?: InternationalizedArrayString;
     uitvaart?: InternationalizedArrayString;
     portret?: InternationalizedArrayString;
     huwelijk?: InternationalizedArrayString;
     werk?: InternationalizedArrayString;
-    contact?: InternationalizedArrayString;
+  };
+  ui?: {
+    railWork?: InternationalizedArrayString;
+    railServices?: InternationalizedArrayString;
+    railProcess?: InternationalizedArrayString;
+    showcaseHeading?: InternationalizedArrayString;
+    serviceCta?: InternationalizedArrayString;
+    themeLabel?: InternationalizedArrayString;
+    spBack?: InternationalizedArrayString;
+    spGalleryOverline?: InternationalizedArrayString;
+    spGalleryTitle?: InternationalizedArrayString;
+    spGalleryNote?: InternationalizedArrayText;
+    navWhy?: InternationalizedArrayString;
+    navPiece?: InternationalizedArrayString;
+    spPopular?: InternationalizedArrayString;
+    spAsk?: InternationalizedArrayString;
+    spCross?: InternationalizedArrayString;
+    navHow?: InternationalizedArrayString;
+    navPackages?: InternationalizedArrayString;
+    navFaq?: InternationalizedArrayString;
   };
   contactSection?: {
     overline?: InternationalizedArrayString;
@@ -362,25 +363,24 @@ export type SiteSettings = {
     rights?: InternationalizedArrayString;
     made?: InternationalizedArrayString;
   };
-  ui?: {
-    railWork?: InternationalizedArrayString;
-    railServices?: InternationalizedArrayString;
-    railProcess?: InternationalizedArrayString;
-    showcaseHeading?: InternationalizedArrayString;
-    serviceCta?: InternationalizedArrayString;
-    themeLabel?: InternationalizedArrayString;
-    spBack?: InternationalizedArrayString;
-    navWhy?: InternationalizedArrayString;
-    navHow?: InternationalizedArrayString;
-    navPiece?: InternationalizedArrayString;
-    navPackages?: InternationalizedArrayString;
-    navFaq?: InternationalizedArrayString;
-    spGalleryOverline?: InternationalizedArrayString;
-    spGalleryTitle?: InternationalizedArrayString;
-    spGalleryNote?: InternationalizedArrayText;
-    spCross?: InternationalizedArrayString;
-    spPopular?: InternationalizedArrayString;
-    spAsk?: InternationalizedArrayString;
+  business?: {
+    siteName?: string;
+    jobTitle?: InternationalizedArrayString;
+    phoneDisplay?: string;
+    phone?: string;
+    email?: string;
+    instagramHandle?: string;
+    instagramUrl?: string;
+    streetAddress?: string;
+    postalCode?: string;
+    city?: string;
+    countryCode?: string;
+    vatNumber?: string;
+    bankName?: string;
+    iban?: string;
+    areaServed?: Array<string>;
+    geo?: Geopoint;
+    priceRange?: string;
   };
   seo?: Seo;
 };

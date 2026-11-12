@@ -49,7 +49,7 @@ export const mailSettingsType = defineType({
     defineField({
       name: "replyTo",
       title: "Antwoorden naar",
-      description: "Wanneer de bezoeker op de bevestiging antwoordt. Leeg = het e-mailadres uit de Site-instellingen.",
+      description: "Wanneer de bezoeker op de bevestiging antwoordt. Leeg = het e-mailadres uit Op elke pagina → Bedrijfsgegevens.",
       type: "string",
       group: "recipients",
       validation: (r) => r.email(),

@@ -52,13 +52,20 @@ Photographs live in a central **Beeldbibliotheek** (`photo` documents). Each pho
 
 Adopted from the yoga Studio UX guide (`weiyolan/yoga`, branch `sanity-ui-guide`, `studio/SANITY-UI.md`). All in `sanity/components/StudioFields.tsx`, registered as `form.components.field` / `item` in `sanity.config.ts`:
 
-- **Help behind ⓘ** — every field `description` moves into a hover/tap popover after the title (`Help`).
+- **Help behind ⓘ** — every single-value field `description` moves into a hover/tap popover after the title (`Help`). Boxes (objects) and lists (arrays) keep their description visible: it says where on the site that part is.
 - **One-row fields** — short `string`/`number`/`url`/`date`/`slug`/`reference` fields render as `title | input | …` (CSS grid on Sanity's own markup; stacks below 300px). Text, booleans, option lists, arrays, objects and custom inputs keep full width.
 - **NL | EN | FR tabs** on localized fields (replaces the old "Andere talen" toggle). Non-active languages get `display: none` — never dropped from `members`, so the plugin's add/translate actions keep working. A `·` on a tab = still empty. The plugin's language header and ⊖ remove-language button are hidden via CSS.
 - **No releases / scheduled drafts** — one flow: edit the draft, then Publiceren.
 - Everything wraps `renderDefault`, so comments, the "…" menu, validation and change bars are unchanged.
 
-Rules for new schema: write a `description` saying *where on the site* and *what for* (+ "bv. …" / "Leeg = …"); only the default language is `required`; previews use `nlValue()` (never select an i18n array raw as `title`).
+- **"Waar staat wat?" map** (`sanity/components/PageOverview.tsx`, page definitions in `sanity/components/overviews.tsx`) on top of Homepagina, each Dienst and Op elke pagina: the page on the website top → bottom, one block per section, every text/photo as a chip (green dot = filled). A chip jumps to its field (switches tab, nested tab, scrolls); a dashed chip lives in another document and opens it. Progress bar + count of texts without EN/FR. Collapsible (remembered per browser). **Keep `overviews.tsx` in sync** when a section is added/moved in `LandingApp.tsx` / `ServicePageApp.tsx`.
+- **Tabs follow the page**, numbered like the map ("1. Bovenaan", "2. Waarom" …), each with an icon. The Dienstpagina tab has nested tabs per section. Boxes and lists keep their description visible (where on the site); single fields keep the ⓘ.
+- **Fields the site never renders are `hidden`** (kept in the schema so data stays): `landing.overline/bodyTitle/paragraphs`, `philosophy.indexOverline`, `ui.navHow/navPackages/navFaq`.
+- **Misplaced-by-history fields are labelled by where they show**, not where they're stored: `philosophy.pull` = the big line over the homepage photo gallery; `hero.cta` = the button in the closing section; `ui.navWhy`/`ui.navPiece` = captions under service gallery frames A/C; `note`/`indexImage`/`indexFig*` on a Dienst = its card at the bottom of the *other* service pages. Moving them would need a data migration; the map + titles make it unnecessary.
+- **Presentation**: `mainDocuments` (no `locations` → no "Used on x pages" banner).
+- Field names/paths are unchanged by the restructure: queries, data and `sanity/types.ts` shapes are the same.
+
+Rules for new schema: Dutch titles named after what the visitor sees (“Kleine regel boven de titel”, not “Overline”); write a `description` saying *where on the site* and *what for*; add the field to the page map in `overviews.tsx` (+ "bv. …" / "Leeg = …"); only the default language is `required`; previews use `nlValue()` (never select an i18n array raw as `title`).
 
 ## Mailing & messaging
 
@@ -69,8 +76,8 @@ Flow of a contact-form request (`app/api/contact/route.ts`):
 2. **Store** it as a private `contactMessage` (`contactMessage.<uuid>`, needs `SANITY_API_MESSAGES_TOKEN`) so nothing is lost if mail fails.
 3. **Send** via Resend: notification to the owner (if `notifyOwner`) + confirmation to the visitor (if `sendConfirmation`). Recipient = Studio `ownerEmail` → `CONTACT_TO_EMAIL` → default. Result is written back to the message (`delivery`). If mail fails but the message was stored, the visitor still sees success.
 
-Studio structure (most-used first, ≤2 clicks to anything):
-`Nieuwe berichten` · `Alle berichten` ─ `Homepagina` · `Diensten` ─ `Beeldbibliotheek` ─ `Mail & berichten` · `Site-instellingen`.
+Studio structure (follows the website, most-used first, every page 1 click away):
+`Nieuwe berichten` · `Alle berichten` ─ **Website, per pagina**: `Homepagina` · `Dienstpagina Uitvaart/Portret/Huwelijk` · `Op elke pagina` (= `siteSettings`: menu & labels, contact, footer, bedrijfsgegevens) ─ `Beeldbibliotheek` ─ `Mail & berichten`.
 
 - **Berichten**: readable card (who, service, answers, mail status, one-click *Antwoorden*), then status (Nieuw → Beantwoord → Gearchiveerd) + internal note. Created only by the site form; no duplicate action.
 - **Mail & berichten** (singleton): owner address, mail-me / confirm-visitor switches, sender name, reply-to, per-language confirmation subject/heading/lead/closing (empty = built-in copy in `lib/contact-email.ts`).

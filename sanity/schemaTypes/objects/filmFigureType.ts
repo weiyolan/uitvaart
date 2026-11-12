@@ -7,32 +7,32 @@ import { nlValue } from "../utils";
    FilmFrame placeholder with these labels. */
 export const filmFigureType = defineType({
   name: "filmFigure",
-  title: "Film frame",
+  title: "Fotokader",
   type: "object",
   icon: ImageIcon,
   fields: [
     defineField({
       name: "tag",
-      title: "Film stock",
-      description: "e.g. “Kodak Portra 400” — shared across languages.",
+      title: "Label linksboven",
+      description: "Klein label in de hoek van het kader, bv. “Kodak Portra 400”. Gelijk in alle talen.",
       type: "string",
     }),
     defineField({
       name: "meta",
-      title: "Caption",
-      description: "Small label under the frame, e.g. “De mensen samen”.",
+      title: "Onderschrift",
+      description: "Klein onderschrift in het kader, bv. “De mensen samen”. Ook de beschrijving voor Google als de foto geen alt-tekst heeft.",
       type: "internationalizedArrayString",
     }),
     defineField({
       name: "corner",
-      title: "Corner notation",
-      description: "e.g. “6×7 · A” — shared across languages.",
+      title: "Label in de hoek",
+      description: "Klein label in de andere hoek, bv. “6×7 · A”. Gelijk in alle talen.",
       type: "string",
     }),
     defineField({
       name: "image",
-      title: "Scan",
-      description: "Optional photograph from the library. The placeholder is shown until one is chosen.",
+      title: "Foto",
+      description: "Kies een foto uit de Beeldbibliotheek. Leeg = gestreepte plaatshouder met de labels.",
       type: "reference",
       to: [{ type: "photo" }],
     }),
@@ -43,8 +43,8 @@ export const filmFigureType = defineType({
     select: { tag: "tag", corner: "corner", meta: "meta", photo: "image.image" },
     prepare({ tag, corner, meta, photo }) {
       return {
-        title: tag || "Film frame",
-        subtitle: [nlValue(meta), corner].filter(Boolean).join(" — "),
+        title: nlValue(meta) || tag || "Fotokader",
+        subtitle: [photo ? null : "nog geen foto", tag, corner].filter(Boolean).join(" · "),
         media: photo || ImageIcon,
       };
     },
