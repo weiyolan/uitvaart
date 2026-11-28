@@ -521,7 +521,7 @@ export const MAIL_SETTINGS_QUERY = defineQuery(`*[_id == "mailSettings"][0]{
 
 /* Keuzescherm (/[lang]). Empty fields → defaults in lib/entry-content.ts.
    The private side falls back to a fixed wedding photo until one is picked. */
-export const ENTRY_QUERY = defineQuery(`*[_id == "entryPage"][0]{
+export const ENTRY_QUERY = defineQuery(`*[_type == "entryPage" && _id == "entryPage"][0]{
   "heading": coalesce(heading[language == $lang][0].value, heading[language == "nl"][0].value, ""),
   "centerWord": coalesce(centerWord[language == $lang][0].value, centerWord[language == "nl"][0].value, ""),
   "lastVisited": coalesce(lastVisited[language == $lang][0].value, lastVisited[language == "nl"][0].value, ""),
@@ -557,9 +557,70 @@ export const ENTRY_QUERY = defineQuery(`*[_id == "entryPage"][0]{
   }
 }`);
 
-export const ENTRY_FALLBACK_PHOTO_QUERY = defineQuery(`*[_id == "EUu68UeorVzjHC33r47n25"][0]{
+export const ENTRY_FALLBACK_PHOTO_QUERY = defineQuery(`*[_type == "photo" && _id == "EUu68UeorVzjHC33r47n25"][0]{
   "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),
   "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },
   "hotspot": image.hotspot,
   "crop": image.crop
+}`);
+
+/* Corporate website (/[lang]/corporate). English is the source language:
+   $lang → en → "". Empty fields and missing documents fall back to the
+   design's own content (components/corporate/content.ts). */
+export const CORPORATE_QUERY = defineQuery(`{
+  "page": *[_type == "corporatePage" && _id == "corporatePage"][0]{
+    "hero": hero{
+      "line1": coalesce(line1[language == $lang][0].value, line1[language == "en"][0].value, ""),
+      "line2": coalesce(line2[language == $lang][0].value, line2[language == "en"][0].value, ""),
+      "line3": coalesce(line3[language == $lang][0].value, line3[language == "en"][0].value, ""),
+      "lead": coalesce(lead[language == $lang][0].value, lead[language == "en"][0].value, ""),
+      "caption1": coalesce(caption1[language == $lang][0].value, caption1[language == "en"][0].value, ""),
+      "caption2": coalesce(caption2[language == $lang][0].value, caption2[language == "en"][0].value, ""),
+      "photo": photo->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height, "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, "") }
+    },
+    "services": services[]{
+      "t": coalesce(title[language == $lang][0].value, title[language == "en"][0].value, ""),
+      "d": coalesce(text[language == $lang][0].value, text[language == "en"][0].value, ""),
+      "tags": coalesce(tags[]{ "v": coalesce(value[language == $lang][0].value, value[language == "en"][0].value, "") }.v, []),
+      "photo": photo->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height }
+    },
+    "clients": clients[]{
+      "n": coalesce(name, ""),
+      "c": coalesce(shape, ""),
+      "s": logo->image.asset->url
+    },
+    "reviews": reviews[]{
+      "q": coalesce(quote[language == $lang][0].value, quote[language == "en"][0].value, ""),
+      "short": coalesce(short[language == $lang][0].value, short[language == "en"][0].value, ""),
+      "tag": coalesce(tag[language == $lang][0].value, tag[language == "en"][0].value, ""),
+      "name": coalesce(name, ""),
+      "role": coalesce(role[language == $lang][0].value, role[language == "en"][0].value, "")
+    },
+    "faq": faq[]{
+      "c": coalesce(category[language == $lang][0].value, category[language == "en"][0].value, ""),
+      "q": coalesce(items[]{
+        "q": coalesce(q[language == $lang][0].value, q[language == "en"][0].value, ""),
+        "a": coalesce(a[language == $lang][0].value, a[language == "en"][0].value, "")
+      }, [])
+    },
+    "seo": {
+      "title": coalesce(seo.metaTitle[language == $lang][0].value, seo.metaTitle[language == "en"][0].value, ""),
+      "description": coalesce(seo.metaDescription[language == $lang][0].value, seo.metaDescription[language == "en"][0].value, ""),
+      "ogImage": seo.ogImage->image.asset->url,
+      "noIndex": seo.noIndex == true
+    }
+  },
+  "cases": *[_type == "corporateCase"] | order(order asc){
+    "order": coalesce(order, 0),
+    "client": coalesce(client, ""),
+    "title": coalesce(title[language == $lang][0].value, title[language == "en"][0].value, ""),
+    "city": coalesce(city, ""),
+    "year": coalesce(year, ""),
+    "disc": coalesce(discipline, "Event"),
+    "cat": coalesce(categories, []),
+    "desc": coalesce(description[language == $lang][0].value, description[language == "en"][0].value, ""),
+    "cover": cover->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height },
+    "photos": coalesce(photos[]->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height }, [])
+  },
+  "business": *[_type == "siteSettings"][0].business{ phone, phoneDisplay, email, streetAddress, postalCode, city, countryCode, vatNumber }
 }`);

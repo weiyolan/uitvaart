@@ -7,7 +7,9 @@ import { defineDocuments, type PresentationPluginOptions } from "sanity/presenta
    banner on top of every document only took room. */
 export const resolve: PresentationPluginOptions["resolve"] = {
   mainDocuments: defineDocuments([
-    { route: "/:lang", filter: `_type == "homePage" && _id == "homePage"` },
+    { route: "/:lang", filter: `_type == "entryPage" && _id == "entryPage"` },
+    { route: "/:lang/prive", filter: `_type == "homePage" && _id == "homePage"` },
+    { route: "/:lang/corporate", filter: `_type == "corporatePage" && _id == "corporatePage"` },
     { route: "/:lang/diensten/:slug", filter: `_type == "service" && slug.current == $slug` },
   ]),
 };

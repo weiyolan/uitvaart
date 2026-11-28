@@ -29,7 +29,7 @@ const INK_FAINT = "#a8a298";
 const LINE = "rgba(31,29,24,0.12)";
 const SERIF = "Georgia, 'Times New Roman', serif";
 const MONO = "'Courier New', monospace";
-const ACCENT: Record<string, string> = { uitvaart: "#5f6671", portret: "#8a6a4a", huwelijk: "#b07a5e" };
+const ACCENT: Record<string, string> = { uitvaart: "#5f6671", portret: "#8a6a4a", huwelijk: "#b07a5e", corporate: "#FF5436" };
 
 const YESNO: Record<Lang, [string, string]> = { nl: ["Ja", "Nee"], en: ["Yes", "No"], fr: ["Oui", "Non"] };
 
@@ -101,6 +101,7 @@ function nameOf(payload: ContactPayload): string {
   return String(payload.answers.find((a) => a.key === "name")?.value ?? "").trim();
 }
 function serviceName(slug: string): string {
+  if (slug === "corporate") return "Corporate offerte";
   return slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : "Milo Weiler";
 }
 

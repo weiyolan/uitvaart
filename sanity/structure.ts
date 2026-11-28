@@ -1,13 +1,14 @@
 import type { StructureResolver } from "sanity/structure";
-import { CogIcon, CommentIcon, DocumentIcon, EnvelopeIcon, HomeIcon, ImagesIcon, InboxIcon } from "@sanity/icons";
+import { CaseIcon, CogIcon, CommentIcon, DocumentIcon, EnvelopeIcon, HomeIcon, ImagesIcon, InboxIcon, ProjectsIcon, SplitVerticalIcon } from "@sanity/icons";
 import { PhotoLibraryPane } from "./components/PhotoLibraryPane";
 
 /* Follows the website, most-used first (see SANITY.md → "Studio UX"):
-   1. Berichten — what came in (inbox), newest first
-   2. Website   — one item per page, in site order: Homepagina, the three
-                  Dienstpagina's, then "Op elke pagina" (menu, contact, footer)
-   3. Beeldbibliotheek
-   4. Mail & berichten
+   1. Berichten — what came in (inbox), newest first; corporate requests apart
+   2. Startpagina — the choice between the two websites
+   3. Privé website — one item per page, in site order, then "Op elke pagina"
+   4. Corporate website — homepage, cases
+   5. Beeldbibliotheek (shared by both websites)
+   6. Mail & berichten
    Every page is one click away; every document at most two. Each page
    document opens with a "Waar staat wat?" map of the page on top.
    All other types (including any legacy ones in the dataset) stay hidden. */
@@ -37,7 +38,17 @@ export const structure: StructureResolver = (S) =>
         .title("Alle berichten")
         .icon(CommentIcon)
         .child(messageList(S, "Alle berichten", "true")),
-      S.divider().title("Website, per pagina"),
+      S.listItem()
+        .title("Zakelijke aanvragen")
+        .icon(CaseIcon)
+        .child(messageList(S, "Zakelijke aanvragen", `site == "corporate"`)),
+      S.divider().title("Startpagina"),
+      S.listItem()
+        .id("entryPage")
+        .title("Keuzescherm")
+        .icon(SplitVerticalIcon)
+        .child(S.document().schemaType("entryPage").documentId("entryPage").title("Keuzescherm — privé of corporate")),
+      S.divider().title("Privé website, per pagina"),
       S.listItem()
         .id("homePage")
         .title("Homepagina")
@@ -55,6 +66,20 @@ export const structure: StructureResolver = (S) =>
         .title("Op elke pagina")
         .icon(CogIcon)
         .child(S.document().schemaType("siteSettings").documentId("siteSettings").title("Op elke pagina — menu, contact, footer")),
+      S.divider().title("Corporate website"),
+      S.listItem()
+        .id("corporatePage")
+        .title("Corporate homepagina")
+        .icon(CaseIcon)
+        .child(S.document().schemaType("corporatePage").documentId("corporatePage").title("Corporate homepagina")),
+      S.listItem()
+        .title("Cases")
+        .icon(ProjectsIcon)
+        .child(
+          S.documentTypeList("corporateCase")
+            .title("Cases")
+            .defaultOrdering([{ field: "order", direction: "asc" }]),
+        ),
       S.divider().title("Beelden"),
       S.listItem()
         .title("Beeldbibliotheek")

@@ -24,6 +24,7 @@ export type ContactMessage = {
   status?: "new" | "answered" | "archived";
   name?: string;
   email?: string;
+  site?: "private" | "corporate";
   service?: string;
   lang?: string;
   receivedAt?: string;
@@ -392,6 +393,85 @@ export type Geopoint = {
   alt?: number;
 };
 
+export type CorporateCase = {
+  _id: string;
+  _type: "corporateCase";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  client?: string;
+  title?: InternationalizedArrayString;
+  city?: string;
+  year?: string;
+  discipline?: string;
+  categories?: Array<string>;
+  description?: InternationalizedArrayText;
+  cover?: PhotoReference;
+  photos?: Array<
+    {
+      _key: string;
+    } & PhotoReference
+  >;
+  order?: number;
+};
+
+export type CorporatePage = {
+  _id: string;
+  _type: "corporatePage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  hero?: {
+    line1?: InternationalizedArrayString;
+    line2?: InternationalizedArrayString;
+    line3?: InternationalizedArrayString;
+    lead?: InternationalizedArrayText;
+    photo?: PhotoReference;
+    caption1?: InternationalizedArrayString;
+    caption2?: InternationalizedArrayString;
+  };
+  services?: Array<{
+    title?: InternationalizedArrayString;
+    text?: InternationalizedArrayText;
+    tags?: Array<
+      {
+        _key: string;
+      } & LocalizedItem
+    >;
+    photo?: PhotoReference;
+    _type: "corporateService";
+    _key: string;
+  }>;
+  clients?: Array<{
+    name?: string;
+    logo?: PhotoReference;
+    shape?: "sq" | "t" | "w" | "";
+    _type: "corporateClient";
+    _key: string;
+  }>;
+  reviews?: Array<{
+    quote?: InternationalizedArrayText;
+    short?: InternationalizedArrayString;
+    tag?: InternationalizedArrayString;
+    name?: string;
+    role?: InternationalizedArrayString;
+    _type: "corporateReview";
+    _key: string;
+  }>;
+  faq?: Array<{
+    category?: InternationalizedArrayString;
+    items?: Array<{
+      q?: InternationalizedArrayString;
+      a?: InternationalizedArrayText;
+      _type: "corporateFaqItem";
+      _key: string;
+    }>;
+    _type: "corporateFaqGroup";
+    _key: string;
+  }>;
+  seo?: Seo;
+};
+
 export type EntryPage = {
   _id: string;
   _type: "entryPage";
@@ -616,6 +696,8 @@ export type AllSanitySchemaTypes =
   | Slug
   | SiteSettings
   | Geopoint
+  | CorporateCase
+  | CorporatePage
   | EntryPage
   | FormStep
   | LocalizedParagraph
@@ -1255,96 +1337,17 @@ export type MAIL_SETTINGS_QUERY_RESULT =
 
 // Source: sanity/lib/queries.ts
 // Variable: ENTRY_QUERY
-// Query: *[_id == "entryPage"][0]{  "heading": coalesce(heading[language == $lang][0].value, heading[language == "nl"][0].value, ""),  "centerWord": coalesce(centerWord[language == $lang][0].value, centerWord[language == "nl"][0].value, ""),  "lastVisited": coalesce(lastVisited[language == $lang][0].value, lastVisited[language == "nl"][0].value, ""),  "privateSide": privateSide{    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),    "photo": photo->{      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },      "hotspot": image.hotspot,      "crop": image.crop    }  },  "corporateSide": corporateSide{    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),    "photo": photo->{      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },      "hotspot": image.hotspot,      "crop": image.crop    }  },  "seo": {    "title": coalesce(seo.metaTitle[language == $lang][0].value, seo.metaTitle[language == "nl"][0].value, ""),    "description": coalesce(seo.metaDescription[language == $lang][0].value, seo.metaDescription[language == "nl"][0].value, ""),    "ogImage": seo.ogImage->image.asset->url,    "noIndex": seo.noIndex == true  }}
-export type ENTRY_QUERY_RESULT =
-  | {
-      heading: string | "";
-      centerWord: string | "";
-      lastVisited: string | "";
-      privateSide: {
-        overline: string | "";
-        title: string | "";
-        line: string | "";
-        cta: string | "";
-        photo: {
-          alt: string | "";
-          asset: {
-            _id: string;
-            url: string | null;
-            metadata: {
-              lqip: string | null;
-              dimensions: {
-                width: number | null;
-                height: number | null;
-              } | null;
-            } | null;
-          } | null;
-          hotspot: SanityImageHotspot | null;
-          crop: SanityImageCrop | null;
-        } | null;
-      } | null;
-      corporateSide: {
-        overline: string | "";
-        title: string | "";
-        line: string | "";
-        cta: string | "";
-        photo: {
-          alt: string | "";
-          asset: {
-            _id: string;
-            url: string | null;
-            metadata: {
-              lqip: string | null;
-              dimensions: {
-                width: number | null;
-                height: number | null;
-              } | null;
-            } | null;
-          } | null;
-          hotspot: SanityImageHotspot | null;
-          crop: SanityImageCrop | null;
-        } | null;
-      } | null;
-      seo: {
-        title: string | "";
-        description: string | "";
-        ogImage: string | null;
-        noIndex: boolean | false;
-      };
-    }
-  | {
-      heading: "";
-      centerWord: "";
-      lastVisited: "";
-      privateSide: null;
-      corporateSide: null;
-      seo: {
-        title: string | "";
-        description: string | "";
-        ogImage: string | null;
-        noIndex: boolean | false;
-      };
-    }
-  | {
-      heading: "";
-      centerWord: "";
-      lastVisited: "";
-      privateSide: null;
-      corporateSide: null;
-      seo: {
-        title: "";
-        description: "";
-        ogImage: null;
-        noIndex: false;
-      };
-    }
-  | null;
-
-// Source: sanity/lib/queries.ts
-// Variable: ENTRY_FALLBACK_PHOTO_QUERY
-// Query: *[_id == "EUu68UeorVzjHC33r47n25"][0]{  "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),  "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },  "hotspot": image.hotspot,  "crop": image.crop}
-export type ENTRY_FALLBACK_PHOTO_QUERY_RESULT =
-  | {
+// Query: *[_type == "entryPage" && _id == "entryPage"][0]{  "heading": coalesce(heading[language == $lang][0].value, heading[language == "nl"][0].value, ""),  "centerWord": coalesce(centerWord[language == $lang][0].value, centerWord[language == "nl"][0].value, ""),  "lastVisited": coalesce(lastVisited[language == $lang][0].value, lastVisited[language == "nl"][0].value, ""),  "privateSide": privateSide{    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),    "photo": photo->{      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },      "hotspot": image.hotspot,      "crop": image.crop    }  },  "corporateSide": corporateSide{    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),    "photo": photo->{      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },      "hotspot": image.hotspot,      "crop": image.crop    }  },  "seo": {    "title": coalesce(seo.metaTitle[language == $lang][0].value, seo.metaTitle[language == "nl"][0].value, ""),    "description": coalesce(seo.metaDescription[language == $lang][0].value, seo.metaDescription[language == "nl"][0].value, ""),    "ogImage": seo.ogImage->image.asset->url,    "noIndex": seo.noIndex == true  }}
+export type ENTRY_QUERY_RESULT = {
+  heading: string | "";
+  centerWord: string | "";
+  lastVisited: string | "";
+  privateSide: {
+    overline: string | "";
+    title: string | "";
+    line: string | "";
+    cta: string | "";
+    photo: {
       alt: string | "";
       asset: {
         _id: string;
@@ -1359,14 +1362,152 @@ export type ENTRY_FALLBACK_PHOTO_QUERY_RESULT =
       } | null;
       hotspot: SanityImageHotspot | null;
       crop: SanityImageCrop | null;
-    }
-  | {
-      alt: "";
-      asset: null;
-      hotspot: null;
-      crop: null;
-    }
-  | null;
+    } | null;
+  } | null;
+  corporateSide: {
+    overline: string | "";
+    title: string | "";
+    line: string | "";
+    cta: string | "";
+    photo: {
+      alt: string | "";
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          lqip: string | null;
+          dimensions: {
+            width: number | null;
+            height: number | null;
+          } | null;
+        } | null;
+      } | null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+    } | null;
+  } | null;
+  seo: {
+    title: string | "";
+    description: string | "";
+    ogImage: string | null;
+    noIndex: boolean | false;
+  };
+} | null;
+
+// Source: sanity/lib/queries.ts
+// Variable: ENTRY_FALLBACK_PHOTO_QUERY
+// Query: *[_type == "photo" && _id == "EUu68UeorVzjHC33r47n25"][0]{  "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),  "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },  "hotspot": image.hotspot,  "crop": image.crop}
+export type ENTRY_FALLBACK_PHOTO_QUERY_RESULT = {
+  alt: string | "";
+  asset: {
+    _id: string;
+    url: string | null;
+    metadata: {
+      lqip: string | null;
+      dimensions: {
+        width: number | null;
+        height: number | null;
+      } | null;
+    } | null;
+  } | null;
+  hotspot: SanityImageHotspot | null;
+  crop: SanityImageCrop | null;
+} | null;
+
+// Source: sanity/lib/queries.ts
+// Variable: CORPORATE_QUERY
+// Query: {  "page": *[_type == "corporatePage" && _id == "corporatePage"][0]{    "hero": hero{      "line1": coalesce(line1[language == $lang][0].value, line1[language == "en"][0].value, ""),      "line2": coalesce(line2[language == $lang][0].value, line2[language == "en"][0].value, ""),      "line3": coalesce(line3[language == $lang][0].value, line3[language == "en"][0].value, ""),      "lead": coalesce(lead[language == $lang][0].value, lead[language == "en"][0].value, ""),      "caption1": coalesce(caption1[language == $lang][0].value, caption1[language == "en"][0].value, ""),      "caption2": coalesce(caption2[language == $lang][0].value, caption2[language == "en"][0].value, ""),      "photo": photo->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height, "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, "") }    },    "services": services[]{      "t": coalesce(title[language == $lang][0].value, title[language == "en"][0].value, ""),      "d": coalesce(text[language == $lang][0].value, text[language == "en"][0].value, ""),      "tags": coalesce(tags[]{ "v": coalesce(value[language == $lang][0].value, value[language == "en"][0].value, "") }.v, []),      "photo": photo->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height }    },    "clients": clients[]{      "n": coalesce(name, ""),      "c": coalesce(shape, ""),      "s": logo->image.asset->url    },    "reviews": reviews[]{      "q": coalesce(quote[language == $lang][0].value, quote[language == "en"][0].value, ""),      "short": coalesce(short[language == $lang][0].value, short[language == "en"][0].value, ""),      "tag": coalesce(tag[language == $lang][0].value, tag[language == "en"][0].value, ""),      "name": coalesce(name, ""),      "role": coalesce(role[language == $lang][0].value, role[language == "en"][0].value, "")    },    "faq": faq[]{      "c": coalesce(category[language == $lang][0].value, category[language == "en"][0].value, ""),      "q": coalesce(items[]{        "q": coalesce(q[language == $lang][0].value, q[language == "en"][0].value, ""),        "a": coalesce(a[language == $lang][0].value, a[language == "en"][0].value, "")      }, [])    },    "seo": {      "title": coalesce(seo.metaTitle[language == $lang][0].value, seo.metaTitle[language == "en"][0].value, ""),      "description": coalesce(seo.metaDescription[language == $lang][0].value, seo.metaDescription[language == "en"][0].value, ""),      "ogImage": seo.ogImage->image.asset->url,      "noIndex": seo.noIndex == true    }  },  "cases": *[_type == "corporateCase"] | order(order asc){    "order": coalesce(order, 0),    "client": coalesce(client, ""),    "title": coalesce(title[language == $lang][0].value, title[language == "en"][0].value, ""),    "city": coalesce(city, ""),    "year": coalesce(year, ""),    "disc": coalesce(discipline, "Event"),    "cat": coalesce(categories, []),    "desc": coalesce(description[language == $lang][0].value, description[language == "en"][0].value, ""),    "cover": cover->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height },    "photos": coalesce(photos[]->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height }, [])  },  "business": *[_type == "siteSettings"][0].business{ phone, phoneDisplay, email, streetAddress, postalCode, city, countryCode, vatNumber }}
+export type CORPORATE_QUERY_RESULT = {
+  page: {
+    hero: {
+      line1: string | "";
+      line2: string | "";
+      line3: string | "";
+      lead: string | "";
+      caption1: string | "";
+      caption2: string | "";
+      photo: {
+        _id: string;
+        url: string | null;
+        w: number | null;
+        h: number | null;
+        alt: string | "";
+      } | null;
+    } | null;
+    services: Array<{
+      t: string | "";
+      d: string | "";
+      tags: Array<never> | Array<string | "">;
+      photo: {
+        _id: string;
+        url: string | null;
+        w: number | null;
+        h: number | null;
+      } | null;
+    }> | null;
+    clients: Array<{
+      n: string | "";
+      c: "" | "sq" | "t" | "w";
+      s: string | null;
+    }> | null;
+    reviews: Array<{
+      q: string | "";
+      short: string | "";
+      tag: string | "";
+      name: string | "";
+      role: string | "";
+    }> | null;
+    faq: Array<{
+      c: string | "";
+      q:
+        | Array<{
+            q: string | "";
+            a: string | "";
+          }>
+        | Array<never>;
+    }> | null;
+    seo: {
+      title: string | "";
+      description: string | "";
+      ogImage: string | null;
+      noIndex: boolean | false;
+    };
+  } | null;
+  cases: Array<{
+    order: number | 0;
+    client: string | "";
+    title: string | "";
+    city: string | "";
+    year: string | "";
+    disc: string | "Event";
+    cat: Array<string> | Array<never>;
+    desc: string | "";
+    cover: {
+      _id: string;
+      url: string | null;
+      w: number | null;
+      h: number | null;
+    } | null;
+    photos:
+      | Array<{
+          _id: string;
+          url: string | null;
+          w: number | null;
+          h: number | null;
+        }>
+      | Array<never>;
+  }>;
+  business: {
+    phone: string | null;
+    phoneDisplay: string | null;
+    email: string | null;
+    streetAddress: string | null;
+    postalCode: string | null;
+    city: string | null;
+    countryCode: string | null;
+    vatNumber: string | null;
+  } | null;
+};
 
 // Query TypeMap
 import "@sanity/client";
@@ -1381,7 +1522,8 @@ declare module "@sanity/client" {
     '*[_type == "homePage"][0]{\n  "title": coalesce(\n    seo.metaTitle[language == $lang][0].value,\n    seo.metaTitle[language == "nl"][0].value,\n    *[_type == "siteSettings"][0].seo.metaTitle[language == $lang][0].value,\n    *[_type == "siteSettings"][0].seo.metaTitle[language == "nl"][0].value,\n    "Milo Weiler"\n  ),\n  "description": coalesce(\n    seo.metaDescription[language == $lang][0].value,\n    seo.metaDescription[language == "nl"][0].value,\n    *[_type == "siteSettings"][0].seo.metaDescription[language == $lang][0].value,\n    *[_type == "siteSettings"][0].seo.metaDescription[language == "nl"][0].value,\n    ""\n  ),\n  "ogImage": coalesce(\n    seo.ogImage->{\n      "url": image.asset->url,\n      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, "")\n    },\n    *[_type == "siteSettings"][0].seo.ogImage->{\n      "url": image.asset->url,\n      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, "")\n    }\n  ),\n  "noIndex": seo.noIndex == true\n}': HOME_SEO_QUERY_RESULT;
     '*[_type == "service" && slug.current == $slug][0]{\n  "title": coalesce(\n    seo.metaTitle[language == $lang][0].value,\n    seo.metaTitle[language == "nl"][0].value,\n    coalesce(page.head.titleLine1[language == $lang][0].value, page.head.titleLine1[language == "nl"][0].value, "") + " " + coalesce(page.head.titleLine2[language == $lang][0].value, page.head.titleLine2[language == "nl"][0].value, "") + " \u2014 Milo Weiler"\n  ),\n  "description": coalesce(\n    seo.metaDescription[language == $lang][0].value,\n    seo.metaDescription[language == "nl"][0].value,\n    page.head.sub[language == $lang][0].value,\n    page.head.sub[language == "nl"][0].value,\n    ""\n  ),\n  "ogImage": coalesce(\n    seo.ogImage->{\n      "url": image.asset->url,\n      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, "")\n    },\n    *[_type == "siteSettings"][0].seo.ogImage->{\n      "url": image.asset->url,\n      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, "")\n    }\n  ),\n  "noIndex": seo.noIndex == true,\n  "name": coalesce(name[language == $lang][0].value, name[language == "nl"][0].value, ""),\n  "faqItems": coalesce(page.faq.items[]{\n    "q": coalesce(q[language == $lang][0].value, q[language == "nl"][0].value, ""),\n    "a": coalesce(a[language == $lang][0].value, a[language == "nl"][0].value, "")\n  }, [])\n}': SERVICE_SEO_QUERY_RESULT;
     '*[_id == "mailSettings"][0]{\n  "ownerEmail": coalesce(ownerEmail, ""),\n  "notifyOwner": coalesce(notifyOwner, true),\n  "sendConfirmation": coalesce(sendConfirmation, true),\n  "fromName": coalesce(fromName, ""),\n  "replyTo": coalesce(replyTo, ""),\n  confirmation\n}': MAIL_SETTINGS_QUERY_RESULT;
-    '*[_id == "entryPage"][0]{\n  "heading": coalesce(heading[language == $lang][0].value, heading[language == "nl"][0].value, ""),\n  "centerWord": coalesce(centerWord[language == $lang][0].value, centerWord[language == "nl"][0].value, ""),\n  "lastVisited": coalesce(lastVisited[language == $lang][0].value, lastVisited[language == "nl"][0].value, ""),\n  "privateSide": privateSide{\n    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),\n    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),\n    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),\n    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),\n    "photo": photo->{\n      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),\n      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },\n      "hotspot": image.hotspot,\n      "crop": image.crop\n    }\n  },\n  "corporateSide": corporateSide{\n    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),\n    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),\n    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),\n    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),\n    "photo": photo->{\n      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),\n      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },\n      "hotspot": image.hotspot,\n      "crop": image.crop\n    }\n  },\n  "seo": {\n    "title": coalesce(seo.metaTitle[language == $lang][0].value, seo.metaTitle[language == "nl"][0].value, ""),\n    "description": coalesce(seo.metaDescription[language == $lang][0].value, seo.metaDescription[language == "nl"][0].value, ""),\n    "ogImage": seo.ogImage->image.asset->url,\n    "noIndex": seo.noIndex == true\n  }\n}': ENTRY_QUERY_RESULT;
-    '*[_id == "EUu68UeorVzjHC33r47n25"][0]{\n  "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),\n  "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },\n  "hotspot": image.hotspot,\n  "crop": image.crop\n}': ENTRY_FALLBACK_PHOTO_QUERY_RESULT;
+    '*[_type == "entryPage" && _id == "entryPage"][0]{\n  "heading": coalesce(heading[language == $lang][0].value, heading[language == "nl"][0].value, ""),\n  "centerWord": coalesce(centerWord[language == $lang][0].value, centerWord[language == "nl"][0].value, ""),\n  "lastVisited": coalesce(lastVisited[language == $lang][0].value, lastVisited[language == "nl"][0].value, ""),\n  "privateSide": privateSide{\n    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),\n    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),\n    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),\n    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),\n    "photo": photo->{\n      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),\n      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },\n      "hotspot": image.hotspot,\n      "crop": image.crop\n    }\n  },\n  "corporateSide": corporateSide{\n    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),\n    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),\n    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),\n    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),\n    "photo": photo->{\n      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),\n      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },\n      "hotspot": image.hotspot,\n      "crop": image.crop\n    }\n  },\n  "seo": {\n    "title": coalesce(seo.metaTitle[language == $lang][0].value, seo.metaTitle[language == "nl"][0].value, ""),\n    "description": coalesce(seo.metaDescription[language == $lang][0].value, seo.metaDescription[language == "nl"][0].value, ""),\n    "ogImage": seo.ogImage->image.asset->url,\n    "noIndex": seo.noIndex == true\n  }\n}': ENTRY_QUERY_RESULT;
+    '*[_type == "photo" && _id == "EUu68UeorVzjHC33r47n25"][0]{\n  "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),\n  "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },\n  "hotspot": image.hotspot,\n  "crop": image.crop\n}': ENTRY_FALLBACK_PHOTO_QUERY_RESULT;
+    '{\n  "page": *[_type == "corporatePage" && _id == "corporatePage"][0]{\n    "hero": hero{\n      "line1": coalesce(line1[language == $lang][0].value, line1[language == "en"][0].value, ""),\n      "line2": coalesce(line2[language == $lang][0].value, line2[language == "en"][0].value, ""),\n      "line3": coalesce(line3[language == $lang][0].value, line3[language == "en"][0].value, ""),\n      "lead": coalesce(lead[language == $lang][0].value, lead[language == "en"][0].value, ""),\n      "caption1": coalesce(caption1[language == $lang][0].value, caption1[language == "en"][0].value, ""),\n      "caption2": coalesce(caption2[language == $lang][0].value, caption2[language == "en"][0].value, ""),\n      "photo": photo->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height, "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, "") }\n    },\n    "services": services[]{\n      "t": coalesce(title[language == $lang][0].value, title[language == "en"][0].value, ""),\n      "d": coalesce(text[language == $lang][0].value, text[language == "en"][0].value, ""),\n      "tags": coalesce(tags[]{ "v": coalesce(value[language == $lang][0].value, value[language == "en"][0].value, "") }.v, []),\n      "photo": photo->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height }\n    },\n    "clients": clients[]{\n      "n": coalesce(name, ""),\n      "c": coalesce(shape, ""),\n      "s": logo->image.asset->url\n    },\n    "reviews": reviews[]{\n      "q": coalesce(quote[language == $lang][0].value, quote[language == "en"][0].value, ""),\n      "short": coalesce(short[language == $lang][0].value, short[language == "en"][0].value, ""),\n      "tag": coalesce(tag[language == $lang][0].value, tag[language == "en"][0].value, ""),\n      "name": coalesce(name, ""),\n      "role": coalesce(role[language == $lang][0].value, role[language == "en"][0].value, "")\n    },\n    "faq": faq[]{\n      "c": coalesce(category[language == $lang][0].value, category[language == "en"][0].value, ""),\n      "q": coalesce(items[]{\n        "q": coalesce(q[language == $lang][0].value, q[language == "en"][0].value, ""),\n        "a": coalesce(a[language == $lang][0].value, a[language == "en"][0].value, "")\n      }, [])\n    },\n    "seo": {\n      "title": coalesce(seo.metaTitle[language == $lang][0].value, seo.metaTitle[language == "en"][0].value, ""),\n      "description": coalesce(seo.metaDescription[language == $lang][0].value, seo.metaDescription[language == "en"][0].value, ""),\n      "ogImage": seo.ogImage->image.asset->url,\n      "noIndex": seo.noIndex == true\n    }\n  },\n  "cases": *[_type == "corporateCase"] | order(order asc){\n    "order": coalesce(order, 0),\n    "client": coalesce(client, ""),\n    "title": coalesce(title[language == $lang][0].value, title[language == "en"][0].value, ""),\n    "city": coalesce(city, ""),\n    "year": coalesce(year, ""),\n    "disc": coalesce(discipline, "Event"),\n    "cat": coalesce(categories, []),\n    "desc": coalesce(description[language == $lang][0].value, description[language == "en"][0].value, ""),\n    "cover": cover->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height },\n    "photos": coalesce(photos[]->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height }, [])\n  },\n  "business": *[_type == "siteSettings"][0].business{ phone, phoneDisplay, email, streetAddress, postalCode, city, countryCode, vatNumber }\n}': CORPORATE_QUERY_RESULT;
   }
 }

@@ -1,0 +1,66 @@
+import { defineArrayMember, defineField, defineType } from "sanity";
+import { ProjectsIcon } from "@sanity/icons";
+import { enValue, requireEn } from "../utils";
+
+export const CASE_CATEGORIES = [
+  { title: "Event", value: "ev" },
+  { title: "Brand", value: "br" },
+  { title: "Portrait", value: "po" },
+];
+
+/* One document per project on the corporate site ("Selected work" and its
+   project pages). Sorted by `order`. */
+export const corporateCaseType = defineType({
+  name: "corporateCase",
+  title: "Case",
+  type: "document",
+  icon: ProjectsIcon,
+  fields: [
+    defineField({ name: "client", title: "Klant", description: "bv. “Mastercard”.", type: "string", validation: (r) => r.required() }),
+    defineField({
+      name: "title",
+      title: "Titel",
+      description: "Naam van het project of event. bv. “Personalization Pioneers”.",
+      type: "internationalizedArrayString",
+      validation: (r) => r.custom(requireEn),
+    }),
+    defineField({ name: "city", title: "Plaats", type: "string" }),
+    defineField({ name: "year", title: "Jaar", type: "string" }),
+    defineField({
+      name: "discipline",
+      title: "Soort opdracht",
+      description: "Klein label op de kaart. bv. “Event”.",
+      type: "string",
+      initialValue: "Event",
+    }),
+    defineField({
+      name: "categories",
+      title: "Filters",
+      description: "Onder welke filters dit project verschijnt bij “Selected work”.",
+      type: "array",
+      of: [defineArrayMember({ type: "string" })],
+      options: { list: CASE_CATEGORIES, layout: "grid" },
+    }),
+    defineField({
+      name: "description",
+      title: "Korte beschrijving",
+      description: "Eén of twee zinnen op de projectpagina.",
+      type: "internationalizedArrayText",
+    }),
+    defineField({ name: "cover", title: "Hoofdfoto", description: "Op de kaart en bovenaan de projectpagina.", type: "reference", to: [{ type: "photo" }] }),
+    defineField({
+      name: "photos",
+      title: "Foto's",
+      description: "Alle foto's van de projectpagina, in volgorde. Leeg = de kaart toont “Images to add”.",
+      type: "array",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "photo" }] })],
+      options: { layout: "grid" },
+    }),
+    defineField({ name: "order", title: "Volgorde", description: "Lager = eerder in de lijst.", type: "number", validation: (r) => r.required().integer() }),
+  ],
+  orderings: [{ title: "Volgorde", name: "order", by: [{ field: "order", direction: "asc" }] }],
+  preview: {
+    select: { client: "client", title: "title", order: "order", media: "cover.image" },
+    prepare: ({ client, title, order, media }) => ({ title: `${order ?? "–"}. ${client}`, subtitle: enValue(title), media }),
+  },
+});

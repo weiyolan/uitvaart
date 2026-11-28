@@ -99,7 +99,9 @@ export function entryJsonLd(lang: Locale): WithContext<Person> {
 }
 
 /* Corporate site. */
-export function corporateJsonLd(b: BusinessInfo | null | undefined, lang: Locale): WithContext<ProfessionalService> {
+type CorporateBusiness = Partial<Record<"phone" | "email" | "streetAddress" | "postalCode" | "city" | "countryCode" | "vatNumber", string | null>>;
+
+export function corporateJsonLd(b: CorporateBusiness | null | undefined, lang: Locale): WithContext<ProfessionalService> {
   const clean = (v: string | null | undefined) => (v ? stegaClean(v) : undefined);
   return {
     "@context": "https://schema.org",

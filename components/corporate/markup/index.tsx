@@ -24,7 +24,23 @@ import { CToast } from "./CToast";
 import { CCxr } from "./CCxr";
 import { CCx } from "./CCx";
 
-export function CorporateMarkup() {
+export type CorporateProps = Record<keyof typeof MARKUP_DEFAULTS, string>;
+
+/* The mockup's own values for every {p.…} slot. */
+export const MARKUP_DEFAULTS = {
+  "privateHref": "/nl/prive",
+  "entryHref": "/nl",
+  "heroImg": "47",
+  "heroAlt": "Keynote at Mastercard's Personalization Pioneers summit in Berlin",
+  "heroCap1": "Mastercard · Personalization Pioneers",
+  "heroCap2": "Berlin",
+  "heroLine1": "Corporate & event",
+  "heroLine2": "photographer",
+  "heroLine3": "in Brussels",
+  "heroLead": "I photograph conferences, summits, brand activations and the people behind them, for companies and the agencies they work with. You get highlights the same evening and a complete gallery as early as the next day."
+};
+
+export function CorporateMarkup({ p }: { p: CorporateProps }) {
   return (
     <>
       <CPl />
@@ -33,18 +49,18 @@ export function CorporateMarkup() {
       <CMn />
       <CZf />
       <main id="top">
-        <CHero />
+        <CHero p={p} />
         <CServices />
         <CClients />
         <CWork />
         <CApproach />
         <CQuote />
         <CVoices />
-        <CAbout />
+        <CAbout p={p} />
         <CFaq />
       </main>
       <CContact />
-      <CWrap />
+      <CWrap p={p} />
       <CCsh />
       <CMbar />
       <CCs />

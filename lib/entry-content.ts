@@ -75,3 +75,11 @@ export const SITE_BG: Record<Site, { light: string; dark: string }> = {
   private: { light: "#f6f3ec", dark: "#13120e" },
   corporate: { light: "#0A1A42", dark: "#0A1A42" }, // its preloader is navy in both modes
 };
+
+/* Link from the private site's footer to the corporate site (full page load:
+   each site brings its own stylesheet). */
+export const CORPORATE_LINK_LABEL: Record<Locale, string> = {
+  nl: "Corporate & events",
+  en: "Corporate & events",
+  fr: "Corporate & événements",
+};

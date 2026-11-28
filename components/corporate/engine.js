@@ -7,6 +7,7 @@
    after client-side navigation. */
 import BaseLenis from "lenis";
 import { kit } from "./kit";
+import { submitQuote } from "./submit";
 
 export function mount(ROOT, data) {
   const K = kit();
@@ -436,7 +437,7 @@ $$('#qsn span').forEach((x,k)=>{x.dataset.c='Step '+(k+1);x.addEventListener('cl
 function sent(){$$('.qs',qf).forEach(q=>q.classList.remove('on'));$('#qnav').style.display='none';$('#qsn').style.visibility='hidden';$('#dn').textContent=val('pname').split(' ')[0]||'there';$('#qdone').classList.add('on');qm.classList.add('sent');quote.classList.add('sent');setTimeout(()=>L&&L.resize(),300)}
 $('#qnx').addEventListener('click',()=>{
   if(!check(st)){const f=$('.qs.on .fld.bad');f&&f.scrollIntoView({block:'center',behavior:'smooth'});return}
-  if(st<4){step(st+1);return}sent()});
+  if(st<4){step(st+1);return}sent();submitQuote(qf,val,toast)});
 $('#qbk').addEventListener('click',()=>step(Math.max(1,st-1)));
 tags();sync();
 let SAV={};try{SAV=JSON.parse(store.get('mw6-sav')||'{}')||{}}catch(e){SAV={}}

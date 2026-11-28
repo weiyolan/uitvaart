@@ -3,7 +3,8 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n";
 import type { ServiceSettings } from "@/lib/site-types";
-import { homePath, servicePath } from "@/lib/routes";
+import { corporatePath, homePath, servicePath } from "@/lib/routes";
+import { CORPORATE_LINK_LABEL } from "@/lib/entry-content";
 
 /* FOOTER — same as the landing footer; "werk" links back to the landing. */
 export function SpFooter({
@@ -37,6 +38,7 @@ export function SpFooter({
               <a href={servicePath(lang, "uitvaart")}>{nav.uitvaart}</a>
               <a href={servicePath(lang, "portret")}>{nav.portret}</a>
               <a href={servicePath(lang, "huwelijk")}>{nav.huwelijk}</a>
+              <a href={corporatePath(lang)}>{CORPORATE_LINK_LABEL[lang]}</a>
               <Link href={homePath(lang)}>{nav.werk}</Link>
             </div>
             <div className="foot-col">

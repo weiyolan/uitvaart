@@ -81,7 +81,8 @@ export async function POST(req: Request) {
         status: "new",
         name: String(body.answers.find((a) => a.key === "name")?.value ?? ""),
         email: visitorEmailOf(body),
-        service: body.service,
+        site: body.service === "corporate" ? "corporate" : "private",
+        service: body.service === "corporate" ? `Corporate · ${answerText(body.answers.find((a) => a.key === "type")?.value) || "offerte"}` : body.service,
         lang: body.lang,
         receivedAt: new Date().toISOString(),
         answers: body.answers.map((a) => ({

@@ -58,16 +58,16 @@ const isI18n = (v: unknown): v is LangValue[] =>
   Array.isArray(v) && v.length > 0 && v.every((i) => i && typeof i === "object" && "language" in i);
 const inLang = (v: LangValue[], l: string) => v.some((i) => i.language === l && hasText(i.value));
 
-function filled(s: Here, doc: Record<string, unknown>) {
+function filled(s: Here, doc: Record<string, unknown>, base: string = DEFAULT_LOCALE) {
   const v = at(doc, s.path);
   if (s.kind === "photo") return !!(v as { _ref?: string } | undefined)?._ref;
   if (s.kind === "list") return Array.isArray(v) && v.length > 0;
-  return isI18n(v) ? inLang(v, DEFAULT_LOCALE) : hasText(v);
+  return isI18n(v) ? inLang(v, base) : hasText(v);
 }
-/** Dutch text present, but one of the other languages missing. */
-function untranslated(s: Here, doc: Record<string, unknown>) {
+/** Source-language text present, but one of the other languages missing. */
+function untranslated(s: Here, doc: Record<string, unknown>, base: string = DEFAULT_LOCALE) {
   const v = at(doc, s.path);
-  return isI18n(v) && inLang(v, DEFAULT_LOCALE) && LOCALE_IDS.some((l) => !inLang(v, l));
+  return isI18n(v) && inLang(v, base) && LOCALE_IDS.some((l) => !inLang(v, l));
 }
 
 // in progress = blue, done = green; never red (empty is not an error)
@@ -95,9 +95,9 @@ function Dot({ on }: { on: boolean }) {
   return <span aria-hidden style={{ width: 7, height: 7, borderRadius: "50%", flex: "none", background: on ? GREEN : MUTED, opacity: on ? 1 : 0.5 }} />;
 }
 
-function SpotChip({ s, doc, focus }: { s: Spot; doc: Record<string, unknown>; focus: (p: string) => void }) {
+function SpotChip({ s, doc, focus, base }: { s: Spot; doc: Record<string, unknown>; focus: (p: string) => void; base: string }) {
   if (isHere(s)) {
-    const on = filled(s, doc);
+    const on = filled(s, doc, base);
     return (
       <button type="button" style={chip} title={on ? "Ingevuld — klik om te bewerken" : "Nog leeg — klik om in te vullen"} onClick={() => focus(s.path)}>
         <Dot on={on} />
@@ -125,11 +125,14 @@ export function overviewInput({
   label,
   sections: all,
   storageKey,
+  baseLocale = DEFAULT_LOCALE,
 }: {
   label: string;
   /** Page order, top to bottom. A function when it depends on the document (e.g. "the other services"). */
   sections: Section[] | ((doc: Record<string, unknown>) => Section[]);
   storageKey: string;
+  /** Language the page is written in first (the dot turns green when it is filled). */
+  baseLocale?: string;
 }) {
   return function OverviewInput(props: ObjectInputProps) {
     const doc = (props.value ?? {}) as Record<string, unknown>;
@@ -159,10 +162,10 @@ export function overviewInput({
     };
 
     const counted = sections.filter((s) => !s.optional).flatMap((s) => s.spots.filter(isHere));
-    const done = counted.filter((s) => filled(s, doc)).length;
+    const done = counted.filter((s) => filled(s, doc, baseLocale)).length;
     const pct = counted.length ? Math.round((done / counted.length) * 100) : 100;
-    const noLang = sections.flatMap((s) => s.spots.filter(isHere)).filter((s) => untranslated(s, doc)).length;
-    const others = LOCALE_IDS.filter((l) => l !== DEFAULT_LOCALE).map((l) => l.toUpperCase()).join("/");
+    const noLang = sections.flatMap((s) => s.spots.filter(isHere)).filter((s) => untranslated(s, doc, baseLocale)).length;
+    const others = LOCALE_IDS.filter((l) => l !== baseLocale).map((l) => l.toUpperCase()).join("/");
 
     return (
       <Stack space={5}>
@@ -197,7 +200,7 @@ export function overviewInput({
                 </Text>
                 {sections.map((s, i) => {
                   const own = s.spots.filter(isHere);
-                  const n = own.filter((x) => filled(x, doc)).length;
+                  const n = own.filter((x) => filled(x, doc, baseLocale)).length;
                   const Icon = s.icon;
                   return (
                     <Card key={s.title} radius={2} padding={2} tone="transparent" style={{ borderLeft: `3px solid ${own.length && n === own.length ? GREEN : own.length && n ? BLUE : "var(--card-border-color)"}` }}>
@@ -221,7 +224,7 @@ export function overviewInput({
                         </Text>
                         <Flex wrap="wrap" gap={1}>
                           {s.spots.map((x) => (
-                            <SpotChip key={x.label + ("path" in x ? x.path : "")} s={x} doc={doc} focus={focus} />
+                            <SpotChip key={x.label + ("path" in x ? x.path : "")} s={x} doc={doc} focus={focus} base={baseLocale} />
                           ))}
                         </Flex>
                       </Stack>

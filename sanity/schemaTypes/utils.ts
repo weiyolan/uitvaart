@@ -10,3 +10,11 @@ export function nlValue(field: unknown): string | undefined {
     entries.find((e) => (e.language ?? e._key) === "nl")?.value ?? entries[0]?.value
   );
 }
+
+export function enValue(field: unknown): string | undefined {
+  if (!Array.isArray(field)) return undefined;
+  return (field as IntlEntry[]).find((e) => (e.language ?? e._key) === "en")?.value;
+}
+
+/* Corporate content is written in English first; NL/FR fall back to it. */
+export const requireEn = (alt: unknown) => (enValue(alt)?.trim() ? true : "Engelse tekst (EN) is verplicht.");

@@ -1,18 +1,29 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import staticContent from "@/lib/corporate-content.json";
 import { SiteArrived } from "@/components/entry/TransitionCurtain";
+import type { CorporateOverrides } from "./content";
 
 export type CorporateData = typeof staticContent;
 
-
 /* Hosts the corporate page: server-rendered markup as children, behaviour from
    the engine. The engine mutates the DOM it is given, so this component never
-   re-renders it; new content remounts it through `key` in the page. The mount
+   re-renders it; new content remounts the engine with the new data. The mount
    is deferred one tick so React's dev double-effect never mounts twice. */
-export function CorporateApp({ data = staticContent, children }: { data?: CorporateData; children: React.ReactNode }) {
+export function CorporateApp({ overrides, children }: { overrides: CorporateOverrides; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const json = JSON.stringify(overrides);
+  const data = useMemo<CorporateData>(() => {
+    const o = JSON.parse(json) as CorporateOverrides;
+    return {
+      ...staticContent,
+      ...o,
+      IMG: { ...staticContent.IMG, ...o.IMG },
+      IMGD: { ...staticContent.IMGD, ...o.IMGD },
+    } as CorporateData;
+  }, [json]);
+
   // Stored light/dark before paint on client navigation (first loads: the [lang] layout script).
   useLayoutEffect(() => {
     try {
@@ -20,6 +31,7 @@ export function CorporateApp({ data = staticContent, children }: { data?: Corpor
       if (m && ref.current) ref.current.dataset.mode = m;
     } catch {}
   }, []);
+
   useEffect(() => {
     let dispose: (() => void) | undefined;
     let cancelled = false;
@@ -34,6 +46,7 @@ export function CorporateApp({ data = staticContent, children }: { data?: Corpor
       dispose?.();
     };
   }, [data]);
+
   return (
     <div ref={ref} className="corp" data-mode="light" suppressHydrationWarning>
       <SiteArrived site="corporate" />

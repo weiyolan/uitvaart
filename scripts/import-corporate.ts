@@ -1,0 +1,165 @@
+/* One-time import of the corporate website's content and photos into Sanity,
+   from the design (lib/corporate-content.json, public/corporate/img, markup
+   defaults). English only — NL/FR are added in the Studio.
+
+   npm run seed:corporate            create what does not exist yet
+   npm run seed:corporate -- --dry   only print what would be written
+   npm run seed:corporate -- --force overwrite (Studio edits are lost)
+
+   Photos become `photo` documents (corp-i-<key>, corp-g-<key>, corp-logo-<n>),
+   so the engine's image keys stay stable; the documents reference them. */
+
+import fs from "node:fs";
+import path from "node:path";
+import { createClient } from "@sanity/client";
+import content from "../lib/corporate-content.json";
+import { MARKUP_DEFAULTS } from "../components/corporate/markup";
+
+const DRY = process.argv.includes("--dry");
+const FORCE = process.argv.includes("--force");
+const token = process.env.SANITY_API_WRITE_TOKEN;
+if (!token && !DRY) {
+  console.error("Missing SANITY_API_WRITE_TOKEN — aborting (or run with --dry).");
+  process.exit(1);
+}
+const client = createClient({
+  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "daxfkv44",
+  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || "production",
+  apiVersion: process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2026-06-01",
+  token,
+  useCdn: false,
+});
+
+type Doc = { _id: string; _type: string; [k: string]: unknown };
+const enS = (value: string) => [{ _key: "en", _type: "internationalizedArrayStringValue", language: "en", value }];
+const enT = (value: string) => [{ _key: "en", _type: "internationalizedArrayTextValue", language: "en", value }];
+const ref = (id: string) => ({ _type: "reference", _ref: id });
+const key = (i: number) => `k${i}`;
+const slugId = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/* ---- photos ---------------------------------------------------------- */
+const PUBLIC = path.join(process.cwd(), "public");
+const photoIdOf = (k: string) => (k.startsWith("g:") ? `corp-g-${slugId(k.slice(2))}` : `corp-i-${slugId(k)}`);
+const fileOf = (k: string) => {
+  const url = k.startsWith("g:") ? (content.GAL as Record<string, string>)[k.slice(2)] : (content.IMG as Record<string, string>)[k];
+  return url ? path.join(PUBLIC, url) : null;
+};
+
+const caseOf = new Map<string, (typeof content.PROJ)[number]>();
+for (const p of content.PROJ) for (const k of [p.cover, ...p.imgs]) if (k && !caseOf.has(k)) caseOf.set(k, p);
+const altOf = (k: string) => {
+  const p = caseOf.get(k);
+  if (k === MARKUP_DEFAULTS.heroImg) return MARKUP_DEFAULTS.heroAlt;
+  return p ? `${p.client} · ${p.title}${p.city ? `, ${p.city}` : ""}` : "Corporate event photography by Milo Weiler";
+};
+
+const wanted = new Set<string>([MARKUP_DEFAULTS.heroImg, ...content.SERV.map((s) => s.img)]);
+for (const p of content.PROJ) for (const k of [p.cover, ...p.imgs]) if (k) wanted.add(k);
+
+async function photoDoc(k: string): Promise<Doc | null> {
+  const file = fileOf(k);
+  if (!file || !fs.existsSync(file)) {
+    console.warn(`  ! no file for image ${k}`);
+    return null;
+  }
+  const asset = DRY ? { _id: `image-dry-${slugId(k)}` } : await client.assets.upload("image", fs.createReadStream(file), { filename: path.basename(file) });
+  return {
+    _id: photoIdOf(k),
+    _type: "photo",
+    title: `Corporate · ${caseOf.get(k)?.client ?? "site"} · ${k}`,
+    image: { _type: "image", asset: ref(asset._id) },
+    alt: enS(altOf(k)),
+  };
+}
+
+async function logoDoc(l: (typeof content.LOGOS)[number]): Promise<Doc> {
+  const file = path.join(PUBLIC, l.s);
+  const asset = DRY ? { _id: `image-dry-logo-${slugId(l.n)}` } : await client.assets.upload("image", fs.createReadStream(file), { filename: path.basename(file) });
+  return { _id: `corp-logo-${slugId(l.n)}`, _type: "photo", title: `Logo · ${l.n}`, image: { _type: "image", asset: ref(asset._id) }, alt: enS(`${l.n} logo`) };
+}
+
+async function main() {
+  const existing = new Set<string>(DRY || !token ? [] : await client.fetch<string[]>(`*[_id in $ids]._id`, { ids: [...[...wanted].map(photoIdOf), "corporatePage"] }));
+  const docs: Doc[] = [];
+
+  console.log(`Photos: ${wanted.size} + ${content.LOGOS.length} logos`);
+  for (const k of wanted) {
+    if (existing.has(photoIdOf(k)) && !FORCE) continue;
+    const d = await photoDoc(k);
+    if (d) docs.push(d);
+  }
+  for (const l of content.LOGOS) docs.push(await logoDoc(l));
+
+  docs.push({
+    _id: "corporatePage",
+    _type: "corporatePage",
+    hero: {
+      line1: enS(MARKUP_DEFAULTS.heroLine1),
+      line2: enS(MARKUP_DEFAULTS.heroLine2),
+      line3: enS(MARKUP_DEFAULTS.heroLine3),
+      lead: enT(MARKUP_DEFAULTS.heroLead),
+      photo: ref(photoIdOf(MARKUP_DEFAULTS.heroImg)),
+      caption1: enS(MARKUP_DEFAULTS.heroCap1),
+      caption2: enS(MARKUP_DEFAULTS.heroCap2),
+    },
+    services: content.SERV.map((s, i) => ({
+      _key: key(i),
+      _type: "corporateService",
+      title: enS(s.t),
+      text: enT(s.d),
+      tags: s.tags.map((t, j) => ({ _key: key(j), _type: "localizedItem", value: enS(t) })),
+      photo: ref(photoIdOf(s.img)),
+    })),
+    clients: content.LOGOS.map((l, i) => ({ _key: key(i), _type: "corporateClient", name: l.n, shape: l.c, logo: ref(`corp-logo-${slugId(l.n)}`) })),
+    reviews: content.REV.map((r, i) => ({
+      _key: key(i),
+      _type: "corporateReview",
+      quote: enT(r.q),
+      short: enS(r.short),
+      tag: enS(r.tag),
+      name: r.name,
+      role: enS(r.role),
+    })),
+    faq: content.FAQ.map((g, i) => ({
+      _key: key(i),
+      _type: "corporateFaqGroup",
+      category: enS(g.c),
+      items: g.q.map(([q, a], j) => ({ _key: key(j), _type: "corporateFaqItem", q: enS(q), a: enT(a) })),
+    })),
+  });
+
+  for (const p of content.PROJ) {
+    docs.push({
+      _id: `corporateCase-${p.order}`,
+      _type: "corporateCase",
+      order: p.order,
+      client: p.client,
+      title: enS(p.title),
+      city: p.city || undefined,
+      year: "year" in p ? (p as { year?: string }).year : undefined,
+      discipline: p.disc,
+      categories: p.cat.split(" ").filter(Boolean),
+      description: p.desc ? enT(p.desc) : undefined,
+      cover: p.cover ? ref(photoIdOf(p.cover)) : undefined,
+      photos: p.imgs.map((k, i) => ({ _key: key(i), ...ref(photoIdOf(k)) })),
+    });
+  }
+
+  if (DRY) {
+    const byType = docs.reduce<Record<string, number>>((m, d) => ((m[d._type] = (m[d._type] ?? 0) + 1), m), {});
+    console.log("Would write:", byType);
+    return;
+  }
+  const tx = client.transaction();
+  for (const d of docs) {
+    if (FORCE) tx.createOrReplace(d);
+    else tx.createIfNotExists(d);
+  }
+  await tx.commit();
+  console.log(`Done: ${docs.length} documents ${FORCE ? "written" : "created if missing"}.`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -412,3 +412,63 @@ const ENTRY_SECTIONS: Section[] = [
 ];
 
 export const EntryOverviewInput = overviewInput({ label: "Keuzescherm", sections: ENTRY_SECTIONS, storageKey: "overview-entry" });
+
+/* ---------- Corporate homepagina (/en/corporate) ---------- */
+
+const CORPORATE_SECTIONS: Section[] = [
+  {
+    title: "1. Eerste scherm",
+    icon: StarIcon,
+    where: "Grote titel op drie regels, de foto ernaast met onderschrift, en de tekst eronder.",
+    spots: [
+      text("Titel regel 1", "hero.line1"),
+      text("Titel regel 2", "hero.line2"),
+      text("Titel regel 3", "hero.line3"),
+      text("Tekst", "hero.lead"),
+      photo("Foto", "hero.photo"),
+      text("Onderschrift links", "hero.caption1"),
+      text("Onderschrift rechts", "hero.caption2"),
+    ],
+  },
+  {
+    title: "2. Diensten",
+    icon: ImagesIcon,
+    where: "De vier diensten met uitleg, trefwoorden en foto (verschijnt als je over een dienst gaat).",
+    spots: [list("Diensten", "services")],
+  },
+  {
+    title: "3. Klanten",
+    icon: UserIcon,
+    where: "De band met klantenlogo's onder de diensten.",
+    spots: [list("Logo's", "clients")],
+  },
+  {
+    title: "4. Selected work",
+    icon: CaseIcon,
+    optional: true,
+    where: "De projecten en hun projectpagina's: elk project is een eigen document, links in het menu onder Corporate website → Cases.",
+    spots: [],
+  },
+  {
+    title: "5. Reviews",
+    icon: CommentIcon,
+    where: "Wat klanten zeggen: één groot citaat, de andere in een lijst.",
+    spots: [list("Reviews", "reviews")],
+  },
+  {
+    title: "6. FAQ",
+    icon: HelpCircleIcon,
+    where: "Veelgestelde vragen per onderwerp.",
+    spots: [list("Groepen", "faq")],
+  },
+  {
+    title: "Contact",
+    icon: EnvelopeIcon,
+    optional: true,
+    where: "Telefoon, e-mail en adres komen uit Op elke pagina → Bedrijfsgegevens (gedeeld met de privé website).",
+    spots: [there("Telefoon & e-mail", SETTINGS, "business.phoneDisplay")],
+  },
+  seo("de standaard uit Op elke pagina"),
+];
+
+export const CorporateOverviewInput = overviewInput({ label: "Corporate homepagina", sections: CORPORATE_SECTIONS, storageKey: "overview-corporate", baseLocale: "en" });

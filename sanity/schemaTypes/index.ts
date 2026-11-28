@@ -12,6 +12,8 @@ import { mailSettingsType } from "./documents/mailSettingsType";
 import { contactMessageType } from "./documents/contactMessageType";
 import { serviceType } from "./documents/serviceType";
 import { entryPageType } from "./documents/entryPageType";
+import { corporatePageType } from "./documents/corporatePageType";
+import { corporateCaseType } from "./documents/corporateCaseType";
 
 export const schemaTypes: SchemaTypeDefinition[] = [
   // objects
@@ -24,6 +26,8 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   // documents
   photoType,
   entryPageType,
+  corporatePageType,
+  corporateCaseType,
   siteSettingsType,
   homePageType,
   serviceType,
