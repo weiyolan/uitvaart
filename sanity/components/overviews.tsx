@@ -373,3 +373,42 @@ export const ServiceOverviewInput = overviewInput({
   storageKey: "overview-service",
 });
 export const SettingsOverviewInput = overviewInput({ label: "Op elke pagina", sections: SETTINGS_SECTIONS, storageKey: "overview-settings" });
+
+/* ---------- Keuzescherm (/nl) ---------- */
+
+const ENTRY_SECTIONS: Section[] = [
+  {
+    title: "Linkerhelft · privé website",
+    icon: HomeIcon,
+    where: "De linkerhelft (op gsm bovenaan). Klik = naar de privé website (uitvaart, portret, huwelijk).",
+    spots: [
+      text("Kleine regel", "privateSide.overline"),
+      text("Titel", "privateSide.title"),
+      text("Zin", "privateSide.line"),
+      text("Knop", "privateSide.cta"),
+      photo("Foto", "privateSide.photo"),
+    ],
+  },
+  {
+    title: "Rechterhelft · corporate website",
+    icon: CaseIcon,
+    where: "De rechterhelft (op gsm onderaan). Klik = naar de corporate website (events, bedrijven).",
+    spots: [
+      text("Kleine regel", "corporateSide.overline"),
+      text("Titel", "corporateSide.title"),
+      text("Zin", "corporateSide.line"),
+      text("Knop", "corporateSide.cta"),
+      photo("Foto", "corporateSide.photo"),
+    ],
+  },
+  {
+    title: "Kleine teksten",
+    icon: MenuIcon,
+    optional: true,
+    where: "Woordje op de schuine lijn, label ‘laatst bezocht’ en de onzichtbare paginatitel.",
+    spots: [text("Op de lijn", "centerWord"), text("Laatst bezocht", "lastVisited"), text("Paginatitel", "heading")],
+  },
+  seo("de standaard uit Op elke pagina"),
+];
+
+export const EntryOverviewInput = overviewInput({ label: "Keuzescherm", sections: ENTRY_SECTIONS, storageKey: "overview-entry" });

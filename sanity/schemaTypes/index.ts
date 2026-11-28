@@ -11,6 +11,7 @@ import { homePageType } from "./documents/homePageType";
 import { mailSettingsType } from "./documents/mailSettingsType";
 import { contactMessageType } from "./documents/contactMessageType";
 import { serviceType } from "./documents/serviceType";
+import { entryPageType } from "./documents/entryPageType";
 
 export const schemaTypes: SchemaTypeDefinition[] = [
   // objects
@@ -22,6 +23,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   formStepType,
   // documents
   photoType,
+  entryPageType,
   siteSettingsType,
   homePageType,
   serviceType,

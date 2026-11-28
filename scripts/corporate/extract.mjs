@@ -1,0 +1,315 @@
+/* One-off: turns the standalone corporate mockup into the pieces the Next site uses.
+   node scripts/corporate/extract.mjs <Milo-Weiler-Corporate-Mockup-v20-clean.html>
+
+   → public/corporate/img/*            images (base64 → files)
+   → components/corporate/corporate.css stylesheet, scoped under .corp
+   → components/corporate/engine.js     page behaviour as mount(root, data) → dispose
+   → components/corporate/markup/*.tsx  static markup, one component per top-level block
+   → lib/corporate-content.json         content arrays the engine reads (seed for Sanity) */
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import postcss from "postcss";
+import * as parse5 from "parse5";
+
+const SRC = process.argv[2];
+if (!SRC) throw new Error("usage: extract.mjs <clean.html>");
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
+const out = (p) => path.join(ROOT, p);
+const html = fs.readFileSync(SRC, "utf8");
+
+const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].map((m) => ({ attrs: m[1], body: m[2], index: m.index }));
+const byId = (id) => scripts.find((s) => s.attrs.includes(`id="${id}"`)).body;
+const dataScript = scripts.find((s) => s.body.trimStart().startsWith("const IMG=")).body;
+const appScript = scripts.find((s) => s.body.trimStart().startsWith("(function(){\nconst $=") || s.body.includes("const $=(s,r=document)")).body;
+
+/* ---------- images ---------- */
+const imgDir = out("public/corporate/img");
+fs.rmSync(imgDir, { recursive: true, force: true });
+fs.mkdirSync(imgDir, { recursive: true });
+const seen = new Map();
+function saveUri(uri, name) {
+  if (seen.has(uri)) return seen.get(uri);
+  const m = uri.match(/^data:image\/([a-z+]+);base64,(.*)$/s);
+  if (!m) return uri;
+  const ext = m[1] === "svg+xml" ? "svg" : m[1];
+  const file = `${name.replace(/[^\w-]/g, "_")}.${ext}`;
+  fs.writeFileSync(path.join(imgDir, file), Buffer.from(m[2], "base64"));
+  const url = `/corporate/img/${file}`;
+  seen.set(uri, url);
+  return url;
+}
+const dIMG = JSON.parse(byId("dIMG"));
+const dGAL = JSON.parse(byId("dGAL"));
+
+const sandbox = {
+  document: { getElementById: (id) => ({ textContent: id === "dIMG" ? byId("dIMG") : byId("dGAL") }) },
+  JSON,
+  Proxy,
+};
+vm.createContext(sandbox);
+const names = ["IMG", "GC0", "LOGOS", "PROJ", "SERV", "INFO", "REV", "FAQ", "GM", "IMGD", "LART0"];
+vm.runInContext(`${dataScript}\n;globalThis.__out={${names.join(",")}};`, sandbox);
+const D = sandbox.__out;
+
+const IMG = Object.fromEntries(Object.entries(dIMG).map(([k, v]) => [k, saveUri(v, `i-${k}`)]));
+const GAL = Object.fromEntries(
+  Object.entries({ ...dGAL, ...D.GC0 }).map(([k, v]) => [k, saveUri(v, `g-${k}`)]),
+);
+const LOGOS = D.LOGOS.map((l) => ({ ...l, s: saveUri(l.s, `logo-${l.n.toLowerCase()}`) }));
+const content = {
+  IMG,
+  GAL,
+  LOGOS,
+  PROJ: D.PROJ,
+  SERV: D.SERV,
+  INFO: D.INFO,
+  REV: D.REV,
+  FAQ: D.FAQ,
+  GM: D.GM,
+  IMGD: D.IMGD,
+  LART0: D.LART0,
+};
+const leftover = JSON.stringify(content).match(/data:image[^"]{0,40}/);
+if (leftover) throw new Error(`data URI left in content: ${leftover[0]}`);
+fs.writeFileSync(out("lib/corporate-content.json"), JSON.stringify(content, null, 1) + "\n");
+
+/* ---------- CSS ---------- */
+const css = html.slice(html.indexOf("<style>") + 7, html.indexOf("</style>"));
+const FONTS = {
+  "'Instrument Sans'": "var(--cf-inst)",
+  "'IBM Plex Sans'": "var(--cf-plex)",
+  "'IBM Plex Mono'": "var(--cf-plexm)",
+  "'Geist Mono'": "var(--cf-geist)",
+};
+const tree = postcss.parse(css);
+const kf = new Set();
+tree.walkAtRules("keyframes", (a) => {
+  kf.add(a.params);
+  a.params = `corp-${a.params}`;
+});
+const KEEP = /^html\.lenis/;
+function scopeSel(sel) {
+  const s = sel.trim();
+  if (KEEP.test(s)) return s;
+  // Every selector gains exactly one class of specificity, so the cascade is unchanged:
+  // html/body (0,0,1) → div.corp (0,1,1); :root (0,1,0) → .corp.corp (0,2,0); others get ".corp ".
+  // html.x body.y … — both are the .corp element now.
+  const hb = s.match(/^html((?:[.:\[][^\s>+~]*)?)\s+body((?:[.:\[][^\s>+~]*)?)(.*)$/);
+  if (hb) return `div.corp${hb[1]}${hb[2]}${hb[3]}`;
+  const m = s.match(/^(:root|html|body)(?![\w-])/);
+  if (m) {
+    const rest = s.slice(m[0].length);
+    return `${m[1] === ":root" ? ".corp.corp" : "div.corp"}${rest}`;
+  }
+  if (s === "*" || s.startsWith("*::")) return `.corp${s.slice(1)}, .corp ${s}`;
+  return `.corp ${s}`;
+}
+tree.walkRules((r) => {
+  if (r.parent.type === "atrule" && r.parent.name === "keyframes") return;
+  r.selectors = r.selectors.map(scopeSel).flatMap((x) => x.split(", "));
+});
+tree.walkDecls((d) => {
+  if (/^animation(-name)?$/.test(d.prop)) {
+    d.value = d.value
+      .split(",")
+      .map((part) => part.replace(/[\w-]+/g, (w) => (kf.has(w) ? `corp-${w}` : w)))
+      .join(",");
+  }
+  for (const [k, v] of Object.entries(FONTS)) d.value = d.value.split(k).join(v);
+});
+// Next's CSS minifier drops backdrop-filter when a -webkit- copy follows it; it adds prefixes itself.
+tree.walkDecls("-webkit-backdrop-filter", (d) => {
+  if (d.parent.some((n) => n.type === "decl" && n.prop === "backdrop-filter")) d.remove();
+});
+fs.rmSync(out("components/corporate/markup"), { recursive: true, force: true });
+fs.mkdirSync(out("components/corporate/markup"), { recursive: true });
+fs.writeFileSync(
+  out("components/corporate/corporate.css"),
+  "/* Generated by scripts/corporate/extract.mjs from the standalone mockup. Every rule is scoped under .corp. */\n" +
+    tree.toResult().css.trim() +
+    "\n",
+);
+
+/* ---------- engine ---------- */
+let js = appScript.trim();
+if (!js.startsWith("(function(){") || !js.endsWith("})();")) throw new Error("unexpected app script wrapper");
+js = js.slice("(function(){".length, -"})();".length);
+const rep = (from, to, n) => {
+  const c = js.split(from).length - 1;
+  if (n !== undefined && c !== n) throw new Error(`expected ${n}× ${from}, got ${c}`);
+  if (!c) throw new Error(`missing ${from}`);
+  js = js.split(from).join(to);
+};
+rep("const root=document.documentElement;", "const root=ROOT;", 1);
+rep("document.body.classList", "ROOT.classList");
+rep("document.addEventListener(", "K.don(");
+rep("document.body.appendChild(", "ROOT.appendChild(", 3);
+rep(".observe(document.body", ".observe(ROOT");
+rep("AC=new C()", "AC=K.ac(new C())", 1);
+rep("$('meta[name=theme-color]').content=d?", "const tc=$('meta[name=theme-color]');if(tc)tc.content=d?", 1);
+{ const m = js.match(/.{0,40}(document\.body|document\.documentElement(?!\.clientWidth)).{0,40}/); if (m) throw new Error(`unhandled: ${m[0]}`); }
+const engine = `/* eslint-disable */
+// @ts-nocheck
+/* Generated by scripts/corporate/extract.mjs from the standalone mockup.
+   mount(root, data) runs the corporate page behaviour inside \`root\` (.corp) and
+   returns dispose(): window/document listeners, timers, frames, observers,
+   Lenis instances and audio are all released, so the page can mount again
+   after client-side navigation. */
+import BaseLenis from "lenis";
+import { kit } from "./kit";
+
+export function mount(ROOT, data) {
+  const K = kit();
+  const { addEventListener, setTimeout, setInterval, requestAnimationFrame, IntersectionObserver, ResizeObserver, MutationObserver } = K;
+  const Lenis = K.lenis(BaseLenis);
+  const { IMG, GAL, LOGOS, PROJ, SERV, INFO, REV, FAQ, GM, IMGD, LART0 } = data;
+  try {
+${js}
+  } catch (e) {
+    console.error("[corporate]", e);
+  }
+  return K.dispose;
+}
+`;
+fs.writeFileSync(out("components/corporate/engine.js"), engine);
+
+/* ---------- markup ---------- */
+const bodyHtml = html.slice(html.indexOf("<body>") + 6, scripts.find((s) => s.index > html.indexOf("<body>")).index);
+const frag = parse5.parseFragment(bodyHtml);
+const ATTR = {
+  class: "className", for: "htmlFor", tabindex: "tabIndex", readonly: "readOnly", maxlength: "maxLength",
+  autocomplete: "autoComplete", inputmode: "inputMode", enterkeyhint: "enterKeyHint", spellcheck: "spellCheck",
+  "stroke-width": "strokeWidth", "stroke-linecap": "strokeLinecap", "stroke-linejoin": "strokeLinejoin",
+  "stroke-dasharray": "strokeDasharray", "stroke-dashoffset": "strokeDashoffset", "stroke-miterlimit": "strokeMiterlimit",
+  "fill-rule": "fillRule", "clip-rule": "clipRule", "stop-color": "stopColor", "stop-opacity": "stopOpacity",
+  "fill-opacity": "fillOpacity", "stroke-opacity": "strokeOpacity", "text-anchor": "textAnchor",
+  "dominant-baseline": "dominantBaseline", "font-size": "fontSize", "font-family": "fontFamily",
+  "font-weight": "fontWeight", "letter-spacing": "letterSpacing", "vector-effect": "vectorEffect",
+  "clip-path": "clipPath", "xlink:href": "xlinkHref", "xmlns:xlink": "xmlnsXlink", srcset: "srcSet",
+  crossorigin: "crossOrigin", colspan: "colSpan", rowspan: "rowSpan", novalidate: "noValidate",
+  autofocus: "autoFocus", contenteditable: "contentEditable", "accept-charset": "acceptCharset",
+  datetime: "dateTime", frameborder: "frameBorder", allowfullscreen: "allowFullScreen", playsinline: "playsInline",
+  fetchpriority: "fetchPriority", decoding: "decoding", loading: "loading",
+};
+const BOOL = new Set(["checked", "disabled", "hidden", "multiple", "required", "selected", "readonly", "autofocus", "novalidate", "inert", "open"]);
+const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+const camel = (p) => (p.startsWith("--") ? p : p.replace(/^-ms-/, "ms-").replace(/-([a-z])/g, (_, c) => c.toUpperCase()));
+function styleObj(s) {
+  const parts = [];
+  for (const decl of s.split(/;(?![^(]*\))/)) {
+    const i = decl.indexOf(":");
+    if (i < 0) continue;
+    const k = decl.slice(0, i).trim();
+    const v = decl.slice(i + 1).trim();
+    if (k) parts.push(`${JSON.stringify(camel(k))}: ${JSON.stringify(v)}`);
+  }
+  return `{{ ${parts.join(", ")} }}`;
+}
+function attrs(el) {
+  const tag = el.tagName;
+  const type = el.attrs.find((a) => a.name === "type")?.value;
+  const out = [];
+  for (const a of el.attrs) {
+    let name = a.prefix ? `${a.prefix}:${a.name}` : a.name;
+    let v = a.value;
+    if (name === "style") {
+      out.push(`style=${styleObj(v)}`);
+      continue;
+    }
+    if (tag === "input" && name === "checked") {
+      out.push("defaultChecked");
+      continue;
+    }
+    if (tag === "input" && name === "value" && type !== "radio" && type !== "checkbox") name = "defaultValue";
+    if (name === "inert") {
+      out.push(`inert={true}`);
+      continue;
+    }
+    if (BOOL.has(name) && v === "") {
+      out.push(ATTR[name] || name);
+      continue;
+    }
+    name = ATTR[name] || name;
+    if (/^on/.test(name)) throw new Error(`inline handler ${name}`);
+    if (/^(maxLength|minLength|tabIndex|rows|cols|colSpan|rowSpan|size|span)$/.test(name) && /^-?\d+$/.test(v)) {
+      out.push(`${name}={${v}}`);
+      continue;
+    }
+    out.push(`${name}=${JSON.stringify(v)}`);
+  }
+  return out.length ? " " + out.join(" ") : "";
+}
+function text(t) {
+  if (!t) return "";
+  if (/^[^{}<>&\n'"]*$/.test(t) && t === t.trim() && t !== "") return t;
+  return `{${JSON.stringify(t)}}`;
+}
+function jsx(node, depth) {
+  const pad = "  ".repeat(depth);
+  if (node.nodeName === "#text") {
+    const t = text(node.value);
+    if (!t) return "";
+    if (/^\s+$/.test(node.value)) return `${pad}{" "}`;
+    return pad + t;
+  }
+  if (node.nodeName === "#comment") return "";
+  const tag = node.tagName;
+  const kids = (tag === "template" ? node.content.childNodes : node.childNodes) || [];
+  if (tag === "textarea") {
+    const val = kids.map((k) => k.value || "").join("");
+    return `${pad}<textarea${attrs(node)}${val ? ` defaultValue=${JSON.stringify(val)}` : ""} />`;
+  }
+  if (VOID.has(tag) || !kids.length) return `${pad}<${tag}${attrs(node)} />`;
+  const inner = kids.map((k) => jsx(k, depth + 1)).filter(Boolean);
+  return `${pad}<${tag}${attrs(node)}>\n${inner.join("\n")}\n${pad}</${tag}>`;
+}
+const pascal = (s) => s.replace(/(^|[-_])(\w)/g, (_, __, c) => c.toUpperCase());
+const blocks = [];
+for (const n of frag.childNodes) {
+  if (n.nodeName === "#text" && !n.value.trim()) continue;
+  if (n.nodeName === "#comment") continue;
+  if (n.nodeName === "#text") throw new Error(`stray text at top level: ${n.value.slice(0, 40)}`);
+  if (n.tagName === "main") {
+    for (const c of n.childNodes) {
+      if (c.nodeName === "#text" && !c.value.trim()) continue;
+      blocks.push({ node: c, inMain: true });
+    }
+  } else blocks.push({ node: n, inMain: false });
+}
+const mainAttrs = frag.childNodes.find((n) => n.tagName === "main");
+const files = [];
+const used = new Set();
+for (const b of blocks) {
+  const id = b.node.attrs?.find((a) => a.name === "id")?.value || b.node.attrs?.find((a) => a.name === "class")?.value.split(" ")[0] || b.node.tagName;
+  let name = `C${pascal(id)}`;
+  while (used.has(name)) name += "X";
+  used.add(name);
+  b.name = name;
+  const body = jsx(b.node, 2);
+  const src = `${body.includes("<img") ? "/* eslint-disable @next/next/no-img-element */\n" : ""}/* Generated by scripts/corporate/extract.mjs — markup only; behaviour lives in ../engine.js. */\nexport function ${name}() {\n  return (\n${body}\n  );\n}\n`;
+  fs.writeFileSync(out(`components/corporate/markup/${name}.tsx`), src);
+  files.push(b);
+}
+const before = files.filter((b) => !b.inMain && blocks.indexOf(b) < blocks.findIndex((x) => x.inMain));
+const inMain = files.filter((b) => b.inMain);
+const after = files.filter((b) => !b.inMain && !before.includes(b));
+const imp = files.map((b) => `import { ${b.name} } from "./${b.name}";`).join("\n");
+const tagLine = (b) => `      <${b.name} />`;
+const index = `/* Generated by scripts/corporate/extract.mjs — the page markup in document order. */
+${imp}
+
+export function CorporateMarkup() {
+  return (
+    <>
+${before.map(tagLine).join("\n")}
+      <main${mainAttrs ? attrs(mainAttrs) : ""}>
+${inMain.map((b) => "  " + tagLine(b)).join("\n")}
+      </main>
+${after.map(tagLine).join("\n")}
+    </>
+  );
+}
+`;
+fs.writeFileSync(out("components/corporate/markup/index.tsx"), index);
+console.log(`images ${seen.size}, css ${tree.toResult().css.length}B, engine ${engine.length}B, blocks ${files.length}`);

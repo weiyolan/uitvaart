@@ -392,6 +392,32 @@ export type Geopoint = {
   alt?: number;
 };
 
+export type EntryPage = {
+  _id: string;
+  _type: "entryPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  privateSide?: {
+    overline?: InternationalizedArrayString;
+    title?: InternationalizedArrayString;
+    line?: InternationalizedArrayString;
+    cta?: InternationalizedArrayString;
+    photo?: PhotoReference;
+  };
+  corporateSide?: {
+    overline?: InternationalizedArrayString;
+    title?: InternationalizedArrayString;
+    line?: InternationalizedArrayString;
+    cta?: InternationalizedArrayString;
+    photo?: PhotoReference;
+  };
+  centerWord?: InternationalizedArrayString;
+  lastVisited?: InternationalizedArrayString;
+  heading?: InternationalizedArrayString;
+  seo?: Seo;
+};
+
 export type FormStep = {
   _type: "formStep";
   key?: string;
@@ -590,6 +616,7 @@ export type AllSanitySchemaTypes =
   | Slug
   | SiteSettings
   | Geopoint
+  | EntryPage
   | FormStep
   | LocalizedParagraph
   | LocalizedItem
@@ -1226,6 +1253,121 @@ export type MAIL_SETTINGS_QUERY_RESULT =
     }
   | null;
 
+// Source: sanity/lib/queries.ts
+// Variable: ENTRY_QUERY
+// Query: *[_id == "entryPage"][0]{  "heading": coalesce(heading[language == $lang][0].value, heading[language == "nl"][0].value, ""),  "centerWord": coalesce(centerWord[language == $lang][0].value, centerWord[language == "nl"][0].value, ""),  "lastVisited": coalesce(lastVisited[language == $lang][0].value, lastVisited[language == "nl"][0].value, ""),  "privateSide": privateSide{    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),    "photo": photo->{      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },      "hotspot": image.hotspot,      "crop": image.crop    }  },  "corporateSide": corporateSide{    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),    "photo": photo->{      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },      "hotspot": image.hotspot,      "crop": image.crop    }  },  "seo": {    "title": coalesce(seo.metaTitle[language == $lang][0].value, seo.metaTitle[language == "nl"][0].value, ""),    "description": coalesce(seo.metaDescription[language == $lang][0].value, seo.metaDescription[language == "nl"][0].value, ""),    "ogImage": seo.ogImage->image.asset->url,    "noIndex": seo.noIndex == true  }}
+export type ENTRY_QUERY_RESULT =
+  | {
+      heading: string | "";
+      centerWord: string | "";
+      lastVisited: string | "";
+      privateSide: {
+        overline: string | "";
+        title: string | "";
+        line: string | "";
+        cta: string | "";
+        photo: {
+          alt: string | "";
+          asset: {
+            _id: string;
+            url: string | null;
+            metadata: {
+              lqip: string | null;
+              dimensions: {
+                width: number | null;
+                height: number | null;
+              } | null;
+            } | null;
+          } | null;
+          hotspot: SanityImageHotspot | null;
+          crop: SanityImageCrop | null;
+        } | null;
+      } | null;
+      corporateSide: {
+        overline: string | "";
+        title: string | "";
+        line: string | "";
+        cta: string | "";
+        photo: {
+          alt: string | "";
+          asset: {
+            _id: string;
+            url: string | null;
+            metadata: {
+              lqip: string | null;
+              dimensions: {
+                width: number | null;
+                height: number | null;
+              } | null;
+            } | null;
+          } | null;
+          hotspot: SanityImageHotspot | null;
+          crop: SanityImageCrop | null;
+        } | null;
+      } | null;
+      seo: {
+        title: string | "";
+        description: string | "";
+        ogImage: string | null;
+        noIndex: boolean | false;
+      };
+    }
+  | {
+      heading: "";
+      centerWord: "";
+      lastVisited: "";
+      privateSide: null;
+      corporateSide: null;
+      seo: {
+        title: string | "";
+        description: string | "";
+        ogImage: string | null;
+        noIndex: boolean | false;
+      };
+    }
+  | {
+      heading: "";
+      centerWord: "";
+      lastVisited: "";
+      privateSide: null;
+      corporateSide: null;
+      seo: {
+        title: "";
+        description: "";
+        ogImage: null;
+        noIndex: false;
+      };
+    }
+  | null;
+
+// Source: sanity/lib/queries.ts
+// Variable: ENTRY_FALLBACK_PHOTO_QUERY
+// Query: *[_id == "EUu68UeorVzjHC33r47n25"][0]{  "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),  "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },  "hotspot": image.hotspot,  "crop": image.crop}
+export type ENTRY_FALLBACK_PHOTO_QUERY_RESULT =
+  | {
+      alt: string | "";
+      asset: {
+        _id: string;
+        url: string | null;
+        metadata: {
+          lqip: string | null;
+          dimensions: {
+            width: number | null;
+            height: number | null;
+          } | null;
+        } | null;
+      } | null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+    }
+  | {
+      alt: "";
+      asset: null;
+      hotspot: null;
+      crop: null;
+    }
+  | null;
+
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
@@ -1239,5 +1381,7 @@ declare module "@sanity/client" {
     '*[_type == "homePage"][0]{\n  "title": coalesce(\n    seo.metaTitle[language == $lang][0].value,\n    seo.metaTitle[language == "nl"][0].value,\n    *[_type == "siteSettings"][0].seo.metaTitle[language == $lang][0].value,\n    *[_type == "siteSettings"][0].seo.metaTitle[language == "nl"][0].value,\n    "Milo Weiler"\n  ),\n  "description": coalesce(\n    seo.metaDescription[language == $lang][0].value,\n    seo.metaDescription[language == "nl"][0].value,\n    *[_type == "siteSettings"][0].seo.metaDescription[language == $lang][0].value,\n    *[_type == "siteSettings"][0].seo.metaDescription[language == "nl"][0].value,\n    ""\n  ),\n  "ogImage": coalesce(\n    seo.ogImage->{\n      "url": image.asset->url,\n      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, "")\n    },\n    *[_type == "siteSettings"][0].seo.ogImage->{\n      "url": image.asset->url,\n      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, "")\n    }\n  ),\n  "noIndex": seo.noIndex == true\n}': HOME_SEO_QUERY_RESULT;
     '*[_type == "service" && slug.current == $slug][0]{\n  "title": coalesce(\n    seo.metaTitle[language == $lang][0].value,\n    seo.metaTitle[language == "nl"][0].value,\n    coalesce(page.head.titleLine1[language == $lang][0].value, page.head.titleLine1[language == "nl"][0].value, "") + " " + coalesce(page.head.titleLine2[language == $lang][0].value, page.head.titleLine2[language == "nl"][0].value, "") + " \u2014 Milo Weiler"\n  ),\n  "description": coalesce(\n    seo.metaDescription[language == $lang][0].value,\n    seo.metaDescription[language == "nl"][0].value,\n    page.head.sub[language == $lang][0].value,\n    page.head.sub[language == "nl"][0].value,\n    ""\n  ),\n  "ogImage": coalesce(\n    seo.ogImage->{\n      "url": image.asset->url,\n      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, "")\n    },\n    *[_type == "siteSettings"][0].seo.ogImage->{\n      "url": image.asset->url,\n      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, "")\n    }\n  ),\n  "noIndex": seo.noIndex == true,\n  "name": coalesce(name[language == $lang][0].value, name[language == "nl"][0].value, ""),\n  "faqItems": coalesce(page.faq.items[]{\n    "q": coalesce(q[language == $lang][0].value, q[language == "nl"][0].value, ""),\n    "a": coalesce(a[language == $lang][0].value, a[language == "nl"][0].value, "")\n  }, [])\n}': SERVICE_SEO_QUERY_RESULT;
     '*[_id == "mailSettings"][0]{\n  "ownerEmail": coalesce(ownerEmail, ""),\n  "notifyOwner": coalesce(notifyOwner, true),\n  "sendConfirmation": coalesce(sendConfirmation, true),\n  "fromName": coalesce(fromName, ""),\n  "replyTo": coalesce(replyTo, ""),\n  confirmation\n}': MAIL_SETTINGS_QUERY_RESULT;
+    '*[_id == "entryPage"][0]{\n  "heading": coalesce(heading[language == $lang][0].value, heading[language == "nl"][0].value, ""),\n  "centerWord": coalesce(centerWord[language == $lang][0].value, centerWord[language == "nl"][0].value, ""),\n  "lastVisited": coalesce(lastVisited[language == $lang][0].value, lastVisited[language == "nl"][0].value, ""),\n  "privateSide": privateSide{\n    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),\n    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),\n    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),\n    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),\n    "photo": photo->{\n      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),\n      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },\n      "hotspot": image.hotspot,\n      "crop": image.crop\n    }\n  },\n  "corporateSide": corporateSide{\n    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),\n    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),\n    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),\n    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),\n    "photo": photo->{\n      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),\n      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },\n      "hotspot": image.hotspot,\n      "crop": image.crop\n    }\n  },\n  "seo": {\n    "title": coalesce(seo.metaTitle[language == $lang][0].value, seo.metaTitle[language == "nl"][0].value, ""),\n    "description": coalesce(seo.metaDescription[language == $lang][0].value, seo.metaDescription[language == "nl"][0].value, ""),\n    "ogImage": seo.ogImage->image.asset->url,\n    "noIndex": seo.noIndex == true\n  }\n}': ENTRY_QUERY_RESULT;
+    '*[_id == "EUu68UeorVzjHC33r47n25"][0]{\n  "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),\n  "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },\n  "hotspot": image.hotspot,\n  "crop": image.crop\n}': ENTRY_FALLBACK_PHOTO_QUERY_RESULT;
   }
 }

@@ -12,6 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const paths = [
     "",
+    "/prive",
+    "/corporate",
     ...slugs.filter((s): s is { slug: string } => !!s.slug).map((s) => `/diensten/${s.slug}`),
   ];
 
@@ -20,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${SITE_URL}/${LOCALE_IDS[0]}${path}`,
     lastModified: new Date(),
     changeFrequency: "monthly",
-    priority: path === "" ? 1 : 0.8,
+    priority: path.split("/").length <= 2 ? 1 : 0.8,
     alternates: {
       languages: Object.fromEntries(LOCALE_IDS.map((lang) => [lang, `${SITE_URL}/${lang}${path}`])),
     },

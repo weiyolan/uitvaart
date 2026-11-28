@@ -1,21 +1,11 @@
 import type { Metadata } from "next";
-import { EB_Garamond } from "next/font/google";
 import { notFound } from "next/navigation";
 import { draftMode } from "next/headers";
 import { VisualEditing } from "next-sanity/visual-editing";
 import { SanityLive, sanityFetch } from "@/sanity/lib/live";
 import { SETTINGS_SEO_QUERY } from "@/sanity/lib/queries";
 import { LOCALE_IDS, isLocale } from "@/lib/i18n";
-import { SmoothScroll } from "@/components/shared/SmoothScroll";
-import "../../globals.css";
-
-const ebGaramond = EB_Garamond({
-  variable: "--font-eb",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
+import { TransitionCurtain } from "@/components/entry/TransitionCurtain";
 
 type LayoutProps = {
   children: React.ReactNode;
@@ -42,17 +32,20 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
   };
 }
 
-// Sets the stored theme before paint so dark mode never flashes.
-const NO_FLASH_THEME = `try{if(localStorage.getItem('mw-theme')==='nacht')document.documentElement.setAttribute('data-theme','nacht');}catch(e){}`;
+/* Sets the stored theme before paint so dark mode never flashes: the private
+   site's on <html>, the corporate site's on .corp as soon as it is parsed. */
+const NO_FLASH_THEME = `try{if(localStorage.getItem('mw-theme')==='nacht')document.documentElement.setAttribute('data-theme','nacht');var m=localStorage.getItem('mw6-mode');if(m){var o=new MutationObserver(function(){var c=document.querySelector('.corp');if(c){c.dataset.mode=m;o.disconnect()}});o.observe(document.documentElement,{childList:true,subtree:true});addEventListener('DOMContentLoaded',function(){o.disconnect()})}}catch(e){}`;
 
+/* Shared shell for the switcher, the private site and the corporate site.
+   Fonts, stylesheets and smooth scroll live in each site's own layout. */
 export default async function RootLayout({ children, params }: LayoutProps) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <html lang={lang} data-motion="on" className={ebGaramond.variable} suppressHydrationWarning>
-      <body>
+    <html lang={lang} data-motion="on" suppressHydrationWarning>
+      <body style={{ margin: 0 }}>
         <script dangerouslySetInnerHTML={{ __html: NO_FLASH_THEME }} />
-        <SmoothScroll>{children}</SmoothScroll>
+        <TransitionCurtain>{children}</TransitionCurtain>
         <SanityLive />
         {(await draftMode()).isEnabled && <VisualEditing />}
       </body>

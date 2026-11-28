@@ -20,8 +20,6 @@
   --accent:    #8a7f6b;
   --scrim:     rgba(20, 18, 13, 0.34);
 
-  --font-display: var(--font-eb), Georgia, serif;
-  --font-body: var(--font-eb), Georgia, serif;
 
   --mono: "Courier New", ui-monospace, monospace;
 
@@ -32,6 +30,14 @@
 
   --maxw: 1280px;
   --gutter: clamp(22px, 6vw, 96px);
+}
+
+/* The font variable is set on the private layout's wrapper (.mw-p), not on
+   :root, so the font stacks are resolved there. */
+.mw-p {
+  --font-display: var(--font-eb), Georgia, serif;
+  --font-body: var(--font-eb), Georgia, serif;
+  font-family: var(--font-body);
 }
 
 /* white tints (light only) */

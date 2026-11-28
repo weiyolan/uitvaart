@@ -106,7 +106,7 @@ export function LightboxProvider({
               </figure>
             ) : null}
           </dialog>,
-          document.body,
+          (document.querySelector(".mw-p") ?? document.body),
         )}
     </LightboxContext.Provider>
   );

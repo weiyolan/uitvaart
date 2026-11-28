@@ -518,3 +518,48 @@ export const MAIL_SETTINGS_QUERY = defineQuery(`*[_id == "mailSettings"][0]{
   "replyTo": coalesce(replyTo, ""),
   confirmation
 }`);
+
+/* Keuzescherm (/[lang]). Empty fields → defaults in lib/entry-content.ts.
+   The private side falls back to a fixed wedding photo until one is picked. */
+export const ENTRY_QUERY = defineQuery(`*[_id == "entryPage"][0]{
+  "heading": coalesce(heading[language == $lang][0].value, heading[language == "nl"][0].value, ""),
+  "centerWord": coalesce(centerWord[language == $lang][0].value, centerWord[language == "nl"][0].value, ""),
+  "lastVisited": coalesce(lastVisited[language == $lang][0].value, lastVisited[language == "nl"][0].value, ""),
+  "privateSide": privateSide{
+    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),
+    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),
+    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),
+    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),
+    "photo": photo->{
+      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),
+      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },
+      "hotspot": image.hotspot,
+      "crop": image.crop
+    }
+  },
+  "corporateSide": corporateSide{
+    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),
+    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),
+    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),
+    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),
+    "photo": photo->{
+      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),
+      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },
+      "hotspot": image.hotspot,
+      "crop": image.crop
+    }
+  },
+  "seo": {
+    "title": coalesce(seo.metaTitle[language == $lang][0].value, seo.metaTitle[language == "nl"][0].value, ""),
+    "description": coalesce(seo.metaDescription[language == $lang][0].value, seo.metaDescription[language == "nl"][0].value, ""),
+    "ogImage": seo.ogImage->image.asset->url,
+    "noIndex": seo.noIndex == true
+  }
+}`);
+
+export const ENTRY_FALLBACK_PHOTO_QUERY = defineQuery(`*[_id == "EUu68UeorVzjHC33r47n25"][0]{
+  "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),
+  "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },
+  "hotspot": image.hotspot,
+  "crop": image.crop
+}`);

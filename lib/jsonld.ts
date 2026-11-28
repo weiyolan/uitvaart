@@ -1,5 +1,7 @@
 import { stegaClean } from "@sanity/client/stega";
-import type { WithContext, ProfessionalService, Service, FAQPage, BreadcrumbList } from "schema-dts";
+import type { WithContext, ProfessionalService, Service, FAQPage, BreadcrumbList, Person } from "schema-dts";
+import type { Locale } from "./i18n";
+import { corporatePath, homePath } from "./routes";
 import type { BusinessInfo } from "./site-types";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -78,5 +80,44 @@ export function breadcrumbs(items: { name: string; url: string }[]): WithContext
       name: stegaClean(it.name),
       item: it.url,
     })),
+  };
+}
+
+/* Switcher: the photographer, with both websites as the services offered. */
+export function entryJsonLd(lang: Locale): WithContext<Person> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "Milo Weiler",
+    jobTitle: "Photographer",
+    url: SITE_URL,
+    makesOffer: [
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Funeral, portrait and wedding photography", url: `${SITE_URL}${homePath(lang)}` } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Corporate and event photography", url: `${SITE_URL}${corporatePath(lang)}` } },
+    ],
+  };
+}
+
+/* Corporate site. */
+export function corporateJsonLd(b: BusinessInfo | null | undefined, lang: Locale): WithContext<ProfessionalService> {
+  const clean = (v: string | null | undefined) => (v ? stegaClean(v) : undefined);
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "@id": `${SITE_URL}/#corporate`,
+    name: "Milo Weiler — Corporate & Event Photography",
+    description: "Corporate and event photographer in Brussels and Antwerp, working across Belgium and Europe.",
+    url: `${SITE_URL}${corporatePath(lang)}`,
+    telephone: clean(b?.phone) ?? "+32 476 50 62 09",
+    email: clean(b?.email) ?? "milo.weiler@gmail.com",
+    areaServed: ["Brussels", "Antwerp", "Belgium", "Europe"].map((name) => ({ "@type": "Place", name })),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: clean(b?.streetAddress) ?? "Hof Savelkoul 40",
+      postalCode: clean(b?.postalCode) ?? "2640",
+      addressLocality: clean(b?.city) ?? "Mortsel",
+      addressCountry: clean(b?.countryCode) ?? "BE",
+    },
+    vatID: clean(b?.vatNumber) ?? "BE0791549197",
   };
 }
