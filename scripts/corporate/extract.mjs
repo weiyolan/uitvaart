@@ -119,6 +119,12 @@ tree.walkDecls((d) => {
   for (const [k, v] of Object.entries(FONTS)) d.value = d.value.split(k).join(v);
 });
 // Next's CSS minifier drops backdrop-filter when a -webkit- copy follows it; it adds prefixes itself.
+// Language switch is links now (was buttons with a "coming soon" toast): same look.
+tree.walkRules((r) => {
+  if (/\.lang button/.test(r.selector)) r.selectors = r.selectors.flatMap((x) => (x.includes(".lang button") ? [x, x.replace(/\.lang button/g, ".lang a")] : [x]));
+});
+// …minus what <button> resets on its own.
+tree.append(postcss.parse(".corp .lang a{letter-spacing:normal;text-transform:none;text-align:center;text-decoration:none;color:inherit}"));
 tree.walkDecls("-webkit-backdrop-filter", (d) => {
   if (d.parent.some((n) => n.type === "decl" && n.prop === "backdrop-filter")) d.remove();
 });
@@ -193,7 +199,48 @@ const DEFAULTS = {
   heroLead:
     "I photograph conferences, summits, brand activations and the people behind them, for companies and the agencies they work with. You get highlights the same evening and a complete gallery as early as the next day.",
 };
+
+/* Section headings: "before <em>accent</em> after" → three slots per heading. */
+const HEADINGS = {
+  services: ["The ", "four", " services"],
+  clients: ["", "Trusted by", " brands, broadcasters & agencies"],
+  work: ["Selected ", "projects", ""],
+  quote: ["Build your ", "quote", ""],
+  voices: ["Client ", "testimonials", ""],
+  about: ["The photographer ", "behind", " the gallery"],
+  faq: ["Good to ", "know", ""],
+  contact: ["Tell me about ", "your event", ""],
+};
+const escHtml = (t) => t.replace(/&/g, "&amp;");
+for (const [k, [a, b, c]] of Object.entries(HEADINGS)) Object.assign(DEFAULTS, { [`h_${k}_a`]: a, [`h_${k}_b`]: b, [`h_${k}_c`]: c });
+const headPatch = (k, open, close) => {
+  const [a, b, c] = HEADINGS[k];
+  return [`${open}${escHtml(a)}<em>${escHtml(b)}</em>${escHtml(c)}${close}`, `${open}@@h_${k}_a@@<em>@@h_${k}_b@@</em>@@h_${k}_c@@${close}`];
+};
+Object.assign(DEFAULTS, {
+  aboutImg: "milo",
+  aboutAlt: "Portrait of Milo Weiler",
+  aboutP1:
+    "I'm Milo Weiler, and I've been working as a photographer for almost ten years. Alongside corporate and event work, I spend a lot of time on film sets as a set photographer. That work taught me to move fast and quietly, and to stay out of the way while still catching the moment that matters.",
+  aboutP2:
+    "Today I photograph summits, conferences and brand events for clients such as Mastercard and VRT, from Brussels and Antwerp to Amsterdam, London, Barcelona and Berlin. I handle the whole process myself, from the first call to the final gallery.",
+  aboutBased: "Antwerp and Brussels",
+  aboutAcross: "Belgium and Europe",
+  aboutLangs: "English, Dutch, French",
+  contactLead:
+    "Call or e-mail me. Your request lands with me directly, not with a sales team, and I reply within one working day. If you’d like a tailored quote quickly, start with the quote builder, because the more details you give me there, the faster and more accurately I can prepare it.",
+  langEnHref: "/en/corporate",
+  langNlHref: "/nl/corporate",
+  langFrHref: "/fr/corporate",
+  langEnCls: "on",
+  langNlCls: "",
+  langFrCls: "",
+});
 const PATCHES = [
+  [
+    'Set photography and fine art at <a class="ul" href="https://www.miloweiler.com" target="_blank" rel="noopener">miloweiler.com</a>',
+    'Set photography and fine art at <a class="ul" href="@@privateHref@@">miloweiler.com</a>',
+  ],
   [
     '<a class="ul" href="https://www.miloweiler.com" target="_blank" rel="noopener">miloweiler.com</a>',
     '<a class="ul" href="@@privateHref@@">Private photography</a><a class="ul" href="@@entryHref@@">All websites</a>',
@@ -207,6 +254,25 @@ const PATCHES = [
     '<h1 class="h1"><span class="ln"><span><em>@@heroLine1@@</em></span></span><span class="ln"><span><span class="bw">@@heroLine2@@</span></span></span><span class="ln"><span><span class="bw">@@heroLine3@@</span></span></span></h1>',
   ],
   [`<p class="lead fi">${DEFAULTS.heroLead}</p>`, '<p class="lead fi">@@heroLead@@</p>'],
+  headPatch("services", '<h2 class="h2 sp">', "</h2>"),
+  headPatch("clients", '<h2 class="h2 sp">', "</h2>"),
+  headPatch("work", '<h2 class="h2 sp">', "</h2>"),
+  headPatch("quote", '<h2 class="h2 sp">', "</h2>"),
+  headPatch("voices", '<h2 class="h2 sp">', "</h2>"),
+  headPatch("about", '<h2 class="h2 sp" style="margin-bottom:34px">', "</h2>"),
+  headPatch("about", '<p class="h2">', "</p>"),
+  headPatch("faq", '<h2 class="h2 sp">', "</h2>"),
+  headPatch("contact", '<h2 class="h2 sp">', "</h2>"),
+  ['<img data-img="milo" alt="Portrait of Milo Weiler">', '<img data-img="@@aboutImg@@" alt="@@aboutAlt@@">'],
+  [`<div class="txt r"><p>${DEFAULTS.aboutP1}</p><p>${DEFAULTS.aboutP2}</p></div>`, '<div class="txt r"><p>@@aboutP1@@</p><p>@@aboutP2@@</p></div>'],
+  ['<span class="mono">Based in</span>Antwerp and Brussels', '<span class="mono">Based in</span>@@aboutBased@@'],
+  ['<span class="mono">Working across</span>Belgium and Europe', '<span class="mono">Working across</span>@@aboutAcross@@'],
+  ['<span class="mono">Languages</span>English, Dutch, French', '<span class="mono">Languages</span>@@aboutLangs@@'],
+  [`<p class="ctp">${DEFAULTS.contactLead.replace("’", "&rsquo;")}</p>`, '<p class="ctp">@@contactLead@@</p>'],
+  [
+    '<button class="on" aria-pressed="true">EN</button><button data-lang>NL</button><button data-lang>FR</button>',
+    '<a class="@@langEnCls@@" href="@@langEnHref@@" hreflang="en">EN</a><a class="@@langNlCls@@" href="@@langNlHref@@" hreflang="nl">NL</a><a class="@@langFrCls@@" href="@@langFrHref@@" hreflang="fr">FR</a>',
+  ],
   [
     '<form class="qsteps" id="qform" novalidate autocomplete="on">',
     '<form class="qsteps" id="qform" novalidate autocomplete="on"><input type="text" name="_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">',
@@ -228,7 +294,7 @@ const ATTR = {
   "dominant-baseline": "dominantBaseline", "font-size": "fontSize", "font-family": "fontFamily",
   "font-weight": "fontWeight", "letter-spacing": "letterSpacing", "vector-effect": "vectorEffect",
   "clip-path": "clipPath", "xlink:href": "xlinkHref", "xmlns:xlink": "xmlnsXlink", srcset: "srcSet",
-  crossorigin: "crossOrigin", colspan: "colSpan", rowspan: "rowSpan", novalidate: "noValidate",
+  hreflang: "hrefLang", crossorigin: "crossOrigin", colspan: "colSpan", rowspan: "rowSpan", novalidate: "noValidate",
   autofocus: "autoFocus", contenteditable: "contentEditable", "accept-charset": "acceptCharset",
   datetime: "dateTime", frameborder: "frameBorder", allowfullscreen: "allowFullScreen", playsinline: "playsInline",
   fetchpriority: "fetchPriority", decoding: "decoding", loading: "loading",

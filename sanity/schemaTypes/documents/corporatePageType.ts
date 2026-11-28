@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { CaseIcon, CommentIcon, HelpCircleIcon, ImagesIcon, SearchIcon, StarIcon, UsersIcon } from "@sanity/icons";
+import { CaseIcon, CommentIcon, EnvelopeIcon, HelpCircleIcon, ImagesIcon, SearchIcon, StarIcon, TextIcon, UserIcon, UsersIcon } from "@sanity/icons";
 import { enValue, requireEn } from "../utils";
 import { CorporateOverviewInput } from "../../components/overviews";
 
@@ -35,7 +35,10 @@ export const corporatePageType = defineType({
     { name: "services", title: "2. Diensten", icon: ImagesIcon },
     { name: "clients", title: "3. Klanten", icon: UsersIcon },
     { name: "voices", title: "4. Reviews", icon: CommentIcon },
-    { name: "faq", title: "5. FAQ", icon: HelpCircleIcon },
+    { name: "about", title: "5. Over mij", icon: UserIcon },
+    { name: "faq", title: "6. FAQ", icon: HelpCircleIcon },
+    { name: "contact", title: "7. Contact", icon: EnvelopeIcon },
+    { name: "headings", title: "Titels per blok", icon: TextIcon },
     { name: "seo", title: "Google & delen", icon: SearchIcon },
   ],
   fields: [
@@ -162,6 +165,46 @@ export const corporatePageType = defineType({
           ],
           preview: { select: { c: "category", items: "items" }, prepare: ({ c, items }) => ({ title: enValue(c) || "—", subtitle: `${items?.length ?? 0} vragen` }) },
         }),
+      ],
+    }),
+    defineField({
+      name: "about",
+      title: "Over mij",
+      description: "Het blok met je portret: twee alinea's en drie korte feiten.",
+      type: "object",
+      group: "about",
+      fields: [
+        defineField({ name: "photo", title: "Portret", description: "Staand. Leeg = het portret uit het ontwerp.", type: "reference", to: [{ type: "photo" }] }),
+        txt("p1", "Alinea 1", "Wie je bent en hoe je werkt."),
+        txt("p2", "Alinea 2", "Voor wie en waar je werkt."),
+        str("based", "Gevestigd in", "bv. “Antwerp and Brussels”."),
+        str("across", "Werkgebied", "bv. “Belgium and Europe”."),
+        str("languages", "Talen", "bv. “English, Dutch, French”."),
+      ],
+    }),
+    defineField({
+      name: "contact",
+      title: "Contact",
+      description: "Het contactblok onderaan. Telefoon en e-mail komen uit Op elke pagina → Bedrijfsgegevens.",
+      type: "object",
+      group: "contact",
+      fields: [txt("lead", "Tekst", "Twee à drie zinnen onder de titel.")],
+    }),
+    defineField({
+      name: "headings",
+      title: "Titels per blok",
+      description: "De grote titel van elk blok. Het woord tussen *sterretjes* krijgt het accent (cursief). Leeg = de titel uit het ontwerp.",
+      type: "object",
+      group: "headings",
+      fields: [
+        str("services", "Diensten", "bv. “The *four* services”. Zet het accentwoord tussen *sterretjes*."),
+        str("clients", "Klanten", "bv. “*Trusted by* brands, broadcasters & agencies”. Zet het accentwoord tussen *sterretjes*."),
+        str("work", "Selected work", "bv. “Selected *projects*”. Zet het accentwoord tussen *sterretjes*."),
+        str("quote", "Offerte", "bv. “Build your *quote*”. Zet het accentwoord tussen *sterretjes*."),
+        str("voices", "Reviews", "bv. “Client *testimonials*”. Zet het accentwoord tussen *sterretjes*."),
+        str("about", "Over mij", "bv. “The photographer *behind* the gallery”. Zet het accentwoord tussen *sterretjes*."),
+        str("faq", "FAQ", "bv. “Good to *know*”. Zet het accentwoord tussen *sterretjes*."),
+        str("contact", "Contact", "bv. “Tell me about *your event*”. Zet het accentwoord tussen *sterretjes*."),
       ],
     }),
     defineField({ name: "seo", title: "Google & delen", type: "seo", group: "seo" }),

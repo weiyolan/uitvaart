@@ -16,7 +16,9 @@ const pick = (v: string | null | undefined, fallback: string) => (v && v.trim() 
 
 /* Turns the CORPORATE_QUERY result into markup props + engine overrides.
    Sanity photos join the engine's image table under their document id. */
-export function buildCorporate(res: CORPORATE_QUERY_RESULT | null | undefined, links: Pick<CorporateProps, "privateHref" | "entryHref">) {
+type Links = Pick<CorporateProps, "privateHref" | "entryHref" | "langEnHref" | "langNlHref" | "langFrHref" | "langEnCls" | "langNlCls" | "langFrCls">;
+
+export function buildCorporate(res: CORPORATE_QUERY_RESULT | null | undefined, links: Links) {
   const IMG: Record<string, string> = {};
   const IMGD: Record<string, [number, number]> = {};
   const add = (p: Photo, width = 1800) => {
@@ -40,6 +42,25 @@ export function buildCorporate(res: CORPORATE_QUERY_RESULT | null | undefined, l
     heroImg: add(hero?.photo, 2400) || MARKUP_DEFAULTS.heroImg,
     heroAlt: hero?.photo ? pick(hero.photo.alt, MARKUP_DEFAULTS.heroAlt) : MARKUP_DEFAULTS.heroAlt,
   };
+
+  // "Selected *projects*" → before / accent / after
+  for (const [k, v] of Object.entries(page?.headings ?? {})) {
+    if (!v?.trim()) continue;
+    const m = v.match(/^([\s\S]*?)\*([\s\S]+?)\*([\s\S]*)$/);
+    const [a, b, c] = m ? [m[1], m[2], m[3]] : [v, "", ""];
+    Object.assign(props, { [`h_${k}_a`]: a, [`h_${k}_b`]: b, [`h_${k}_c`]: c });
+  }
+  const about = page?.about;
+  props.aboutP1 = pick(about?.p1, props.aboutP1);
+  props.aboutP2 = pick(about?.p2, props.aboutP2);
+  props.aboutBased = pick(about?.based, props.aboutBased);
+  props.aboutAcross = pick(about?.across, props.aboutAcross);
+  props.aboutLangs = pick(about?.languages, props.aboutLangs);
+  if (about?.photo?.url) {
+    props.aboutImg = add(about.photo, 1400);
+    props.aboutAlt = pick(about.photo.alt, props.aboutAlt);
+  }
+  props.contactLead = pick(page?.contactLead, props.contactLead);
 
   const o: CorporateOverrides = {};
   if (page?.services?.length) {

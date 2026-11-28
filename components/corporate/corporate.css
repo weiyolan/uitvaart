@@ -59,8 +59,8 @@ div.corp{background:var(--bg);color:var(--fg);font-family:var(--f);font-size:17p
 .corp .hl .mono{opacity:.65}
 .corp .hr{display:flex;justify-content:flex-end;align-items:center;gap:22px}
 .corp .lang{display:flex;gap:10px}
-.corp .lang button{opacity:.4;transition:opacity .3s}
-.corp .lang button.on,.corp .lang button:hover{opacity:1}
+.corp .lang button,.corp .lang a{opacity:.4;transition:opacity .3s}
+.corp .lang button.on,.corp .lang a.on,.corp .lang button:hover,.corp .lang a:hover{opacity:1}
 .corp .hq{height:38px;padding:0 16px;border-radius:2px;background:var(--fg);color:var(--bg);font-size:14px;font-weight:500;display:inline-flex;align-items:center;transition:background .4s,color .4s,opacity .4s}
 .corp .mb{position:relative;display:flex;align-items:center;gap:12px;height:38px;padding:0 14px 0 16px;box-shadow:inset 0 0 0 1px var(--ln2);border-radius:2px;font-size:14px;font-weight:500;transition:background .4s,color .4s,box-shadow .4s}
 .corp #hd.dkm .mb{box-shadow:inset 0 0 0 1px var(--dkl)}
@@ -1026,7 +1026,7 @@ div.corp.zon .himg>img{visibility:visible}
 .corp .mtg:hover{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .corp #hd.dkm .mtg{border-color:color-mix(in srgb,currentColor 35%,transparent)}
 .corp footer .flg{align-items:center}
-.corp footer .flg .tools .lang button{color:inherit}
+.corp footer .flg .tools .lang button,.corp footer .flg .tools .lang a{color:inherit}
 .corp #mn .mft .tools{order:3;width:100%;justify-content:space-between;padding-top:14px;border-top:1px solid var(--ln)}
 .corp #mn .mft .tools .lang{font-size:12px;gap:16px}
 .corp #mn .mft .tools .mtg{width:36px;height:36px}
@@ -1885,3 +1885,4 @@ div.corp.zgrab #cx .lab,div.corp.zgrab #cx .met{opacity:0!important}
 .corp section.ofv *,.corp section.ofv *::before,.corp section.ofv *::after{animation-play-state:paused!important}
 .corp .zB[data-zc="glass"] .zgo{filter:none!important}
 .corp .zB[data-zc="glass"] .zgo path.zstk{stroke-width:3px!important}
+.corp .lang a{letter-spacing:normal;text-transform:none;text-align:center;text-decoration:none;color:inherit}

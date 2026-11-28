@@ -8,7 +8,7 @@ export function CAbout({ p }: { p: CorporateProps }) {
       <div className="ab">
         {" "}
         <figure className="abp">
-          <img data-img="milo" alt="Portrait of Milo Weiler" />
+          <img data-img={p.aboutImg} alt={p.aboutAlt} />
           <div className="abo" aria-hidden="true">
             <div className="lbl mono">
               <b>
@@ -17,11 +17,11 @@ export function CAbout({ p }: { p: CorporateProps }) {
               {" About"}
             </div>
             <p className="h2">
-              {"The photographer "}
+              {p.h_about_a}
               <em>
-                behind
+                {p.h_about_b}
               </em>
-              {" the gallery"}
+              {p.h_about_c}
             </p>
           </div>
           <figcaption className="mono">
@@ -44,19 +44,19 @@ export function CAbout({ p }: { p: CorporateProps }) {
           </div>
           {" "}
           <h2 className="h2 sp" style={{ "marginBottom": "34px" }}>
-            {"The photographer "}
+            {p.h_about_a}
             <em>
-              behind
+              {p.h_about_b}
             </em>
-            {" the gallery"}
+            {p.h_about_c}
           </h2>
           {" "}
           <div className="txt r">
             <p>
-              {"I'm Milo Weiler, and I've been working as a photographer for almost ten years. Alongside corporate and event work, I spend a lot of time on film sets as a set photographer. That work taught me to move fast and quietly, and to stay out of the way while still catching the moment that matters."}
+              {p.aboutP1}
             </p>
             <p>
-              Today I photograph summits, conferences and brand events for clients such as Mastercard and VRT, from Brussels and Antwerp to Amsterdam, London, Barcelona and Berlin. I handle the whole process myself, from the first call to the final gallery.
+              {p.aboutP2}
             </p>
           </div>
           {" "}
@@ -66,21 +66,21 @@ export function CAbout({ p }: { p: CorporateProps }) {
               <span className="mono">
                 Based in
               </span>
-              Antwerp and Brussels
+              {p.aboutBased}
             </div>
             {" "}
             <div>
               <span className="mono">
                 Working across
               </span>
-              Belgium and Europe
+              {p.aboutAcross}
             </div>
             {" "}
             <div>
               <span className="mono">
                 Languages
               </span>
-              English, Dutch, French
+              {p.aboutLangs}
             </div>
             {" "}
             <div>
@@ -89,10 +89,7 @@ export function CAbout({ p }: { p: CorporateProps }) {
               </span>
               {"Set photography and fine art at "}
               <a className="ul" href={p.privateHref}>
-                Private photography
-              </a>
-              <a className="ul" href={p.entryHref}>
-                All websites
+                miloweiler.com
               </a>
             </div>
             {" "}

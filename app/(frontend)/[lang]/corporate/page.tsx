@@ -36,7 +36,16 @@ export default async function CorporatePage({ params }: PageProps) {
   if (!isLocale(lang)) notFound();
   // stega off: the engine compares and splits these strings; invisible markers would break it.
   const { data } = await sanityFetch({ query: CORPORATE_QUERY, params: { lang }, stega: false });
-  const { props, overrides } = buildCorporate(data, { privateHref: homePath(lang), entryHref: entryPath(lang) });
+  const { props, overrides } = buildCorporate(data, {
+    privateHref: homePath(lang),
+    entryHref: entryPath(lang),
+    langEnHref: corporatePath("en"),
+    langNlHref: corporatePath("nl"),
+    langFrHref: corporatePath("fr"),
+    langEnCls: lang === "en" ? "on" : "",
+    langNlCls: lang === "nl" ? "on" : "",
+    langFrCls: lang === "fr" ? "on" : "",
+  });
   return (
     <>
       <JsonLd data={corporateJsonLd(data?.business, lang)} />

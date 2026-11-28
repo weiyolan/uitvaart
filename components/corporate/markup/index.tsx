@@ -37,29 +37,67 @@ export const MARKUP_DEFAULTS = {
   "heroLine1": "Corporate & event",
   "heroLine2": "photographer",
   "heroLine3": "in Brussels",
-  "heroLead": "I photograph conferences, summits, brand activations and the people behind them, for companies and the agencies they work with. You get highlights the same evening and a complete gallery as early as the next day."
+  "heroLead": "I photograph conferences, summits, brand activations and the people behind them, for companies and the agencies they work with. You get highlights the same evening and a complete gallery as early as the next day.",
+  "h_services_a": "The ",
+  "h_services_b": "four",
+  "h_services_c": " services",
+  "h_clients_a": "",
+  "h_clients_b": "Trusted by",
+  "h_clients_c": " brands, broadcasters & agencies",
+  "h_work_a": "Selected ",
+  "h_work_b": "projects",
+  "h_work_c": "",
+  "h_quote_a": "Build your ",
+  "h_quote_b": "quote",
+  "h_quote_c": "",
+  "h_voices_a": "Client ",
+  "h_voices_b": "testimonials",
+  "h_voices_c": "",
+  "h_about_a": "The photographer ",
+  "h_about_b": "behind",
+  "h_about_c": " the gallery",
+  "h_faq_a": "Good to ",
+  "h_faq_b": "know",
+  "h_faq_c": "",
+  "h_contact_a": "Tell me about ",
+  "h_contact_b": "your event",
+  "h_contact_c": "",
+  "aboutImg": "milo",
+  "aboutAlt": "Portrait of Milo Weiler",
+  "aboutP1": "I'm Milo Weiler, and I've been working as a photographer for almost ten years. Alongside corporate and event work, I spend a lot of time on film sets as a set photographer. That work taught me to move fast and quietly, and to stay out of the way while still catching the moment that matters.",
+  "aboutP2": "Today I photograph summits, conferences and brand events for clients such as Mastercard and VRT, from Brussels and Antwerp to Amsterdam, London, Barcelona and Berlin. I handle the whole process myself, from the first call to the final gallery.",
+  "aboutBased": "Antwerp and Brussels",
+  "aboutAcross": "Belgium and Europe",
+  "aboutLangs": "English, Dutch, French",
+  "contactLead": "Call or e-mail me. Your request lands with me directly, not with a sales team, and I reply within one working day. If you’d like a tailored quote quickly, start with the quote builder, because the more details you give me there, the faster and more accurately I can prepare it.",
+  "langEnHref": "/en/corporate",
+  "langNlHref": "/nl/corporate",
+  "langFrHref": "/fr/corporate",
+  "langEnCls": "on",
+  "langNlCls": "",
+  "langFrCls": ""
 };
 
 export function CorporateMarkup({ p }: { p: CorporateProps }) {
   return (
     <>
       <CPl />
-      <CHd />
+      <CHd p={p} />
       <CScrim />
       <CMn />
       <CZf />
       <main id="top">
         <CHero p={p} />
-        <CServices />
-        <CClients />
-        <CWork />
+        <CServices p={p} />
+        <CClients p={p} />
+        <CWork p={p} />
         <CApproach />
-        <CQuote />
-        <CVoices />
+        <CQuote p={p} />
+        <CVoices p={p} />
         <CAbout p={p} />
-        <CFaq />
+        <CFaq p={p} />
       </main>
-      <CContact />
+      <CContact p={p} />
       <CWrap p={p} />
       <CCsh />
       <CMbar />

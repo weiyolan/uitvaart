@@ -603,6 +603,25 @@ export const CORPORATE_QUERY = defineQuery(`{
         "a": coalesce(a[language == $lang][0].value, a[language == "en"][0].value, "")
       }, [])
     },
+    "about": {
+      "p1": coalesce(about.p1[language == $lang][0].value, about.p1[language == "en"][0].value, ""),
+      "p2": coalesce(about.p2[language == $lang][0].value, about.p2[language == "en"][0].value, ""),
+      "based": coalesce(about.based[language == $lang][0].value, about.based[language == "en"][0].value, ""),
+      "across": coalesce(about.across[language == $lang][0].value, about.across[language == "en"][0].value, ""),
+      "languages": coalesce(about.languages[language == $lang][0].value, about.languages[language == "en"][0].value, ""),
+      "photo": about.photo->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height, "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, "") }
+    },
+    "contactLead": coalesce(contact.lead[language == $lang][0].value, contact.lead[language == "en"][0].value, ""),
+    "headings": {
+      "services": coalesce(headings.services[language == $lang][0].value, headings.services[language == "en"][0].value, ""),
+      "clients": coalesce(headings.clients[language == $lang][0].value, headings.clients[language == "en"][0].value, ""),
+      "work": coalesce(headings.work[language == $lang][0].value, headings.work[language == "en"][0].value, ""),
+      "quote": coalesce(headings.quote[language == $lang][0].value, headings.quote[language == "en"][0].value, ""),
+      "voices": coalesce(headings.voices[language == $lang][0].value, headings.voices[language == "en"][0].value, ""),
+      "about": coalesce(headings.about[language == $lang][0].value, headings.about[language == "en"][0].value, ""),
+      "faq": coalesce(headings.faq[language == $lang][0].value, headings.faq[language == "en"][0].value, ""),
+      "contact": coalesce(headings.contact[language == $lang][0].value, headings.contact[language == "en"][0].value, "")
+    },
     "seo": {
       "title": coalesce(seo.metaTitle[language == $lang][0].value, seo.metaTitle[language == "en"][0].value, ""),
       "description": coalesce(seo.metaDescription[language == $lang][0].value, seo.metaDescription[language == "en"][0].value, ""),

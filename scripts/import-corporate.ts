@@ -50,10 +50,11 @@ for (const p of content.PROJ) for (const k of [p.cover, ...p.imgs]) if (k && !ca
 const altOf = (k: string) => {
   const p = caseOf.get(k);
   if (k === MARKUP_DEFAULTS.heroImg) return MARKUP_DEFAULTS.heroAlt;
+  if (k === MARKUP_DEFAULTS.aboutImg) return MARKUP_DEFAULTS.aboutAlt;
   return p ? `${p.client} · ${p.title}${p.city ? `, ${p.city}` : ""}` : "Corporate event photography by Milo Weiler";
 };
 
-const wanted = new Set<string>([MARKUP_DEFAULTS.heroImg, ...content.SERV.map((s) => s.img)]);
+const wanted = new Set<string>([MARKUP_DEFAULTS.heroImg, MARKUP_DEFAULTS.aboutImg, ...content.SERV.map((s) => s.img)]);
 for (const p of content.PROJ) for (const k of [p.cover, ...p.imgs]) if (k) wanted.add(k);
 
 async function photoDoc(k: string): Promise<Doc | null> {
@@ -102,6 +103,21 @@ async function main() {
       caption1: enS(MARKUP_DEFAULTS.heroCap1),
       caption2: enS(MARKUP_DEFAULTS.heroCap2),
     },
+    about: {
+      photo: ref(photoIdOf(MARKUP_DEFAULTS.aboutImg)),
+      p1: enT(MARKUP_DEFAULTS.aboutP1),
+      p2: enT(MARKUP_DEFAULTS.aboutP2),
+      based: enS(MARKUP_DEFAULTS.aboutBased),
+      across: enS(MARKUP_DEFAULTS.aboutAcross),
+      languages: enS(MARKUP_DEFAULTS.aboutLangs),
+    },
+    contact: { lead: enT(MARKUP_DEFAULTS.contactLead) },
+    headings: Object.fromEntries(
+      (["services", "clients", "work", "quote", "voices", "about", "faq", "contact"] as const).map((k) => {
+        const d = MARKUP_DEFAULTS as Record<string, string>;
+        return [k, enS(`${d[`h_${k}_a`]}*${d[`h_${k}_b`]}*${d[`h_${k}_c`]}`)];
+      }),
+    ),
     services: content.SERV.map((s, i) => ({
       _key: key(i),
       _type: "corporateService",

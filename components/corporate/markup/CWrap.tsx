@@ -77,15 +77,15 @@ export function CWrap({ p }: { p: CorporateProps }) {
         </span>
         <div className="tools">
           <div className="lang mono" role="group" aria-label="Language">
-            <button className="on" aria-pressed="true">
+            <a className={p.langEnCls} href={p.langEnHref} hrefLang="en">
               EN
-            </button>
-            <button data-lang="">
+            </a>
+            <a className={p.langNlCls} href={p.langNlHref} hrefLang="nl">
               NL
-            </button>
-            <button data-lang="">
+            </a>
+            <a className={p.langFrCls} href={p.langFrHref} hrefLang="fr">
               FR
-            </button>
+            </a>
           </div>
           <button className="mtg" data-modetoggle="" aria-label="Switch between light and dark" data-c="Mode">
             <svg className="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
