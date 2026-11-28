@@ -36,7 +36,7 @@ export function CContact({ p }: { p: CorporateProps }) {
           <span className="live">
             Replies within one working day
           </span>
-          <a className="ul" href="https://wa.me/32476506209" target="_blank" rel="noopener">
+          <a className="ul" href={p.waHref} target="_blank" rel="noopener">
             WhatsApp
           </a>
           <span>

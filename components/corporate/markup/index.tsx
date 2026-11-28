@@ -75,7 +75,15 @@ export const MARKUP_DEFAULTS = {
   "langFrHref": "/fr/corporate",
   "langEnCls": "on",
   "langNlCls": "",
-  "langFrCls": ""
+  "langFrCls": "",
+  "telHref": "tel:+32476506209",
+  "mailHref": "mailto:milo.weiler@gmail.com",
+  "waHref": "https://wa.me/32476506209",
+  "phoneDisplay": "+32 476 50 62 09",
+  "email": "milo.weiler@gmail.com",
+  "ariaCall": "Call +32 476 50 62 09",
+  "ariaCallMilo": "Call Milo, +32 476 50 62 09",
+  "ariaMail": "E-mail milo.weiler@gmail.com"
 };
 
 export function CorporateMarkup({ p }: { p: CorporateProps }) {
@@ -99,8 +107,8 @@ export function CorporateMarkup({ p }: { p: CorporateProps }) {
       </main>
       <CContact p={p} />
       <CWrap p={p} />
-      <CCsh />
-      <CMbar />
+      <CCsh p={p} />
+      <CMbar p={p} />
       <CCs />
       <CLb />
       <CQm />

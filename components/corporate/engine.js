@@ -13,7 +13,7 @@ export function mount(ROOT, data) {
   const K = kit();
   const { addEventListener, setTimeout, setInterval, requestAnimationFrame, IntersectionObserver, ResizeObserver, MutationObserver } = K;
   const Lenis = K.lenis(BaseLenis);
-  const { IMG, GAL, LOGOS, PROJ, SERV, INFO, REV, FAQ, GM, IMGD, LART0 } = data;
+  const { IMG, GAL, LOGOS, PROJ, SERV, INFO, REV, FAQ, GM, IMGD, LART0, CT } = data;
   try {
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -215,12 +215,12 @@ const mn=$('#mn');
 const MENU=[['services','Services','47','Event photography, brand and campaign work, corporate headshots and video.',SERV.map((s,i)=>[s.t,'svc:'+i])],
  ['clients','Clients','30','Trusted by brands, broadcasters and agencies.',[['See the clients','go:clients']]],
  ['work','Work',(PROJ[0].cover||PROJ[0].imgs[0]),'Selected projects from Belgium and across Europe.',[['All projects','flt:all'],['Events','flt:ev'],['Brand','flt:br'],['Portraits','flt:po']]],
- ['approach','Let\u2019s talk','41','Five steps, starting with a conversation by phone or e-mail.',[['Call +32 476 50 62 09','tel'],['E-mail Milo','mail'],['The five steps','go:approach']]],
+ ['approach','Let\u2019s talk','41','Five steps, starting with a conversation by phone or e-mail.',[[("Call "+CT.disp),'tel'],['E-mail Milo','mail'],['The five steps','go:approach']]],
  ['quote','Your quote','28','What is always included, what you can add, and the quote builder.',[['Open the quote builder','q:'],['What is always included','go:quote']]],
  ['voices','Testimonials','22','What clients say after working together.',[['Read the testimonials','go:voices']]],
  ['about','About','20','The photographer behind the gallery.',[['Read about Milo','go:about']]],
  ['faq','FAQ','15','Booking, the day itself, delivery, licensing and travel.',FAQ.map((g,k)=>[g.c,'fq:'+k])],
- ['contact','Contact','9','Call, e-mail or send a message. I reply within one working day.',[['+32 476 50 62 09','tel'],['milo.weiler@gmail.com','mail'],['WhatsApp','wa']]]];
+ ['contact','Contact','9','Call, e-mail or send a message. I reply within one working day.',[[(CT.disp),'tel'],[(CT.mail),'mail'],['WhatsApp','wa']]]];
 const mFoot=`<div class="mft"><div class="mct"><span class="mono">Reach me directly · I reply within one working day</span></div><button class="btn sm swq" data-act="q:" aria-label="Build your quote"><span class="swf" aria-hidden="true"></span><span class="swl">Build your quote</span><span class="swh mono" aria-hidden="true">Swipe to start</span><span class="swk" aria-hidden="true">${A}</span></button>${$('#hd .tools').outerHTML}</div>`;
 const subL=s=>s.map(x=>`<a data-act="${x[1]}">${x[0]}</a>`).join('');
 function buildMenu(){
@@ -239,7 +239,7 @@ mn.addEventListener('touchstart',e=>{const b=e.target.closest('.swq');if(!b||!MO
     else{b.style.setProperty('--p',0);b.classList.remove('near')}};
   b.addEventListener('touchmove',mv,{passive:false});b.addEventListener('touchend',up);b.addEventListener('touchcancel',up)},{passive:true});
 mn.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;e.preventDefault();const [t,x]=a.dataset.act.split(':');
-  const act=()=>{if(t==='go')go(x);else if(t==='svc')svGo(+x);else if(t==='flt'){const b=$(`#flt [data-f="${x}"]`);b&&b.click();go('work')}else if(t==='q')openQ();else if(t==='fq'){const s=$('#fqg'+x);s&&go(scrollY+s.getBoundingClientRect().top-90,true)}else if(t==='case')openCase(+x);else if(t==='tel')location.href='tel:+32476506209';else if(t==='mail')location.href='mailto:milo.weiler@gmail.com';else if(t==='wa')open('https://wa.me/32476506209','_blank')};
+  const act=()=>{if(t==='go')go(x);else if(t==='svc')svGo(+x);else if(t==='flt'){const b=$(`#flt [data-f="${x}"]`);b&&b.click();go('work')}else if(t==='q')openQ();else if(t==='fq'){const s=$('#fqg'+x);s&&go(scrollY+s.getBoundingClientRect().top-90,true)}else if(t==='case')openCase(+x);else if(t==='tel')location.href=("tel:"+CT.tel);else if(t==='mail')location.href=("mailto:"+CT.mail);else if(t==='wa')open(("https://wa.me/"+CT.wa),'_blank')};
   menu(false);setTimeout(act,260)});
 function menu(o){if(o!==ROOT.classList.contains('mo'))snd(o?'open':'close');ROOT.classList.toggle('mo',o);$('#mlbl').textContent=o?'Close':'Menu';mn.setAttribute('aria-hidden',!o);if(o){hd.classList.remove('hide');$$('.mDl b',mn).forEach((b,k)=>setTimeout(()=>scrT(b),80+k*40))}}
 $('#mbtn').addEventListener('click',()=>menu(!ROOT.classList.contains('mo')));
@@ -257,7 +257,7 @@ function callMsg(){const o=state(),L2=["Hi Milo, I'd like to plan a short call a
   const sv=Object.keys(PRE).filter(k=>SAV[k]).map(k=>PRE_N[k]);if(sv.length)det.push('Options: '+sv.join(', '));
   if(o.budget)det.push('Budget: '+o.budget);if(o.company)det.push('Company: '+o.company);
   if(det.length)L2.push('','What I have so far:',...det.map(x=>'- '+x));if(o.pname)L2.push('',o.pname);return L2.join('\n')}
-function callLinks(){const m=callMsg();return{wa:'https://wa.me/32476506209?text='+encodeURIComponent(m),ml:'mailto:milo.weiler@gmail.com?subject='+encodeURIComponent('Planning a call about my event')+'&body='+encodeURIComponent(m)}}
+function callLinks(){const m=callMsg();return{wa:("https://wa.me/"+CT.wa+"?text=")+encodeURIComponent(m),ml:("mailto:"+CT.mail+"?subject=")+encodeURIComponent('Planning a call about my event')+'&body='+encodeURIComponent(m)}}
 const fq=$('#fq'),fqn=$('#fqn');
 FAQ.forEach((g,gi)=>{const sec=document.createElement('div');sec.className='fqg';sec.id='fqg'+gi;sec.innerHTML=`<h3><span>${g.c}</span><span>${pad(g.q.length)}</span></h3>`+g.q.map(q=>`<div class="fi2"><button><span>${q[0]}</span><span class="pl"></span></button><div class="acc"><div><p>${q[1]}</p></div></div></div>`).join('');fq.appendChild(sec);
   const a=document.createElement('a');a.href='#fqg'+gi;a.innerHTML=`<span>${g.c}</span><span>${pad(g.q.length)}</span>`;a.addEventListener('click',e=>{e.preventDefault();go(scrollY+sec.getBoundingClientRect().top-90,true)});fqn.appendChild(a)});
@@ -309,7 +309,7 @@ function openQ(pre,sn){if(!qm.classList.contains('on'))snd('open');setTimeout(rc
   if(pre&&PRE[pre]){const [n,v]=PRE[pre];const el=$$(`[name="${n}"]`,qf).find(x=>x.value===v);if(el){el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>toast('Added to your ticket: '+PRE_N[pre]),700)}}}
 function closeQ(){if(qm.classList.contains('on'))snd('close');qm.classList.remove('on');qm.setAttribute('aria-hidden','true');L&&L.start()}
 $$('[data-quote]').forEach(b=>b.addEventListener('click',()=>openQ()));
-{const hb=$('#hct'),sh=$('#csh');const tog=o=>{sh.classList.toggle('on',o);hb.classList.toggle('on',o);hb.setAttribute('aria-expanded',o);sh.setAttribute('aria-hidden',!o);if(o){const m=callMsg();$('#cshWa').href='https://wa.me/32476506209?text='+encodeURIComponent(m);$('#cshMail').href='mailto:milo.weiler@gmail.com?subject='+encodeURIComponent('Event photography')+'&body='+encodeURIComponent(m)}};
+{const hb=$('#hct'),sh=$('#csh');const tog=o=>{sh.classList.toggle('on',o);hb.classList.toggle('on',o);hb.setAttribute('aria-expanded',o);sh.setAttribute('aria-hidden',!o);if(o){const m=callMsg();$('#cshWa').href=("https://wa.me/"+CT.wa+"?text=")+encodeURIComponent(m);$('#cshMail').href=("mailto:"+CT.mail+"?subject=")+encodeURIComponent('Event photography')+'&body='+encodeURIComponent(m)}};
   hb.addEventListener('click',e=>{e.stopPropagation();tog(!sh.classList.contains('on'))});K.don('click',e=>{if(sh.classList.contains('on')&&!e.target.closest('#csh,#hct'))tog(false)});$$('a,button',sh).forEach(a=>a.addEventListener('click',()=>setTimeout(()=>tog(false),150)));addEventListener('scroll',()=>{if(sh.classList.contains('on')&&Math.abs(scrollY-(tog.y||scrollY))>120)tog(false)},{passive:true})}
 $('#qx').addEventListener('click',closeQ);$$('.kn .knh').forEach(h=>{h.setAttribute('role','button');h.tabIndex=0;h.dataset.c='Open';h.addEventListener('click',()=>h.parentNode.classList.toggle('op'))});$('#q-hrs').addEventListener('focus',()=>{const r=$('[name=hours][value=custom]');if(!r.checked){r.checked=true;sync()}});$('#qdh').addEventListener('click',()=>{qd.classList.toggle('op');setTimeout(()=>tear($('#rcpt')),80)});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(lb.classList.contains('on'))lbClose();else if(qm.classList.contains('on'))closeQ();else if(csOn)closeCase();else if(ROOT.classList.contains('mo'))menu(false)});
@@ -354,7 +354,7 @@ function ticket(o){
   const lo=Math.floor(tot*.8/100)*100,hi=Math.ceil(tot*1.1/100)*100;
   const [vd,vc]=verdict(tot,o.budget);
   const total=`${SEP2}<div class="c dim">YOUR ESTIMATE · EXCL. VAT</div><div class="dh${o.type?'':' e'}" data-id="est"><small>FROM</small> €${amt(lo).replace(',00','')}</div><div class="row two"><span>PROJECTS LIKE THIS</span><span>€${amt(lo).replace(',00','')} – €${amt(hi).replace(',00','')}</span></div><div class="c dim" style="margin-top:6px">I TAILOR EVERY QUOTE TO YOUR<br>SCOPE AND YOUR BUDGET</div>`;
-  return `<div class="c hd1">MILO WEILER</div><div class="c dim">CORPORATE &amp; EVENT PHOTOGRAPHY<br>ANTWERP · BRUSSELS · EUROPE<br>TEL +32 476 50 62 09 · VAT BE 0791 549 197</div>${SEP}
+  return `<div class="c hd1">MILO WEILER</div><div class="c dim">CORPORATE &amp; EVENT PHOTOGRAPHY<br>ANTWERP · BRUSSELS · EUROPE<br>TEL ${CT.disp} · VAT BE 0791 549 197</div>${SEP}
   <div class="row two"><span>QUOTE REQ.</span><span>${REF}</span></div><div class="row two"><span>DATE ${dstr}</span><span>TIME ${tstr}</span></div>${SEP2}
   <div class="key"><span><i class="kb"></i>INCLUDED</span><span><i class="kv"></i>YOUR CHOICE</span><span><i class="ke"></i>NOT CHOSEN</span></div>
   ${GH('01','CLIENT',null,'g8')}
@@ -437,7 +437,7 @@ $$('#qsn span').forEach((x,k)=>{x.dataset.c='Step '+(k+1);x.addEventListener('cl
 function sent(){$$('.qs',qf).forEach(q=>q.classList.remove('on'));$('#qnav').style.display='none';$('#qsn').style.visibility='hidden';$('#dn').textContent=val('pname').split(' ')[0]||'there';$('#qdone').classList.add('on');qm.classList.add('sent');quote.classList.add('sent');setTimeout(()=>L&&L.resize(),300)}
 $('#qnx').addEventListener('click',()=>{
   if(!check(st)){const f=$('.qs.on .fld.bad');f&&f.scrollIntoView({block:'center',behavior:'smooth'});return}
-  if(st<4){step(st+1);return}sent();submitQuote(qf,val,toast)});
+  if(st<4){step(st+1);return}sent();submitQuote(qf,val,toast,CT)});
 $('#qbk').addEventListener('click',()=>step(Math.max(1,st-1)));
 tags();sync();
 let SAV={};try{SAV=JSON.parse(store.get('mw6-sav')||'{}')||{}}catch(e){SAV={}}
@@ -924,7 +924,7 @@ const GC_IC={call:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="curre
  mail:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="1.5"/><path d="m3 5.5 7 5.5 7-5.5"/></svg>',
  wa:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3a7 7 0 0 0-6 10.6L3 17l3.5-1A7 7 0 1 0 10 3z"/><path d="M7.6 7.4c.2-.4.5-.4.7-.4h.4l.7 1.6-.5.7c.4.8 1 1.4 1.8 1.8l.7-.5 1.6.7v.4c0 .3-.2.7-.6.9-.5.2-1.3.2-2.4-.4a6 6 0 0 1-2.3-2.3c-.6-1.1-.4-2-.1-2.5z" fill="currentColor" stroke="none"/></svg>',
  quote:'<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h12"/><circle cx="7" cy="5" r="1.6" fill="currentColor"/><circle cx="13" cy="10" r="1.6" fill="currentColor"/><circle cx="9" cy="15" r="1.6" fill="currentColor"/></svg>'};
-const GC_D={call:{href:'tel:+32476506209',lab:'Call',val:'+32 476 50 62 09'},wa:{href:'https://wa.me/32476506209',lab:'WhatsApp',val:'WhatsApp · +32 476 50 62 09'},mail:{href:'mailto:milo.weiler@gmail.com',lab:'E-mail',val:'milo.weiler@gmail.com'}};
+const GC_D={call:{href:("tel:"+CT.tel),lab:'Call',val:(CT.disp)},wa:{href:("https://wa.me/"+CT.wa),lab:'WhatsApp',val:("WhatsApp · "+CT.disp)},mail:{href:("mailto:"+CT.mail),lab:'E-mail',val:(CT.mail)}};
 const GC=[];let gcRun=false,gcLast=0,gcN=0;const GCR=7,GCG=10;
 const gcHover=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
 K.don('touchstart',e=>{let k=false;GC.forEach(o=>{if((o.t||o.ht)&&!o.el.contains(e.target)){o.t=0;o.ht=0;k=true}});if(k)gcKick()},{passive:true});

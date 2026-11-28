@@ -10,11 +10,11 @@ export function CWrap({ p }: { p: CorporateProps }) {
           <span className="mono">
             Contact
           </span>
-          <a className="ul" href="tel:+32476506209">
-            +32 476 50 62 09
+          <a className="ul" href={p.telHref}>
+            {p.phoneDisplay}
           </a>
-          <a className="ul" href="mailto:milo.weiler@gmail.com">
-            milo.weiler@gmail.com
+          <a className="ul" href={p.mailHref}>
+            {p.email}
           </a>
         </div>
         {" "}

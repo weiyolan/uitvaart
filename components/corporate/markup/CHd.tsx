@@ -63,21 +63,21 @@ export function CHd({ p }: { p: CorporateProps }) {
           </button>
         </div>
         {" "}
-        <a className="cic" href="tel:+32476506209" data-c="Call" aria-label="Call +32 476 50 62 09">
+        <a className="cic" href={p.telHref} data-c="Call" aria-label={p.ariaCall}>
           <svg className="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
             <path d="M4.5 3h3l1.5 4-2 1.3a9 9 0 0 0 4.7 4.7L13 11l4 1.5v3A1.5 1.5 0 0 1 15.5 17 13 13 0 0 1 3 4.5 1.5 1.5 0 0 1 4.5 3z" />
           </svg>
           <span className="mono">
-            +32 476 50 62 09
+            {p.phoneDisplay}
           </span>
         </a>
-        <a className="cic" href="mailto:milo.weiler@gmail.com" data-c="Write" aria-label="E-mail milo.weiler@gmail.com">
+        <a className="cic" href={p.mailHref} data-c="Write" aria-label={p.ariaMail}>
           <svg className="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
             <rect x="2.5" y="4.5" width="15" height="11" rx="1.5" />
             <path d="m3 5.5 7 5.5 7-5.5" />
           </svg>
           <span className="mono">
-            milo.weiler@gmail.com
+            {p.email}
           </span>
         </a>
         <button className="hq" id="hcd" aria-expanded="false" aria-controls="csh">

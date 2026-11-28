@@ -326,7 +326,7 @@ export function CQuote({ p }: { p: CorporateProps }) {
                   →
                 </i>
               </button>
-              <a className="cb" href="tel:+32476506209" data-c="Call">
+              <a className="cb" href={p.telHref} data-c="Call">
                 <svg className="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                   <path d="M4.5 3h3l1.5 4-2 1.3a9 9 0 0 0 4.7 4.7L13 11l4 1.5v3A1.5 1.5 0 0 1 15.5 17 13 13 0 0 1 3 4.5 1.5 1.5 0 0 1 4.5 3z" />
                 </svg>
@@ -334,7 +334,7 @@ export function CQuote({ p }: { p: CorporateProps }) {
                   Call
                 </span>
               </a>
-              <a className="cb" href="mailto:milo.weiler@gmail.com" data-c="Write">
+              <a className="cb" href={p.mailHref} data-c="Write">
                 <svg className="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                   <rect x="2.5" y="4.5" width="15" height="11" rx="1.5" />
                   <path d="m3 5.5 7 5.5 7-5.5" />

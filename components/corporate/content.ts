@@ -1,11 +1,14 @@
 import type { CORPORATE_QUERY_RESULT } from "@/sanity/types";
 import staticContent from "@/lib/corporate-content.json";
 import { MARKUP_DEFAULTS, type CorporateProps } from "./markup";
+import { DEFAULT_CONTACT, type ContactDetails } from "./contact";
 
 type Data = typeof staticContent;
 /* What Sanity replaces; the rest of the engine data (line art, camera data,
    quote-builder details) stays in the client bundle. */
+
 export type CorporateOverrides = Partial<Pick<Data, "SERV" | "LOGOS" | "REV" | "FAQ" | "PROJ">> & {
+  CT?: ContactDetails;
   IMG?: Record<string, string>;
   IMGD?: Record<string, [number, number]>;
 };
@@ -62,7 +65,26 @@ export function buildCorporate(res: CORPORATE_QUERY_RESULT | null | undefined, l
   }
   props.contactLead = pick(page?.contactLead, props.contactLead);
 
-  const o: CorporateOverrides = {};
+  const b = res?.business;
+  const tel = b?.phone?.replace(/[^\d+]/g, "") || DEFAULT_CONTACT.tel;
+  const CT: ContactDetails = {
+    tel,
+    wa: tel.replace(/^\+/, ""),
+    disp: b?.phoneDisplay || (b?.phone ? b.phone : DEFAULT_CONTACT.disp),
+    mail: b?.email || DEFAULT_CONTACT.mail,
+  };
+  Object.assign(props, {
+    telHref: `tel:${CT.tel}`,
+    mailHref: `mailto:${CT.mail}`,
+    waHref: `https://wa.me/${CT.wa}`,
+    phoneDisplay: CT.disp,
+    email: CT.mail,
+    ariaCall: `Call ${CT.disp}`,
+    ariaCallMilo: `Call Milo, ${CT.disp}`,
+    ariaMail: `E-mail ${CT.mail}`,
+  });
+
+  const o: CorporateOverrides = { CT };
   if (page?.services?.length) {
     o.SERV = page.services.map((s, i) => ({ t: s.t, d: s.d, tags: s.tags.filter(Boolean), img: add(s.photo) || staticContent.SERV[i]?.img || "" }));
   }

@@ -4,8 +4,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import staticContent from "@/lib/corporate-content.json";
 import { SiteArrived } from "@/components/entry/TransitionCurtain";
 import type { CorporateOverrides } from "./content";
+import { DEFAULT_CONTACT, type ContactDetails } from "./contact";
 
-export type CorporateData = typeof staticContent;
+export type CorporateData = typeof staticContent & { CT: ContactDetails };
 
 /* Hosts the corporate page: server-rendered markup as children, behaviour from
    the engine. The engine mutates the DOM it is given, so this component never
@@ -18,6 +19,7 @@ export function CorporateApp({ overrides, children }: { overrides: CorporateOver
     const o = JSON.parse(json) as CorporateOverrides;
     return {
       ...staticContent,
+      CT: DEFAULT_CONTACT,
       ...o,
       IMG: { ...staticContent.IMG, ...o.IMG },
       IMGD: { ...staticContent.IMGD, ...o.IMGD },

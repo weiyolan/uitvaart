@@ -11,6 +11,7 @@ import path from "node:path";
 import vm from "node:vm";
 import postcss from "postcss";
 import * as parse5 from "parse5";
+import * as acorn from "acorn";
 
 const SRC = process.argv[2];
 if (!SRC) throw new Error("usage: extract.mjs <clean.html>");
@@ -152,9 +153,44 @@ rep("document.body.classList", "ROOT.classList");
 rep("document.addEventListener(", "K.don(");
 rep("document.body.appendChild(", "ROOT.appendChild(", 3);
 rep(".observe(document.body", ".observe(ROOT");
-rep("if(st<4){step(st+1);return}sent()});", "if(st<4){step(st+1);return}sent();submitQuote(qf,val,toast)});", 1);
+rep("if(st<4){step(st+1);return}sent()});", "if(st<4){step(st+1);return}sent();submitQuote(qf,val,toast,CT)});", 1);
 rep("AC=new C()", "AC=K.ac(new C())", 1);
 rep("$('meta[name=theme-color]').content=d?", "const tc=$('meta[name=theme-color]');if(tc)tc.content=d?", 1);
+/* Contact details come from the Studio (siteSettings.business) as data.CT:
+   every string literal / template chunk holding them becomes an expression. */
+const CONTACT = [
+  ["+32 476 50 62 09", "CT.disp"],
+  ["+32476506209", "CT.tel"],
+  ["32476506209", "CT.wa"],
+  ["milo.weiler@gmail.com", "CT.mail"],
+];
+{
+  const src = `(function(){${js}})`;
+  const edits = [];
+  const visit = (n) => {
+    if (!n || typeof n.type !== "string") return;
+    if (n.type === "Literal" && typeof n.value === "string" && CONTACT.some(([t]) => n.value.includes(t))) {
+      let parts = [JSON.stringify(n.value)];
+      for (const [t, expr] of CONTACT) parts = parts.flatMap((x) => (x.startsWith('"') ? JSON.parse(x).split(t).flatMap((y, i) => (i ? [expr, JSON.stringify(y)] : [JSON.stringify(y)])) : [x]));
+      edits.push([n.start, n.end, `(${parts.filter((x) => x !== '""').join("+") || '""'})`]);
+    } else if (n.type === "TemplateElement" && CONTACT.some(([t]) => n.value.raw.includes(t))) {
+      let raw = n.value.raw;
+      for (const [t, expr] of CONTACT) raw = raw.split(t).join(`\${${expr}}`);
+      edits.push([n.start, n.end, raw]);
+    }
+    for (const k in n) {
+      if (k === "parent") continue;
+      const v = n[k];
+      if (Array.isArray(v)) v.forEach(visit);
+      else if (v && typeof v === "object" && typeof v.type === "string") visit(v);
+    }
+  };
+  visit(acorn.parse(src, { ecmaVersion: "latest" }));
+  let out = src;
+  for (const [a, b, r] of edits.sort((x, y) => y[0] - x[0])) out = out.slice(0, a) + r + out.slice(b);
+  js = out.slice("(function(){".length, -"})".length);
+  if (CONTACT.some(([t]) => js.includes(t))) throw new Error("contact literal left in engine");
+}
 { const m = js.match(/.{0,40}(document\.body|document\.documentElement(?!\.clientWidth)).{0,40}/); if (m) throw new Error(`unhandled: ${m[0]}`); }
 const engine = `/* eslint-disable */
 // @ts-nocheck
@@ -171,7 +207,7 @@ export function mount(ROOT, data) {
   const K = kit();
   const { addEventListener, setTimeout, setInterval, requestAnimationFrame, IntersectionObserver, ResizeObserver, MutationObserver } = K;
   const Lenis = K.lenis(BaseLenis);
-  const { IMG, GAL, LOGOS, PROJ, SERV, INFO, REV, FAQ, GM, IMGD, LART0 } = data;
+  const { IMG, GAL, LOGOS, PROJ, SERV, INFO, REV, FAQ, GM, IMGD, LART0, CT } = data;
   try {
 ${js}
   } catch (e) {
@@ -278,11 +314,32 @@ const PATCHES = [
     '<form class="qsteps" id="qform" novalidate autocomplete="on"><input type="text" name="_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">',
   ],
 ];
+Object.assign(DEFAULTS, {
+  telHref: "tel:+32476506209",
+  mailHref: "mailto:milo.weiler@gmail.com",
+  waHref: "https://wa.me/32476506209",
+  phoneDisplay: "+32 476 50 62 09",
+  email: "milo.weiler@gmail.com",
+  ariaCall: "Call +32 476 50 62 09",
+  ariaCallMilo: "Call Milo, +32 476 50 62 09",
+  ariaMail: "E-mail milo.weiler@gmail.com",
+});
+PATCHES.push(
+  ['href="tel:+32476506209"', 'href="@@telHref@@"'],
+  ['href="mailto:milo.weiler@gmail.com"', 'href="@@mailHref@@"'],
+  ['href="https://wa.me/32476506209"', 'href="@@waHref@@"'],
+  ['aria-label="Call Milo, +32 476 50 62 09"', 'aria-label="@@ariaCallMilo@@"'],
+  ['aria-label="Call +32 476 50 62 09"', 'aria-label="@@ariaCall@@"'],
+  ['aria-label="E-mail milo.weiler@gmail.com"', 'aria-label="@@ariaMail@@"'],
+  [">+32 476 50 62 09<", ">@@phoneDisplay@@<"],
+  [">milo.weiler@gmail.com<", ">@@email@@<"],
+);
 let patched = bodyHtml;
 for (const [from, to] of PATCHES) {
   if (patched.split(from).length < 2) throw new Error(`patch target not found: ${from.slice(0, 60)}`);
   patched = patched.split(from).join(to);
 }
+for (const t of ["32476506209", "milo.weiler@gmail.com", "476 50 62 09"]) if (patched.includes(t)) throw new Error(`contact detail left in markup: ${t}`);
 const frag = parse5.parseFragment(patched);
 const ATTR = {
   class: "className", for: "htmlFor", tabindex: "tabIndex", readonly: "readOnly", maxlength: "maxLength",
