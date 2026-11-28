@@ -4,6 +4,7 @@ This site's content lives in Sanity (project `daxfkv44`, dataset `production`). 
 
 ## Architecture
 
+- **Three parts, one domain**: `/[lang]` = Keuzescherm (switcher, `components/entry/`), `/[lang]/prive` + `/[lang]/diensten/*` = private website (route group `app/(frontend)/[lang]/(private)` with its own fonts, `globals.css`, Lenis), `/[lang]/corporate` = corporate website (own layout + `components/corporate/corporate.css`). The shared `[lang]/layout.tsx` only holds `<html>`, the theme script, Sanity live and the `TransitionCurtain` that carries the switcher's page transition. Links between the two sites are full page loads (`<a>`, not `<Link>`), so one site's stylesheet never lingers on the other.
 - **Locales** are URL-prefixed: `/nl`, `/en`, `/fr`. `proxy.ts` redirects unprefixed paths (and legacy `/diensten/*`) to the default locale (`nl`) with a 308. Single source of locales: `lib/i18n.ts`.
 - **Field-level localization** via `sanity-plugin-internationalized-array` — one document per page/service; structure, slugs, figures and hero variants are shared across languages.
 - **Documents** (all structure-controlled, fixed IDs):
@@ -14,11 +15,20 @@ This site's content lives in Sanity (project `daxfkv44`, dataset `production`). 
 - **SEO**: per-locale `generateMetadata` (canonical + hreflang incl. x-default), `app/sitemap.ts`, `app/robots.ts`, JSON-LD via `lib/jsonld.ts` + `components/shared/JsonLd.tsx` (ProfessionalService / Service / FAQPage / BreadcrumbList). All metadata/JSON-LD fetches use `stega: false`; logic/serialized values are `stegaClean`-ed.
 - **Visual editing**: `defineLive` + `<SanityLive />` + `<VisualEditing />` (draft mode) + the Presentation tool (`sanity/presentation/resolve.ts`).
 
+## Corporate website
+
+- Built from the standalone mockup by `node scripts/corporate/extract.mjs <mockup.html>` → `components/corporate/{corporate.css,engine.js,markup/*.tsx}`, `lib/corporate-content.json`, `public/corporate/img/*`. These files are **generated**: change the mockup or the script (patches, placeholders) and re-run, don't hand-edit them.
+- `engine.js` is the mockup's behaviour as `mount(root, data) → dispose`; `kit.js` tracks every window/document listener, timer, frame, observer, Lenis and audio context so client navigation leaves nothing behind. All CSS is scoped under `.corp` with each selector gaining exactly one class of specificity (cascade unchanged).
+- Content: `corporatePage` (hero, services, clients, reviews, FAQ, SEO) + `corporateCase` documents, **English first** (EN required, NL/FR fall back to EN). Anything empty keeps the design's own text/photos (`components/corporate/content.ts` merges Sanity over `lib/corporate-content.json`). Section copy outside the hero still lives in the generated markup — move it to props/fields the same way as the hero (`@@name@@` placeholders in `extract.mjs`).
+- `npm run seed:corporate` (needs `SANITY_API_WRITE_TOKEN`) imports the design: 197 `photo` documents (`corp-i-*`, `corp-g-*`, `corp-logo-*`), `corporatePage` and 22 cases. Creates only what is missing; `-- --force` overwrites, `-- --dry` prints counts. After the import the static images in `public/corporate/img` are only the fallback.
+- The quote builder posts to `/api/contact` (`service: "corporate"`) → stored with `site: "corporate"` (Studio → Zakelijke aanvragen) and mailed like the private form.
+
 ## Commands
 
 ```
 npm run dev       # app + studio at http://localhost:3000/studio
 npm run seed      # (re)populate the 5 documents from lib/content*.ts — OVERWRITES studio edits
+npm run seed:corporate   # import the corporate design (photos, page, cases) — creates only what is missing
 npm run typegen   # regenerate sanity/types.ts after changing GROQ or schema
 npm run build
 ```
@@ -77,7 +87,7 @@ Flow of a contact-form request (`app/api/contact/route.ts`):
 3. **Send** via Resend: notification to the owner (if `notifyOwner`) + confirmation to the visitor (if `sendConfirmation`). Recipient = Studio `ownerEmail` → `CONTACT_TO_EMAIL` → default. Result is written back to the message (`delivery`). If mail fails but the message was stored, the visitor still sees success.
 
 Studio structure (follows the website, most-used first, every page 1 click away):
-`Nieuwe berichten` · `Alle berichten` ─ **Website, per pagina**: `Homepagina` · `Dienstpagina Uitvaart/Portret/Huwelijk` · `Op elke pagina` (= `siteSettings`: menu & labels, contact, footer, bedrijfsgegevens) ─ `Beeldbibliotheek` ─ `Mail & berichten`.
+`Nieuwe berichten` · `Alle berichten` · `Zakelijke aanvragen` ─ **Startpagina**: `Keuzescherm` ─ **Privé website, per pagina**: `Homepagina` · `Dienstpagina Uitvaart/Portret/Huwelijk` · `Op elke pagina` (= `siteSettings`: menu & labels, contact, footer, bedrijfsgegevens — also the corporate site's phone/e-mail in JSON-LD) ─ **Corporate website**: `Corporate homepagina` · `Cases` ─ `Beeldbibliotheek` (shared) ─ `Mail & berichten`.
 
 - **Berichten**: readable card (who, service, answers, mail status, one-click *Antwoorden*), then status (Nieuw → Beantwoord → Gearchiveerd) + internal note. Created only by the site form; no duplicate action.
 - **Mail & berichten** (singleton): owner address, mail-me / confirm-visitor switches, sender name, reply-to, per-language confirmation subject/heading/lead/closing (empty = built-in copy in `lib/contact-email.ts`).

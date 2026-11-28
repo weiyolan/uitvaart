@@ -46,7 +46,7 @@ const seo = (fallback: string): Section => ({
   spots: [text("Titel in Google", "seo.metaTitle"), text("Beschrijving", "seo.metaDescription"), photo("Foto bij delen", "seo.ogImage")],
 });
 
-/* ---------- Homepagina (/nl) ---------- */
+/* ---------- Homepagina (/nl/prive) ---------- */
 
 const HOME_SECTIONS: Section[] = [
   {
