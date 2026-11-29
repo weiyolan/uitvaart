@@ -27,6 +27,8 @@ export type MailSettings = {
   fromName: string;
   replyTo: string;
   confirmation?: Partial<Record<"nl" | "en" | "fr", MailOverrides | null>> | null;
+  /** Same, for quote requests from the corporate site. */
+  corporateConfirmation?: Partial<Record<"nl" | "en" | "fr", MailOverrides | null>> | null;
 };
 
 export const DEFAULT_MAIL_SETTINGS: MailSettings = {
@@ -36,4 +38,5 @@ export const DEFAULT_MAIL_SETTINGS: MailSettings = {
   fromName: "",
   replyTo: "",
   confirmation: {},
+  corporateConfirmation: {},
 };

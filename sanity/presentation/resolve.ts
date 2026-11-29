@@ -10,6 +10,7 @@ export const resolve: PresentationPluginOptions["resolve"] = {
     { route: "/:lang", filter: `_type == "entryPage" && _id == "entryPage"` },
     { route: "/:lang/prive", filter: `_type == "homePage" && _id == "homePage"` },
     { route: "/:lang/corporate", filter: `_type == "corporatePage" && _id == "corporatePage"` },
+    { route: "/:lang/corporate/work/:slug", filter: `_type == "corporateCase" && slug.current == $slug` },
     { route: "/:lang/diensten/:slug", filter: `_type == "service" && slug.current == $slug` },
   ]),
 };

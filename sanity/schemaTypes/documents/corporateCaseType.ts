@@ -1,6 +1,7 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { ProjectsIcon } from "@sanity/icons";
 import { enValue, requireEn } from "../utils";
+import { slugify } from "../../../lib/slug";
 
 export const CASE_CATEGORIES = [
   { title: "Event", value: "ev" },
@@ -23,6 +24,18 @@ export const corporateCaseType = defineType({
       description: "Naam van het project of event. bv. “Personalization Pioneers”.",
       type: "internationalizedArrayString",
       validation: (r) => r.custom(requireEn),
+    }),
+    defineField({
+      name: "slug",
+      title: "Adres van de projectpagina",
+      description: "Komt in de link: /corporate/work/<dit-stuk>. Klik “Generate” om het uit klant + titel te maken.",
+      type: "slug",
+      options: {
+        source: (doc) => `${(doc as { client?: string }).client ?? ""} ${enValue((doc as { title?: unknown }).title) ?? ""}`,
+        maxLength: 80,
+        slugify: (input: string) => slugify(input),
+      },
+      validation: (r) => r.required(),
     }),
     defineField({ name: "city", title: "Plaats", type: "string" }),
     defineField({ name: "year", title: "Jaar", type: "string" }),

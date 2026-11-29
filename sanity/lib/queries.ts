@@ -516,7 +516,8 @@ export const MAIL_SETTINGS_QUERY = defineQuery(`*[_id == "mailSettings"][0]{
   "sendConfirmation": coalesce(sendConfirmation, true),
   "fromName": coalesce(fromName, ""),
   "replyTo": coalesce(replyTo, ""),
-  confirmation
+  confirmation,
+  corporateConfirmation
 }`);
 
 /* Keuzescherm (/[lang]). Empty fields → defaults in lib/entry-content.ts.
@@ -630,6 +631,7 @@ export const CORPORATE_QUERY = defineQuery(`{
     }
   },
   "cases": *[_type == "corporateCase"] | order(order asc){
+    "slug": coalesce(slug.current, ""),
     "order": coalesce(order, 0),
     "client": coalesce(client, ""),
     "title": coalesce(title[language == $lang][0].value, title[language == "en"][0].value, ""),
@@ -645,3 +647,6 @@ export const CORPORATE_QUERY = defineQuery(`{
   // Design photos used by id (menu, quote builder, approach) until those fields reference photos themselves.
   "library": *[_type == "photo" && _id match "corp-i-*"]{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height, "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, "") }
 }`);
+
+/* Case pages (/[lang]/corporate/work/[slug]): every slug. */
+export const CORPORATE_CASE_SLUGS_QUERY = defineQuery(`*[_type == "corporateCase" && defined(slug.current)].slug.current`);

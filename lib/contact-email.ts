@@ -79,6 +79,40 @@ const COPY: Record<Lang, {
   },
 };
 
+/* Quote requests from the corporate site: same mail, quote-specific wording. */
+const CORPORATE_COPY: Record<Lang, Partial<(typeof COPY)[Lang]>> = {
+  nl: {
+    notifyHeading: "Nieuwe offerte-aanvraag · corporate",
+    notifyLead: "Iemand heeft de offertebouwer op de corporate website ingevuld.",
+    confirmSubject: (s) => `Je offerte-aanvraag is binnen — ${s}`,
+    confirmHeading: "Bedankt, je aanvraag is binnen.",
+    confirmLead: (n) => `${n ? `Dag ${n}, ` : ""}ik heb de details van je event goed ontvangen. Hieronder vind je het overzicht.`,
+    summary: "Je offerte-aanvraag",
+    next: "Binnen één werkdag krijg je een offerte op maat van mij, meestal sneller.",
+  },
+  en: {
+    notifyHeading: "New quote request · corporate",
+    notifyLead: "Someone completed the quote builder on the corporate site.",
+    confirmSubject: (s) => `Your quote request is in — ${s}`,
+    confirmHeading: "Thank you, your request is in.",
+    confirmLead: (n) => `${n ? `Hi ${n}, ` : ""}I received the details of your event. Below is the summary.`,
+    summary: "Your quote request",
+    next: "You'll receive a tailored quote from me within one working day, usually sooner.",
+  },
+  fr: {
+    notifyHeading: "Nouvelle demande de devis · corporate",
+    notifyLead: "Quelqu'un a complété le configurateur de devis sur le site corporate.",
+    confirmSubject: (s) => `Votre demande de devis est bien arrivée — ${s}`,
+    confirmHeading: "Merci, votre demande est bien arrivée.",
+    confirmLead: (n) => `${n ? `Bonjour ${n}, ` : ""}j'ai bien reçu les détails de votre événement. Voici le récapitulatif.`,
+    summary: "Votre demande de devis",
+    next: "Vous recevrez un devis sur mesure dans un délai d'un jour ouvrable, souvent plus tôt.",
+  },
+};
+
+const copyOf = (payload: ContactPayload, lang: Lang) =>
+  payload.service === "corporate" ? { ...COPY[lang], ...CORPORATE_COPY[lang] } : COPY[lang];
+
 function esc(s: string): string {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -150,7 +184,7 @@ function shell(opts: { accent: string; heading: string; lead: string; bodyHtml: 
 
 export function buildNotificationEmail(payload: ContactPayload, business: BusinessFacts) {
   const lang = langOf(payload);
-  const t = COPY[lang];
+  const t = copyOf(payload, lang);
   const accent = ACCENT[payload.service] ?? "#8a7f6b";
   const name = nameOf(payload);
   const subject = `Nieuwe aanvraag — ${serviceName(payload.service)}${name ? ` — ${name}` : ""}`;
@@ -170,7 +204,7 @@ export function buildNotificationEmail(payload: ContactPayload, business: Busine
 
 export function buildConfirmationEmail(payload: ContactPayload, business: BusinessFacts, overrides: MailOverrides = {}) {
   const lang = langOf(payload);
-  const base = COPY[lang];
+  const base = copyOf(payload, lang);
   const name = nameOf(payload);
   const clean = (v?: string) => (v && v.trim() ? v.trim() : undefined);
   // Studio overrides (Mail & berichten) win over the built-in copy.

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { client } from "@/sanity/lib/client";
-import { SITEMAP_SERVICE_SLUGS_QUERY } from "@/sanity/lib/queries";
+import { CORPORATE_CASE_SLUGS_QUERY, SITEMAP_SERVICE_SLUGS_QUERY } from "@/sanity/lib/queries";
 import { LOCALE_IDS } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/jsonld";
 
@@ -9,12 +9,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .withConfig({ useCdn: false, stega: false, perspective: "published" })
     .fetch(SITEMAP_SERVICE_SLUGS_QUERY)
     .catch(() => [] as { slug: string | null }[]);
+  const cases = await client
+    .withConfig({ useCdn: false, stega: false, perspective: "published" })
+    .fetch(CORPORATE_CASE_SLUGS_QUERY)
+    .catch(() => [] as string[]);
 
   const paths = [
     "",
     "/prive",
     "/corporate",
     ...slugs.filter((s): s is { slug: string } => !!s.slug).map((s) => `/diensten/${s.slug}`),
+    ...cases.map((slug) => `/corporate/work/${slug}`),
   ];
 
   /* Each path gets one entry per locale with the hreflang alternates. */
