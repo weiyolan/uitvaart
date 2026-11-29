@@ -3,7 +3,7 @@
    cards (Coverage / Turnaround / Usage tabs) the visitor can save on this
    device. Everything picked here is carried into the quote builder (#qm).
    Shares its state with the builder through quote/store.ts. */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useCorp, useCorpScroll } from "../state/CorpProvider";
 import { SplitHeading } from "../ui/SplitText";
@@ -181,12 +181,13 @@ export function QuoteTeaser() {
       b.setAttribute("aria-pressed", String(on));
       b.dataset.c = on ? "Remove" : "Save";
     });
+    const ty = c.eventTypes.find((t) => t.key === s.form.type)?.value;
     root.querySelectorAll<HTMLElement>(".bc[data-ty]").forEach((b) => {
-      const on = b.dataset.ty === s.form.type;
+      const on = b.dataset.ty === ty;
       b.classList.toggle("sel", on);
       b.setAttribute("aria-pressed", String(on));
     });
-  }, [s.saved, s.form.type]);
+  }, [s.saved, s.form.type, c]);
 
   // Answered count: scramble when it changes.
   const kRef = useRef<HTMLElement>(null);
@@ -294,11 +295,9 @@ export function QuoteTeaser() {
     const g = q16c.current?.querySelector<HTMLElement>(".gcg");
     if (!g) return;
     g.classList.add("g18");
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- portal target exists only after ContactCells rendered
     setCellGroup(g);
     return () => g.classList.remove("g18");
   }, []);
-  const swipeHost = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const g = cellGroup;
     const b = g?.querySelector<HTMLElement>(":scope > .sw18");
@@ -329,7 +328,7 @@ export function QuoteTeaser() {
   const prefRows: [string, string][] = ["type", "gst", "bud", "cov", "tur", "use"].map((k, i) => [T.prefRows[i], prefValue(k)]);
 
   const typeCards = c.eventTypes.map((t) => (
-    <button key={t.key} type="button" className="bc opt q13ty" data-ty={t.key} data-c="Pick" aria-pressed="false" onClick={() => pickType(t.key)}>
+    <button key={t.key} type="button" className="bc opt q13ty" data-ty={t.value} data-c="Pick" aria-pressed="false" onClick={() => pickType(t.key)}>
       <span className="mono">{T.typeKicker}</span>
       <b>{t.value}</b>
       <i className="ck mono" aria-hidden="true" />
@@ -398,22 +397,25 @@ export function QuoteTeaser() {
               {" "}
               <div className="qshL">
                 {" "}
-                {shRow(
-                  "type",
-                  c.eventTypes.map((t) => {
-                    const on = s.form.type === t.key;
-                    return (
-                      <button key={t.key} type="button" className={"qchip" + (on ? " sel" : "")} data-ty={t.key} aria-pressed={on} onClick={() => pickType(t.key)}>
-                        {t.value}
-                      </button>
-                    );
-                  }),
-                )}{" "}
-                {shRow("gst", <QuoteRange st={st} id="qshG" range="gst" mini />)} {shRow("bud", <QuoteRange st={st} id="qshB" range="bud" mini />)}{" "}
-                {groups.map((g) => (
-                  <span key={g.key} style={{ display: "contents" }}>
-                    {shRow(g.key, presetChips(g))}{" "}
-                  </span>
+                {[
+                  shRow(
+                    "type",
+                    c.eventTypes.map((t) => {
+                      const on = s.form.type === t.value;
+                      return (
+                        <button key={t.key} type="button" className={"qchip" + (on ? " sel" : "")} data-ty={t.value} aria-pressed={on} onClick={() => pickType(t.key)}>
+                          {t.value}
+                        </button>
+                      );
+                    }),
+                  ),
+                  shRow("gst", <QuoteRange st={st} id="qshG" range="gst" mini />),
+                  shRow("bud", <QuoteRange st={st} id="qshB" range="bud" mini />),
+                  ...groups.map((g) => shRow(g.key, presetChips(g))),
+                ].map((row, i) => (
+                  <Fragment key={i}>
+                    {row}{" "}
+                  </Fragment>
                 ))}
               </div>{" "}
               <aside className="qshR">
@@ -478,7 +480,7 @@ export function QuoteTeaser() {
                 </div>
                 <i className="q6band" aria-hidden="true" />{" "}
                 {groups.map((g) => (
-                  <span key={g.key} style={{ display: "contents" }}>
+                  <Fragment key={g.key}>
                     <div className="q6r">
                       <div className="q6h">
                         <span className="mono">{g.kicker}</span>
@@ -500,7 +502,7 @@ export function QuoteTeaser() {
                             className="bc opt r"
                             data-pre={cd.pre}
                             data-c="Save"
-                            style={{ transitionDelay: `${(k + 1) * 0.05}s` }}
+                            style={{ transitionDelay: `${+((k + 1) * 0.05).toFixed(2)}s` }}
                             aria-pressed="false"
                             onClick={(e) => savePreset(cd.pre, e.currentTarget)}
                           >
@@ -512,7 +514,7 @@ export function QuoteTeaser() {
                         ))}
                       </div>
                     </div>{" "}
-                  </span>
+                  </Fragment>
                 ))}
                 <div className="q8nx">
                   <span className="mono" id="q8c">
@@ -523,6 +525,7 @@ export function QuoteTeaser() {
                     <span>→</span>
                   </button>
                 </div>{" "}
+                {" "}
               </div>{" "}
               <aside ref={trayRef} className={"q6t" + (trayOn ? " on" : "")} id="q6t" aria-live="polite">
                 <div className="rsh">
@@ -635,7 +638,6 @@ export function QuoteTeaser() {
         {" "}
       </div>{" "}
       {cellGroup && createPortal(<SwipeStart className="swg sw18" label={T.build} onGo={() => act.openQuote()} />, cellGroup)}
-      <span ref={swipeHost} hidden />
     </section>
   );
 }
