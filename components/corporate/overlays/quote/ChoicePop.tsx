@@ -30,7 +30,8 @@ export function ChoicePop({ k, cls, type, name, opts, checked, onChange, note, r
   const ch = useRef<HTMLDivElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState<string[]>([]);
-  const [body, setBody] = useState<string[]>([]);
+  /** Shown answers with their state at click time. */
+  const [body, setBody] = useState<[string, boolean][]>([]);
   const [op, setOp] = useState(false);
   const [swp, setSwp] = useState(false);
   const live = useRef({ checked, opts, op });
@@ -60,16 +61,17 @@ export function ChoicePop({ k, cls, type, name, opts, checked, onChange, note, r
           return;
         }
         setShow(items);
+        const snap = items.map((x): [string, boolean] => [x, L.checked(x)]);
         if (L.op) {
           setSwp(true);
           timers.current.push(
             setTimeout(() => {
-              setBody(items);
+              setBody(snap);
               setSwp(false);
             }, 160),
           );
         } else {
-          setBody(items);
+          setBody(snap);
           requestAnimationFrame(() => setOp(true));
         }
       }, 0),
@@ -107,7 +109,7 @@ export function ChoicePop({ k, cls, type, name, opts, checked, onChange, note, r
       </div>
       <div ref={pop} className={"qpop" + (op ? " op" : "")}>
         <div className={"qpi" + (swp ? " swp" : "")}>
-          {body.map((key) => {
+          {body.map(([key, sel]) => {
             const idx = opts.findIndex((o) => o.key === key);
             const o = opts[idx];
             if (!o) return null;
@@ -117,7 +119,7 @@ export function ChoicePop({ k, cls, type, name, opts, checked, onChange, note, r
               <div className="qpx" key={key}>
                 <span className="qpk mono">
                   <i />
-                  {`${pad(idx + 1)} · ${checked(key) ? T.selected : T.notSelected}`}
+                  {`${pad(idx + 1)} · ${sel ? T.selected : T.notSelected}`}
                 </span>
                 <b>{ti}</b>
                 {d && <p>{ucf(d) + (/[.!?]$/.test(d) ? "" : ".")}</p>}

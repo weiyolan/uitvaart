@@ -3,7 +3,7 @@
    the step-4 sliders, and the printed order
    labels of the sent state. */
 import { useLayoutEffect, useRef } from "react";
-import { pad, prefersReducedMotion } from "../../lib/util";
+import { pad } from "../../lib/util";
 import type { Answers } from "../../quote/store";
 import { restartClass } from "./slider-core";
 
@@ -175,4 +175,3 @@ export function orderNo(d = new Date()) {
   return "MW-" + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + String(1000 + Math.floor(Math.random() * 8999));
 }
 export const orderDate = (d = new Date()) => d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-export const RM = prefersReducedMotion;
