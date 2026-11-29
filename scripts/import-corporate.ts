@@ -6,6 +6,10 @@
    npm run seed:corporate -- --dry   only print what would be written
    npm run seed:corporate -- --force overwrite (Studio edits are lost)
 
+   npm run seed:corporate -- --patch  fill fields added later (menu, case slugs,
+                                      missing design photos …) on existing
+                                      documents, never overwriting edits
+
    Without a token in .env.local, use your `npx sanity login` instead:
    npx sanity exec scripts/import-corporate.ts --with-user-token [-- --dry|--force]
 
@@ -18,9 +22,12 @@ import { createClient } from "@sanity/client";
 import { getCliClient } from "sanity/cli";
 import content from "../lib/corporate-content.json";
 import { MARKUP_DEFAULTS } from "../components/corporate/markup";
+import { MENU_DEFAULTS } from "../components/corporate/content/menu";
+import { caseSlug } from "../components/corporate/content/from-sanity";
 
 const DRY = process.argv.includes("--dry");
 const FORCE = process.argv.includes("--force");
+const PATCH = process.argv.includes("--patch");
 const apiVersion = process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2026-06-01";
 const token = process.env.SANITY_API_WRITE_TOKEN;
 // No token → the login token `sanity exec --with-user-token` provides.
@@ -90,7 +97,45 @@ async function logoDoc(l: (typeof content.LOGOS)[number]): Promise<Doc> {
   return { _id: `corp-logo-${slugId(l.n)}`, _type: "photo", title: `Logo · ${l.n}`, image: { _type: "image", asset: ref(asset._id) }, alt: enS(`${l.n} logo`) };
 }
 
+/* --patch: add what later versions of the site read, without touching edits. */
+async function patch() {
+  const allIds = Object.keys(content.IMG).map((k) => photoIdOf(k));
+  const have = new Set<string>(await client.fetch<string[]>(`*[_id in $ids]._id`, { ids: allIds }));
+  const missing = Object.keys(content.IMG).filter((k) => !have.has(photoIdOf(k)));
+  console.log(`Design photos missing in Sanity: ${missing.length ? missing.join(", ") : "none"}`);
+  const photos: Doc[] = [];
+  for (const k of missing) {
+    const d = await photoDoc(k);
+    if (d) photos.push(d);
+  }
+
+  const cases = await client.fetch<{ _id: string; client: string; title: string; slug?: string }[]>(
+    `*[_type == "corporateCase"]{ _id, client, "title": coalesce(title[language == "en"][0].value, ""), "slug": slug.current }`,
+  );
+  const menu = Object.fromEntries(
+    MENU_DEFAULTS.items.map((m) => [
+      m.id,
+      { _type: "object", label: enS(m.label), blurb: enT(m.blurb), ...(m.img ? { photo: ref(m.img) } : {}) },
+    ]),
+  );
+
+  const tx = client.transaction();
+  for (const d of photos) tx.createIfNotExists(d);
+  tx.patch("corporatePage", (p) => p.setIfMissing({ menu }));
+  let slugs = 0;
+  for (const c of cases)
+    if (!c.slug) {
+      slugs++;
+      tx.patch(c._id, (p) => p.setIfMissing({ slug: { _type: "slug", current: caseSlug(c.client, c.title) } }));
+    }
+  console.log(`Would patch: ${photos.length} photos, corporatePage.menu (if empty), ${slugs} case slugs`);
+  if (DRY) return;
+  await tx.commit();
+  console.log("Patched.");
+}
+
 async function main() {
+  if (PATCH) return patch();
   const existing = new Set<string>(DRY || !authed ? [] : await client.fetch<string[]>(`*[_id in $ids]._id`, { ids: [...[...wanted].map(photoIdOf), "corporatePage"] }));
   const docs: Doc[] = [];
 
