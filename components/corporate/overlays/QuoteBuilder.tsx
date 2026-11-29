@@ -7,6 +7,7 @@
    the teaser); prices: quote/pricing.ts. Acts: openQuote(preset?, step?), closeQuote(). */
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useCorp, useCorpAction } from "../state/CorpProvider";
+import { RequestTicket } from "../sections/Contact";
 import { Arrow } from "../ui/Arrow";
 import { isMob, pad, prefersReducedMotion } from "../lib/util";
 import type { PresetKey, QuoteContent } from "../content/quote";
@@ -33,7 +34,7 @@ import { CanvasSlider } from "./quote/CanvasSlider";
 import { QuoteRange } from "./quote/QuoteRange";
 import { Receipt } from "./quote/Receipt";
 import { ChoicePop, type PopOption } from "./quote/ChoicePop";
-import { LiveTicket, OrderIntro, OrderStage, S4Info, orderDate, orderNo, type Info, type Order } from "./quote/Parts";
+import { OrderIntro, OrderStage, S4Info, orderDate, orderNo, type Info, type Order } from "./quote/Parts";
 import { tear } from "./quote/tear";
 import type { SlColors } from "./quote/slider-core";
 
@@ -239,6 +240,8 @@ export function QuoteBuilder() {
   const onPaint = useCallback(
     (rc: HTMLDivElement, first: HTMLElement | null) => {
       rcEl.current = rc;
+      // The design rebuilt the ticket on every change, which dropped the hover highlight.
+      setHl(null);
       tear(rc);
       rcFit();
       if (first && qm.current?.classList.contains("on")) scrollQdTo(first);
@@ -370,7 +373,7 @@ export function QuoteBuilder() {
     setEverOpen(true);
     later(() => tear(rcEl.current), 50);
     lenis()?.stop();
-    if (corp.menuOpen) setMenu(false);
+    setMenu(false);
     goStep(sn || step);
     wvPaint();
     const p = pre && c.presets[pre as PresetKey];
@@ -445,7 +448,7 @@ export function QuoteBuilder() {
     if (desktop) {
       const q = qd.current;
       if (q && q.scrollTop > 0) q.scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" });
-      if (everOpen) {
+      if (rwrap.current?.querySelector(":scope > .ctl")?.firstChild) {
         tearing = true;
         D0 = RM ? 0 : 950;
         ts.push(setTimeout(() => sound("gulp"), 250 * T1));
@@ -479,6 +482,11 @@ export function QuoteBuilder() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per send
   }, [s.sent]);
+
+  // The request ticket (owned by sections/Contact) tears off while the order labels print.
+  useEffect(() => {
+    rwrap.current?.querySelector(":scope > .ctl")?.classList.toggle("tear", !!order?.tearing);
+  }, [order?.tearing]);
 
   /* ---------- layout plumbing ---------- */
   // --qtoph and the sticky step nav under the top bar.
@@ -1271,7 +1279,7 @@ export function QuoteBuilder() {
             <Receipt est={est} answers={o} content={c} stamp={stamp} disp={content.contact.disp} hl={hl} onPaint={onPaint} />
           </div>
           <span className="mono rnote">{T.rnote}</span>
-          <LiveTicket rows={rows} shown={everOpen} live={open} tearing={!!order?.tearing} />
+          <RequestTicket />
           {order?.inRwrap && <OrderStage order={order.order} phase={order.phase} inRwrap top={order.top} />}
         </div>
       </div>{" "}

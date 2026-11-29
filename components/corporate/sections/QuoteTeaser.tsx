@@ -4,12 +4,11 @@
    device. Everything picked here is carried into the quote builder (#qm).
    Shares its state with the builder through quote/store.ts. */
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { useCorp, useCorpScroll } from "../state/CorpProvider";
 import { SplitHeading } from "../ui/SplitText";
 import { Arrow } from "../ui/Arrow";
 import { ContactCells } from "../ui/ContactCells";
-import { SwipeStart } from "../overlays/quote/SwipeStart";
+import { SwipeButton, SwipeArrow } from "./MobileBar";
 import { QuoteRange } from "../overlays/quote/QuoteRange";
 import { tear } from "../overlays/quote/tear";
 import { scrambleText } from "../lib/text";
@@ -100,10 +99,8 @@ export function QuoteTeaser() {
   const sec = useRef<HTMLElement>(null);
   const trayRef = useRef<HTMLElement>(null);
   const q14r = useRef<HTMLDivElement>(null);
-  const q16c = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState(1);
   const [trayOn, setTrayOn] = useState(false);
-  const [cellGroup, setCellGroup] = useState<HTMLElement | null>(null);
   const keys = savedKeys(s.saved, c);
   const prog = teaserProgress(s, c);
   const groups = c.teaser.groups;
@@ -284,20 +281,6 @@ export function QuoteTeaser() {
     };
   }, []);
 
-  // The contact-cell group gets the mobile swipe button as its first child (.g18).
-  useLayoutEffect(() => {
-    const g = q16c.current?.querySelector<HTMLElement>(".gcg");
-    if (!g) return;
-    g.classList.add("g18");
-    setCellGroup(g);
-    return () => g.classList.remove("g18");
-  }, []);
-  useLayoutEffect(() => {
-    const g = cellGroup;
-    const b = g?.querySelector<HTMLElement>(":scope > .sw18");
-    if (g && b && g.firstChild !== b) g.insertBefore(b, g.firstChild);
-  }, [cellGroup]);
-
   const prefValue = (k: string) => {
     const pick = (gk: string) =>
       (prog.groups[gk] ?? [])
@@ -395,7 +378,7 @@ export function QuoteTeaser() {
                   shRow(
                     "type",
                     c.eventTypes.map((t) => {
-                      const on = s.form.type === t.value;
+                      const on = s.form.type === t.key;
                       return (
                         <button key={t.key} type="button" className={"qchip" + (on ? " sel" : "")} data-ty={t.value} aria-pressed={on} onClick={() => pickType(t.key)}>
                           {t.value}
@@ -614,9 +597,16 @@ export function QuoteTeaser() {
                   ))}
                 </ul>
               </div>
-              <div className="q16c" ref={q16c}>
+              <div className="q16c">
                 <span className="mono q16k">{T.ready}</span>
-                <ContactCells keys={["quote", "call", "wa", "mail"]} down lab cls="q16g" quote={T.fullBuilder} />
+                <ContactCells
+                  keys={["quote", "call", "wa", "mail"]}
+                  down
+                  lab
+                  cls="q16g g18"
+                  quote={T.fullBuilder}
+                  lead={<SwipeButton type="button" className="swg sw18" label={T.build} knob={<SwipeArrow size={15} />} onClick={() => act.openQuote()} />}
+                />
                 <p className="mono q14n">
                   <span className="q13c">{prog.n ? T.picked(prog.n) : T.nothingPicked}</span>
                   <br />
@@ -631,7 +621,6 @@ export function QuoteTeaser() {
         {" "}
         {" "}
       </div>{" "}
-      {cellGroup && createPortal(<SwipeStart className="swg sw18" label={T.build} onGo={() => act.openQuote()} />, cellGroup)}
     </section>
   );
 }

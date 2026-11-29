@@ -1,11 +1,9 @@
 "use client";
 /* Smaller pieces of the quote builder: the licence / credit info cards under
-   the step-4 sliders, the live contact ticket (.ctl) and the printed order
+   the step-4 sliders, and the printed order
    labels of the sent state. */
-import { useEffect, useLayoutEffect, useRef } from "react";
-import { scrambleText } from "../../lib/text";
+import { useLayoutEffect, useRef } from "react";
 import { pad, prefersReducedMotion } from "../../lib/util";
-import type { QuoteRows } from "../../state/quote-bridge";
 import type { Answers } from "../../quote/store";
 import { restartClass } from "./slider-core";
 
@@ -55,59 +53,6 @@ export function S4Info({ id, info, from, seq, dim, wvp, hidden }: { id: string; 
         </b>
         <span className="mono">{info.n}</span>
       </div>
-    </div>
-  );
-}
-
-const CTL_T = { hd: "Milo Weiler", sub: "Your request · as you fill it in", foot: "The estimate prints with your ticket when you send it" };
-
-/** Live contact ticket next to the receipt (.ctl): filled once the builder was opened; changed values scramble in. */
-export function LiveTicket({ rows, shown, live, tearing }: { rows: QuoteRows; shown: boolean; live: boolean; tearing: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const last = useRef<Map<string, string> | null>(null);
-  useEffect(() => {
-    if (!shown) return;
-    const prev = last.current;
-    const cur = new Map<string, string>();
-    rows.forEach(([, rs]) => rs.forEach(([k, v]) => cur.set(k, v ? String(v) : "")));
-    if (prev && live)
-      cur.forEach((v, k) => {
-        if (v && prev.get(k) !== v) {
-          const b = ref.current?.querySelector<HTMLElement>(`.ctlr[data-r="${CSS.escape(k)}"] b`);
-          if (b) {
-            const t = b.firstChild as (Text & { _o?: string }) | null;
-            if (t) t._o = undefined;
-            scrambleText(b, 1.6);
-          }
-        }
-      });
-    last.current = cur;
-  }, [rows, shown, live]);
-  return (
-    <div ref={ref} className={"ctl" + (tearing ? " tear" : "")} aria-live="polite">
-      {shown && (
-        <div className="ctlp">
-          <div className="ctlh">
-            <b className="mono">{CTL_T.hd}</b>
-            <span className="mono">{CTL_T.sub}</span>
-          </div>
-          {rows.map(([sec, rs], k) => (
-            <div className="ctls" key={sec}>
-              <span className="mono ctlk">
-                <i>{pad(k + 1)}</i>
-                {sec}
-              </span>
-              {rs.map(([r, v]) => (
-                <div key={r} className={"ctlr" + (v ? "" : " em")} data-r={r}>
-                  <span className="mono">{r}</span>
-                  <b>{v || "–"}</b>
-                </div>
-              ))}
-            </div>
-          ))}
-          <div className="ctlf mono">{CTL_T.foot}</div>
-        </div>
-      )}
     </div>
   );
 }

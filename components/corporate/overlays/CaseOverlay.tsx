@@ -706,7 +706,7 @@ const TS = {
   subject: "Event photography",
 };
 
-/** #csh — call / e-mail / quote sheet. Opened with act.contactSheet(); closes on an outside click or after a choice. */
+/** #csh — call / e-mail / quote sheet. Opened with act.contactSheet(); closes on an outside click, 120px of scroll or after a choice. */
 export function CaseSheet() {
   const { content, act, flag, sound, quote } = useCorp();
   const ct = content.contact;
@@ -742,8 +742,17 @@ export function CaseSheet() {
       const t = e.target as Element | null;
       if (!t?.closest?.("#csh,#hct")) set(false);
     };
+    // Scrolling the page more than 120px away from where it opened closes it too.
+    const y0 = scrollY;
+    const onScroll = () => {
+      if (Math.abs(scrollY - y0) > 120) set(false);
+    };
     document.addEventListener("click", outside);
-    return () => document.removeEventListener("click", outside);
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      document.removeEventListener("click", outside);
+      removeEventListener("scroll", onScroll);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   useEffect(() => () => clearTimeout(timer.current), []);

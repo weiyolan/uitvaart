@@ -8,6 +8,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useCorp } from "../state/CorpProvider";
 import { Arrow } from "../ui/Arrow";
+import { SwipeArrow, SwipeButton } from "./MobileBar";
 import { clamp, isMob, pad, prefersReducedMotion } from "../lib/util";
 
 const T = {
@@ -19,7 +20,6 @@ const T = {
   ],
   call: "Plan a call ",
   quote: "Build your quote",
-  swipe: "Swipe to start",
   note: "Call or e-mail · or prepare our call in about 2 minutes",
 };
 
@@ -557,94 +557,6 @@ function useLiquidGlass(refs: GlassRefs, pieces: number, setPieces: (n: number) 
   }, [refs.hero, refs.hb, refs.gl, refs.lead, refs.hsv, refs.hacts, refs.lgs, setPieces]);
 }
 
-/* ---------- swipe-to-start button (mobile): a tap only nudges, a swipe opens the quote ---------- */
-
-function useSwipeGo(ref: React.RefObject<HTMLButtonElement | null>) {
-  useEffect(() => {
-    const b = ref.current;
-    if (!b) return;
-    let pass = false;
-    const timers = new Set<ReturnType<typeof setTimeout>>();
-    const later = (fn: () => void, ms: number) => {
-      const id = setTimeout(() => {
-        timers.delete(id);
-        fn();
-      }, ms);
-      timers.add(id);
-    };
-    const onClick = (e: MouseEvent) => {
-      if (!isMob() || pass) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      b.classList.remove("nudge");
-      void b.offsetWidth;
-      b.classList.add("nudge");
-    };
-    let detach: (() => void) | null = null;
-    const onTouchStart = (e: TouchEvent) => {
-      if (!isMob()) return;
-      const k = b.querySelector<HTMLElement>(".swk");
-      if (!k) return;
-      const W = b.clientWidth - k.offsetWidth - 8;
-      const x0 = e.touches[0].clientX;
-      const y0 = e.touches[0].clientY;
-      let p = 0;
-      let lock: boolean | null = null;
-      b.classList.add("drag");
-      b.classList.remove("nudge");
-      const mv = (ev: TouchEvent) => {
-        const dx = ev.touches[0].clientX - x0;
-        const dy = ev.touches[0].clientY - y0;
-        if (lock === null && Math.abs(dx) + Math.abs(dy) > 6) lock = Math.abs(dx) > Math.abs(dy);
-        if (!lock) return;
-        ev.preventDefault();
-        p = clamp(dx / W);
-        b.style.setProperty("--p", p.toFixed(3));
-        b.classList.toggle("near", p > 0.88);
-      };
-      const up = () => {
-        detach?.();
-        b.classList.remove("drag");
-        if (p > 0.88) {
-          b.style.setProperty("--p", "1");
-          b.classList.add("done");
-          navigator.vibrate?.(12);
-          later(() => {
-            pass = true;
-            b.click();
-            pass = false;
-            later(() => {
-              b.classList.remove("done", "near");
-              b.style.setProperty("--p", "0");
-            }, 700);
-          }, 260);
-        } else {
-          b.style.setProperty("--p", "0");
-          b.classList.remove("near");
-        }
-      };
-      detach?.();
-      b.addEventListener("touchmove", mv, { passive: false });
-      b.addEventListener("touchend", up);
-      b.addEventListener("touchcancel", up);
-      detach = () => {
-        b.removeEventListener("touchmove", mv);
-        b.removeEventListener("touchend", up);
-        b.removeEventListener("touchcancel", up);
-        detach = null;
-      };
-    };
-    b.addEventListener("click", onClick, true);
-    b.addEventListener("touchstart", onTouchStart, { passive: true });
-    return () => {
-      detach?.();
-      timers.forEach(clearTimeout);
-      b.removeEventListener("click", onClick, true);
-      b.removeEventListener("touchstart", onTouchStart);
-    };
-  }, [ref]);
-}
-
 /** Toggles .ofv on a section while it is far off screen (pauses its CSS animations). */
 export function useOffView(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -669,13 +581,11 @@ export function Hero() {
   const hsvRef = useRef<HTMLUListElement>(null);
   const hactsRef = useRef<HTMLDivElement>(null);
   const lgsRef = useRef<SVGSVGElement>(null);
-  const swRef = useRef<HTMLButtonElement>(null);
   const [pieces, setPieces] = useState(0);
   const [glassRefs] = useState<GlassRefs>(() => ({ hero: heroRef, hb: hbRef, gl: glRef, lead: leadRef, hsv: hsvRef, hacts: hactsRef, lgs: lgsRef }));
 
   useHeroHighlight(heroRef, h1Ref);
   useLiquidGlass(glassRefs, pieces, setPieces);
-  useSwipeGo(swRef);
   useOffView(heroRef);
 
   // Title: line 1 in <em>, lines 2–3 in .bw; every letter gets a photo tile.
@@ -772,18 +682,7 @@ export function Hero() {
               {T.call}
               <Arrow />
             </button>
-            <button className="btn ghost swg" data-quote="" aria-label={T.quote} ref={swRef}>
-              <span className="swf" aria-hidden="true" />
-              <span className="swl">{T.quote}</span>
-              <span className="swh mono" aria-hidden="true">
-                {T.swipe}
-              </span>
-              <span className="swk" aria-hidden="true">
-                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" width="16" height="16">
-                  <path d="M1 7h12M8 2l5 5-5 5" />
-                </svg>
-              </span>
-            </button>
+            <SwipeButton className="btn ghost swg" data-quote="" label={T.quote} knob={<SwipeArrow />} />
             <span className="hnote mono">{T.note}</span>
           </div>
         </div>{" "}{" "}
