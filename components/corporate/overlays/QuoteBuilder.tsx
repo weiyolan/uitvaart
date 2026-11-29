@@ -1072,7 +1072,7 @@ export function QuoteBuilder() {
             <div className="fld">
               <div className="lb">{lbSmall(T.f.rush[0], T.f.rush[1])}</div>
               <ChoicePop
-                key={"rush" + resetN}
+                resetKey={resetN}
                 k="rush"
                 cls="ch c1 pc"
                 type="checkbox"
@@ -1085,7 +1085,7 @@ export function QuoteBuilder() {
             </div>{" "}
             <div className="fld">
               <div className="lb">{T.f.speed}</div>
-              <ChoicePop key={"speed" + resetN} k="speed" cls="ch c1 pc" type="radio" name="speed" opts={speedOpts} checked={(k) => f.speed === k} onChange={(k) => set("speed", k)} />
+              <ChoicePop resetKey={resetN} k="speed" cls="ch c1 pc" type="radio" name="speed" opts={speedOpts} checked={(k) => f.speed === k} onChange={(k) => set("speed", k)} />
             </div>{" "}
           </div>{" "}
           {/* ---------- 4 · usage & notes ---------- */}
@@ -1156,7 +1156,7 @@ export function QuoteBuilder() {
             <div className="fld">
               <div className="lb">{lbSmall(T.f.use[0], T.f.use[1])}</div>
               <ChoicePop
-                key={"lic" + resetN}
+                resetKey={resetN}
                 k="lic"
                 cls="ch c1 lic pc"
                 type="radio"
@@ -1189,7 +1189,7 @@ export function QuoteBuilder() {
             <div className="fld">
               <div className="lb">{T.f.credit}</div> <p className="hint">{T.f.hint}</p>{" "}
               <ChoicePop
-                key={"credit" + resetN}
+                resetKey={resetN}
                 k="credit"
                 cls="ch c1 pc"
                 type="radio"

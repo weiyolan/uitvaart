@@ -19,12 +19,14 @@ type Props = {
   onChange: (key: string, checked: boolean) => void;
   /** Small text of the field label (shown when an answer has no footer). */
   note?: string;
+  /** Changes on a builder reset: closes the popover (its last body stays, like the design). */
+  resetKey?: number;
 };
 
 const T = { selected: "Selected", notSelected: "Not selected" };
 const ucf = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-export function ChoicePop({ k, cls, type, name, opts, checked, onChange, note }: Props) {
+export function ChoicePop({ k, cls, type, name, opts, checked, onChange, note, resetKey }: Props) {
   const ch = useRef<HTMLDivElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState<string[]>([]);
@@ -37,6 +39,12 @@ export function ChoicePop({ k, cls, type, name, opts, checked, onChange, note }:
   });
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const [lastReset, setLastReset] = useState(resetKey);
+  if (lastReset !== resetKey) {
+    setLastReset(resetKey);
+    setOp(false);
+    setShow([]);
+  }
 
   const onClick = (e: React.MouseEvent) => {
     const i = (e.target as Element).closest("input");
