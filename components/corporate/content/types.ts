@@ -6,6 +6,7 @@ import type { ContactDetails } from "../contact";
 import type { MenuContent } from "./menu";
 import type { ApproachContent } from "./approach";
 import type { QuoteContent } from "./quote";
+import type { WorkContent } from "./work";
 
 /** Photo document id (Sanity), e.g. "corp-i-47" or "corp-g-mc-00". */
 export type ImgId = string;
@@ -56,6 +57,7 @@ export type CorporateContent = {
   about: { p1: string; p2: string; based: string; across: string; languages: string; img: ImgId; alt: string };
   contactLead: string;
   cases: Case[];
+  work: WorkContent;
   menu: MenuContent;
   approach: ApproachContent;
   quote: QuoteContent;

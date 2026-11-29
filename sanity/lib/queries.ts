@@ -623,6 +623,10 @@ export const CORPORATE_QUERY = defineQuery(`{
       "faq": coalesce(headings.faq[language == $lang][0].value, headings.faq[language == "en"][0].value, ""),
       "contact": coalesce(headings.contact[language == $lang][0].value, headings.contact[language == "en"][0].value, "")
     },
+    "work": {
+      "label": coalesce(work.label[language == $lang][0].value, work.label[language == "en"][0].value, ""),
+      "filters": { "all": coalesce(work.filters.all[language == $lang][0].value, work.filters.all[language == "en"][0].value, ""), "ev": coalesce(work.filters.ev[language == $lang][0].value, work.filters.ev[language == "en"][0].value, ""), "br": coalesce(work.filters.br[language == $lang][0].value, work.filters.br[language == "en"][0].value, ""), "po": coalesce(work.filters.po[language == $lang][0].value, work.filters.po[language == "en"][0].value, "") }
+    },
     "approach": approach{
       "heading": coalesce(heading[language == $lang][0].value, heading[language == "en"][0].value, ""),
       "lead": coalesce(lead[language == $lang][0].value, lead[language == "en"][0].value, ""),

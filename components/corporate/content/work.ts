@@ -1,6 +1,6 @@
 /* Work section + case overlay content that is not per case (filters, labels).
    Owned by sections/Work and overlays/CaseOverlay. Defaults = the design's copy (EN).
-   Not yet part of CorporateContent: read it with workContent(content). */
+   Read it with workContent(content) (content.work, filled by from-sanity). */
 import type { CorporateContent } from "./types";
 
 export type WorkFilter = {
@@ -31,8 +31,7 @@ export const WORK_DEFAULTS: WorkContent = {
   hudRoute: "BXL ⟶ EU",
 };
 
-/** The work content of the page (defaults until it is wired to Sanity). */
+/** The work content of the page. */
 export function workContent(content: CorporateContent): WorkContent {
-  const w = (content as CorporateContent & { work?: Partial<WorkContent> }).work;
-  return w ? { ...WORK_DEFAULTS, ...w } : WORK_DEFAULTS;
+  return content.work ?? WORK_DEFAULTS;
 }

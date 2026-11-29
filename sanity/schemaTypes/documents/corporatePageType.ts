@@ -211,6 +211,27 @@ export const corporatePageType = defineType({
       ],
     }),
     defineField({
+      name: "work",
+      title: "Selected work",
+      description: "Het blok met de projecten. De projecten zelf staan onder Corporate website → Cases. Leeg = de tekst uit het ontwerp.",
+      type: "object",
+      group: "headings",
+      fields: [
+        str("label", "Kleine label boven de titel", "bv. “Selected work”."),
+        defineField({
+          name: "filters",
+          title: "Namen van de filters",
+          type: "object",
+          fields: [
+            str("all", "Alles", "bv. “All”."),
+            str("ev", "Events", "bv. “Events”."),
+            str("br", "Brand", "bv. “Brand”."),
+            str("po", "Portretten", "bv. “Portraits”."),
+          ],
+        }),
+      ],
+    }),
+    defineField({
       name: "approach",
       title: "Werkwijze (“Let’s talk”)",
       description: "Het blok met de vijf stappen. Leeg = de tekst uit het ontwerp.",

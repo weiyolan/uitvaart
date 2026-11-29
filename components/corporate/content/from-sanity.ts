@@ -8,6 +8,7 @@ import { PAGE_DEFAULTS } from "./defaults";
 import { MENU_DEFAULTS } from "./menu";
 import { APPROACH_DEFAULTS } from "./approach";
 import { QUOTE_DEFAULTS } from "./quote";
+import { WORK_DEFAULTS } from "./work";
 import camera from "./static/camera.json";
 import { slugify } from "@/lib/slug";
 
@@ -107,6 +108,11 @@ export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined
     },
     contactLead: pick(page?.contactLead, D.contactLead),
     cases,
+    work: {
+      ...WORK_DEFAULTS,
+      label: pick(page?.work?.label, WORK_DEFAULTS.label),
+      filters: WORK_DEFAULTS.filters.map((f) => ({ ...f, label: pick(page?.work?.filters?.[f.key as "all"], f.label) })),
+    },
     menu,
     approach: approachFrom(page?.approach),
     quote: QUOTE_DEFAULTS,
