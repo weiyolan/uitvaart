@@ -5,6 +5,7 @@
    One store per CorpProvider (keyed by its quote bridge). Pure helpers turn the
    state into the answer texts the design shows and sends. */
 import { useSyncExternalStore } from "react";
+import { useCorp } from "../state/CorpProvider";
 import type { PresetKey, QuoteContent } from "../content/quote";
 import type { QuoteBridge, QuoteRows } from "../state/quote-bridge";
 import { store as ls } from "../lib/util";
@@ -437,6 +438,12 @@ export function quoteStoreFor(bridge: QuoteBridge, c: QuoteContent): QuoteStore 
     stores.set(bridge, st);
   }
   return st;
+}
+
+/** The quote store of this page. */
+export function useQuoteStore(): QuoteStore {
+  const { quote, content } = useCorp();
+  return quoteStoreFor(quote, content.quote);
 }
 
 export function useQuoteState(st: QuoteStore): QuoteState {

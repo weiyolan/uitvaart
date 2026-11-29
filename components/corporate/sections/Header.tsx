@@ -70,8 +70,11 @@ export function Header() {
     if (!h) return;
     const y = scrollY;
     const mo = h.closest(".corp")?.classList.contains("mo");
-    if (!mo) h.classList.toggle("hide", y > lastY.current + 2 && y > 400);
-    if (y < lastY.current - 2) h.classList.remove("hide");
+    // (Bus runs without movement — e.g. Lenis re-measuring — keep the current state.)
+    if (y !== lastY.current) {
+      if (!mo) h.classList.toggle("hide", y > lastY.current + 2 && y > 400);
+      if (y < lastY.current - 2) h.classList.remove("hide");
+    }
     h.classList.toggle("sol", y > 30);
     // Over a dark area (the contact card).
     const dark = [document.querySelector(".ctc")].some((el) => {

@@ -287,11 +287,12 @@ export function CorpProvider({ content, initialCase, children }: { content: Corp
         root.current?.classList.add("go");
         setPhase("go");
         update();
+        // Reduced motion: no preloader, effects armed at once (as the design does).
         setTimeout(() => {
           root.current?.classList.add("zon");
           setPhase("zon");
           update();
-        }, 1550);
+        }, prefersReducedMotion() ? 0 : 1550);
       },
       act,
       register: (k, fn) => {

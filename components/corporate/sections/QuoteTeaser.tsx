@@ -15,7 +15,7 @@ import { tear } from "../overlays/quote/tear";
 import { scrambleText } from "../lib/text";
 import { isMob, pad, prefersReducedMotion } from "../lib/util";
 import type { PresetKey, TeaserGroup } from "../content/quote";
-import { quoteStoreFor, savedKeys, setChoice, teaserProgress, togglePreset, useQuoteState, type QuoteStore } from "../quote/store";
+import { savedKeys, setChoice, teaserProgress, togglePreset, useQuoteState, useQuoteStore } from "../quote/store";
 
 const T = {
   label: "(05)",
@@ -90,12 +90,6 @@ const ICON_MAIL = (
 );
 
 const SEP40 = "-".repeat(40);
-
-/** The quote store of this page. */
-export function useQuoteStore(): QuoteStore {
-  const { quote, content } = useCorp();
-  return quoteStoreFor(quote, content.quote);
-}
 
 export function QuoteTeaser() {
   const corp = useCorp();
