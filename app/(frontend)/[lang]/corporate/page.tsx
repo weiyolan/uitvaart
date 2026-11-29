@@ -9,6 +9,12 @@ import { CorporateSite } from "@/components/corporate/CorporateSite";
 import { contentFromSanity } from "@/components/corporate/content/from-sanity";
 import { JsonLd } from "@/components/shared/JsonLd";
 
+const hash = (s: string) => {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+};
+
 type PageProps = { params: Promise<{ lang: string }> };
 
 const TITLE = "Corporate & Event Photographer in Brussels | Milo Weiler";
@@ -43,7 +49,8 @@ export default async function CorporatePage({ params }: PageProps) {
   return (
     <>
       <JsonLd data={corporateJsonLd(data?.business, lang)} />
-      <CorporateSite content={content} />
+      {/* keyed by content: live/draft updates remount the site with the new content */}
+      <CorporateSite key={hash(JSON.stringify(content))} content={content} />
     </>
   );
 }

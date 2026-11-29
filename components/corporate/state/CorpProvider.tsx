@@ -12,6 +12,7 @@ import Lenis from "lenis";
 import type { CorporateContent, ImgId } from "../content/types";
 import { createSound, type Sound, type SoundKey } from "../fx/sound";
 import { prefersReducedMotion, store } from "../lib/util";
+import { createQuoteBridge, type QuoteBridge } from "./quote-bridge";
 
 /** Actions one section exposes to the others. Owners register them with useCorpAction. */
 export type CorpActions = {
@@ -63,6 +64,8 @@ export type Corp = {
   start: () => void;
   act: { [K in keyof CorpActions]: (...a: Parameters<CorpActions[K]>) => void };
   register: <K extends keyof CorpActions>(k: K, fn: CorpActions[K]) => () => void;
+  /** Quote builder state shared with the page (see quote-bridge.ts). */
+  quote: QuoteBridge;
   /** Mouse position (client px), updated on mousemove. */
   mouse: React.RefObject<{ x: number; y: number }>;
   img: {
@@ -111,6 +114,7 @@ export function CorpProvider({ content, initialCase, children }: { content: Corp
   const actions = useRef<Partial<CorpActions>>({});
   const soundRef = useRef<Sound | null>(null);
   const mouse = useRef({ x: 0, y: 0 });
+  const [quote] = useState(createQuoteBridge);
   const [reducedMotion, setRM] = useState(false);
   const [mode, setMode] = useState<Mode>("light");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -123,9 +127,12 @@ export function CorpProvider({ content, initialCase, children }: { content: Corp
   // Stored light/dark before paint (first loads: the [lang] layout script sets it already).
   useLayoutEffect(() => {
     mouse.current = { x: innerWidth / 2, y: innerHeight / 2 };
+    // Client-only facts, read once after hydration (the server renders the light default).
+    /* eslint-disable react-hooks/set-state-in-effect */
     setRM(prefersReducedMotion());
     const m = store.get("mw6-mode");
     if (m === "dark" || m === "light") setMode(m);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   // Smooth scroll + scroll/resize bus.
@@ -212,7 +219,8 @@ export function CorpProvider({ content, initialCase, children }: { content: Corp
 
   // Functions: stable for the lifetime of the content (sections use them in effect deps).
   type Api = Omit<Corp, "reducedMotion" | "toastState" | "mode" | "menuOpen" | "phase">;
-  const api = useMemo<Api>(() => {
+  // Content changes remount the provider (CorporateSite is keyed by content), so the api is created once.
+  const [api] = useState<Api>(() => {
     const { images, camera } = content;
     const sound = (k: SoundKey, p?: number) => soundRef.current?.play(k, p);
     const act = new Proxy({} as Corp["act"], {
@@ -286,6 +294,7 @@ export function CorpProvider({ content, initialCase, children }: { content: Corp
         };
       },
       mouse,
+      quote,
       img: {
         src: (id, w = 1800) => {
           const p = id ? images[id] : undefined;
@@ -307,7 +316,7 @@ export function CorpProvider({ content, initialCase, children }: { content: Corp
         },
       },
     };
-  }, [content, initialCase, update]);
+  });
 
   const value = useMemo<Corp>(
     () => ({ ...api, reducedMotion, toastState, mode, menuOpen, phase }),

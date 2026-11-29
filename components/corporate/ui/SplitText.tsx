@@ -27,21 +27,14 @@ function words(text: string, start: number): [ReactNode[], number] {
 
 /** Renders parts (plain text and {em} accents) as split words. */
 export function SplitWords({ parts }: { parts: Part[] }) {
+  const out: ReactNode[] = [];
   let k = 0;
-  return (
-    <>
-      {parts.map((p, i) => {
-        if (typeof p === "string") {
-          const [w, n] = words(p, k);
-          k = n;
-          return <Fragment key={i}>{w}</Fragment>;
-        }
-        const [w, n] = words(p.em, k);
-        k = n;
-        return <em key={i}>{w}</em>;
-      })}
-    </>
-  );
+  parts.forEach((p, i) => {
+    const [w, n] = words(typeof p === "string" ? p : p.em, k);
+    k = n;
+    out.push(typeof p === "string" ? <Fragment key={i}>{w}</Fragment> : <em key={i}>{w}</em>);
+  });
+  return <>{out}</>;
 }
 
 /** Section heading "before *accent* after" with the word reveal. */
