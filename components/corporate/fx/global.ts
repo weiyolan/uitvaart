@@ -46,6 +46,15 @@ export function useGlobalFx() {
     };
   }, [rootEl]);
 
+  // Sections far off-screen get .ofv (pauses their CSS animations).
+  useEffect(() => {
+    const root = rootEl();
+    if (!root) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("ofv", !e.isIntersecting)), { rootMargin: "250px 0px" });
+    root.querySelectorAll("main > section, main section[id]").forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, [rootEl]);
+
   // Clocks (#clk, .clk2): Brussels time every 15s.
   useEffect(() => {
     const root = rootEl();

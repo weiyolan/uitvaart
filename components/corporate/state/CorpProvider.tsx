@@ -21,12 +21,19 @@ export type CorpActions = {
   closeQuote: () => void;
   openCase: (index: number, swap?: boolean) => void;
   closeCase: () => void;
+  /** Open the lightbox on photo `image` of case `caseIndex` (registered by overlays/Lightbox, called by the case overlay). */
+  openLightbox: (caseIndex: number, image: number) => void;
   /** Open service i and scroll to the services section. */
   serviceGo: (index: number) => void;
   /** Apply a work filter ("all" | "ev" | "br" | "po"). */
   workFilter: (f: string) => void;
   /** Scroll to FAQ group k. */
   faqGo: (k: number) => void;
+  /** Toggle (no arg) or set the header contact sheet #csh. Registered by the #csh owner;
+      the header's #hct button and [data-contact] buttons call it. */
+  contactSheet: (open?: boolean) => void;
+  /** The #csh owner reports its open state here so the header can mark #hct (.on, aria-expanded). Registered by Header. */
+  contactSheetSync: (open: boolean) => void;
 };
 
 type Listener = () => void;

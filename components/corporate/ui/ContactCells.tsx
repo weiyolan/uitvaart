@@ -25,6 +25,8 @@ export type ContactCellsProps = {
   qcell?: boolean;
   /** Label of the full quote cell. */
   quote?: string;
+  /** Rendered first inside the group (the mobile swipe button of #contact / #quote: .swg.sw18). */
+  lead?: React.ReactNode;
 };
 
 const IC = {
@@ -93,7 +95,7 @@ function CellSvg({ id }: { id: string }) {
   );
 }
 
-export function ContactCells({ keys, cls, col, down, dir = 1, dirAt, lab, qcell, quote }: ContactCellsProps) {
+export function ContactCells({ keys, cls, col, down, dir = 1, dirAt, lab, qcell, quote, lead }: ContactCellsProps) {
   const { content, act, quote: bridge } = useCorp();
   const ct = content.contact;
   const ref = useRef<HTMLDivElement>(null);
@@ -133,6 +135,7 @@ export function ContactCells({ keys, cls, col, down, dir = 1, dirAt, lab, qcell,
   const className = "gcg" + (cls ? " " + cls : "") + (col ? " col" : "") + (down ? " down" : "");
   return (
     <div ref={ref} className={className} data-dir={dir}>
+      {lead}
       {keys.map((k, i) => {
         const id = `gcgr${uid}${i}`;
         if (k === "quote" && qcell)
