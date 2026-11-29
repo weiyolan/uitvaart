@@ -7,7 +7,7 @@ import type { CorporateContent, CorporateLinks, Heading, HeadingKey, ImgId, Phot
 import { PAGE_DEFAULTS } from "./defaults";
 import { MENU_DEFAULTS } from "./menu";
 import { APPROACH_DEFAULTS } from "./approach";
-import { QUOTE_DEFAULTS } from "./quote";
+import { quoteFromSanity } from "./quote-from-sanity";
 import { WORK_DEFAULTS } from "./work";
 import camera from "./static/camera.json";
 import { slugify } from "@/lib/slug";
@@ -115,7 +115,7 @@ export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined
     },
     menu,
     approach: approachFrom(page?.approach),
-    quote: QUOTE_DEFAULTS,
+    quote: quoteFromSanity(res?.quote, lang),
     images,
     camera: camera as CorporateContent["camera"],
   };

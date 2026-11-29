@@ -24,6 +24,7 @@ import content from "../lib/corporate-content.json";
 import { MARKUP_DEFAULTS } from "../components/corporate/markup";
 import { MENU_DEFAULTS } from "../components/corporate/content/menu";
 import { APPROACH_DEFAULTS } from "../components/corporate/content/approach";
+import { QUOTE_DEFAULTS, budgetField } from "../components/corporate/content/quote";
 import { caseSlug } from "../components/corporate/content/from-sanity";
 
 const DRY = process.argv.includes("--dry");
@@ -137,8 +138,43 @@ async function patch() {
     })),
   };
 
+  // Offerte-instellingen, pre-filled with the design's prices and texts.
+  const Q = QUOTE_DEFAULTS;
+  const quote: Doc = {
+    _id: "corporateQuote",
+    _type: "corporateQuote",
+    prices: {
+      dayRate: Q.pricing.dayRate,
+      material: Q.pricing.material,
+      rushPerDay: Q.pricing.rushPerDay,
+      maxDays: Q.pricing.maxDays,
+      ...Object.fromEntries(Q.speed.filter((x) => x.price > 0).map((x) => [`speed_${x.key}`, x.price])),
+    },
+    licences: Object.fromEntries(Q.lic.flatMap((l) => [[`${l.key}_factor`, Math.round(l.factor * 100)], [`${l.key}_waiver`, Math.round(l.waiver * 100)]])),
+    budgets: Object.fromEntries(
+      Q.budgetBrackets.map((b) => [budgetField(b.key), { _type: "object", label: enS(b.value), ...(b.max < 1e9 ? { max: b.max } : {}) }]),
+    ),
+    events: Object.fromEntries(Q.eventTypes.map((e) => [e.key, enS(e.value)])),
+    teaser: Object.fromEntries(
+      Q.teaser.groups.map((g) => [
+        g.key,
+        {
+          _type: "object",
+          tab: enS(g.tab),
+          title: enS(`${g.title[0]}*${g.title[1]}*`),
+          includedTitle: enS(g.included.title),
+          includedText: enT(g.included.text),
+          ...Object.fromEntries(g.cards.flatMap((c) => [[`${c.pre}_title`, enS(c.title)], [`${c.pre}_text`, enT(c.text)]])),
+        },
+      ]),
+    ),
+    alwaysIncluded: Q.teaser.alwaysIncluded.map((t, i) => ({ _key: key(i), _type: "corporateIncluded", text: enS(t) })),
+    knowledge: Q.knowledge.map((k, i) => ({ _key: key(i), _type: "corporateQuoteFaq", q: enS(k.q), a: enT(k.a) })),
+  };
+
   const tx = client.transaction();
   for (const d of photos) tx.createIfNotExists(d);
+  tx.createIfNotExists(quote);
   tx.patch("corporatePage", (p) => p.setIfMissing({ menu, approach }));
   let slugs = 0;
   for (const c of cases)
@@ -146,7 +182,7 @@ async function patch() {
       slugs++;
       tx.patch(c._id, (p) => p.setIfMissing({ slug: { _type: "slug", current: caseSlug(c.client, c.title) } }));
     }
-  console.log(`Would patch: ${photos.length} photos, corporatePage.menu + approach (if empty), ${slugs} case slugs`);
+  console.log(`Would patch: ${photos.length} photos, corporatePage.menu + approach (if empty), ${slugs} case slugs, corporateQuote (if missing)`);
   if (DRY) return;
   await tx.commit();
   console.log("Patched.");

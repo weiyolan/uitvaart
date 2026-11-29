@@ -14,6 +14,7 @@ import { serviceType } from "./documents/serviceType";
 import { entryPageType } from "./documents/entryPageType";
 import { corporatePageType } from "./documents/corporatePageType";
 import { corporateCaseType } from "./documents/corporateCaseType";
+import { corporateQuoteType } from "./documents/corporateQuoteType";
 
 export const schemaTypes: SchemaTypeDefinition[] = [
   // objects
@@ -28,6 +29,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   entryPageType,
   corporatePageType,
   corporateCaseType,
+  corporateQuoteType,
   siteSettingsType,
   homePageType,
   serviceType,

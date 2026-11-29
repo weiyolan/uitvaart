@@ -17,7 +17,7 @@ import { LOCALES } from "./lib/i18n";
    "new document" menu. */
 const LOCKED_TYPES = ["siteSettings", "homePage", "service", "mailSettings", "contactMessage"];
 /* Singletons should not be deleted or duplicated from the Studio. */
-const SINGLETON_TYPES = ["siteSettings", "homePage", "mailSettings"];
+const SINGLETON_TYPES = ["siteSettings", "homePage", "mailSettings", "corporatePage", "corporateQuote", "entryPage"];
 
 export default defineConfig({
   basePath: "/studio",

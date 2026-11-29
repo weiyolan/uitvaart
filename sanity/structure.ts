@@ -1,5 +1,5 @@
 import type { StructureResolver } from "sanity/structure";
-import { CaseIcon, CogIcon, CommentIcon, DocumentIcon, EnvelopeIcon, HomeIcon, ImagesIcon, InboxIcon, ProjectsIcon, SplitVerticalIcon } from "@sanity/icons";
+import { CaseIcon, CogIcon, CommentIcon, DocumentIcon, EnvelopeIcon, HomeIcon, ImagesIcon, InboxIcon, ProjectsIcon, SplitVerticalIcon, BillIcon } from "@sanity/icons";
 import { PhotoLibraryPane } from "./components/PhotoLibraryPane";
 
 /* Follows the website, most-used first (see SANITY.md → "Studio UX"):
@@ -80,6 +80,11 @@ export const structure: StructureResolver = (S) =>
             .title("Cases")
             .defaultOrdering([{ field: "order", direction: "asc" }]),
         ),
+      S.listItem()
+        .id("corporateQuote")
+        .title("Offerte-instellingen")
+        .icon(BillIcon)
+        .child(S.document().schemaType("corporateQuote").documentId("corporateQuote").title("Offerte-instellingen — prijzen en teksten")),
       S.divider().title("Beelden"),
       S.listItem()
         .title("Beeldbibliotheek")

@@ -671,6 +671,8 @@ export const CORPORATE_QUERY = defineQuery(`{
     "photos": coalesce(photos[]->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height }, [])
   },
   "business": *[_type == "siteSettings"][0].business{ phone, phoneDisplay, email, streetAddress, postalCode, city, countryCode, vatNumber },
+  // Offerte-instellingen: localized in components/corporate/content/quote-from-sanity.ts
+  "quote": *[_type == "corporateQuote" && _id == "corporateQuote"][0]{ prices, licences, budgets, events, teaser, alwaysIncluded, knowledge },
   // Design photos used by id (menu, quote builder, approach) until those fields reference photos themselves.
   "library": *[_type == "photo" && _id match "corp-i-*"]{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height, "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, "") }
 }`);

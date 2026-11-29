@@ -463,3 +463,6 @@ export const QUOTE_DEFAULTS: QuoteContent = {
   ],
   pricing: { dayRate: 850, material: 150, rushPerDay: 100, travel: 0.5, prep: 0.5, maxDays: 10 },
 };
+
+/** Studio field name of a budget bracket ("1500-3000" → "b_1500_3000"). */
+export const budgetField = (key: string) => `b_${key.replace(/[^a-z0-9]/gi, "_")}`;
