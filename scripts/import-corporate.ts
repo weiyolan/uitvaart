@@ -6,29 +6,40 @@
    npm run seed:corporate -- --dry   only print what would be written
    npm run seed:corporate -- --force overwrite (Studio edits are lost)
 
+   Without a token in .env.local, use your `npx sanity login` instead:
+   npx sanity exec scripts/import-corporate.ts --with-user-token [-- --dry|--force]
+
    Photos become `photo` documents (corp-i-<key>, corp-g-<key>, corp-logo-<n>),
    so the engine's image keys stay stable; the documents reference them. */
 
 import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@sanity/client";
+import { getCliClient } from "sanity/cli";
 import content from "../lib/corporate-content.json";
 import { MARKUP_DEFAULTS } from "../components/corporate/markup";
 
 const DRY = process.argv.includes("--dry");
 const FORCE = process.argv.includes("--force");
+const apiVersion = process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2026-06-01";
 const token = process.env.SANITY_API_WRITE_TOKEN;
-if (!token && !DRY) {
-  console.error("Missing SANITY_API_WRITE_TOKEN — aborting (or run with --dry).");
+// No token → the login token `sanity exec --with-user-token` provides.
+const cli = token ? null : (() => { try { return getCliClient({ apiVersion, useCdn: false }); } catch { return null; } })();
+const authed = Boolean(token || cli?.config().token);
+if (!authed && !DRY) {
+  console.error("No write access: set SANITY_API_WRITE_TOKEN in .env.local, or run\n  npx sanity exec scripts/import-corporate.ts --with-user-token");
   process.exit(1);
 }
-const client = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "daxfkv44",
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || "production",
-  apiVersion: process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2026-06-01",
-  token,
-  useCdn: false,
-});
+const client =
+  cli ??
+  createClient({
+    projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "daxfkv44",
+    dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || "production",
+    apiVersion,
+    token,
+    useCdn: false,
+  });
+console.log(`Target: ${client.config().projectId}/${client.config().dataset}${DRY ? " (dry run)" : ""}`);
 
 type Doc = { _id: string; _type: string; [k: string]: unknown };
 const enS = (value: string) => [{ _key: "en", _type: "internationalizedArrayStringValue", language: "en", value }];
@@ -80,7 +91,7 @@ async function logoDoc(l: (typeof content.LOGOS)[number]): Promise<Doc> {
 }
 
 async function main() {
-  const existing = new Set<string>(DRY || !token ? [] : await client.fetch<string[]>(`*[_id in $ids]._id`, { ids: [...[...wanted].map(photoIdOf), "corporatePage"] }));
+  const existing = new Set<string>(DRY || !authed ? [] : await client.fetch<string[]>(`*[_id in $ids]._id`, { ids: [...[...wanted].map(photoIdOf), "corporatePage"] }));
   const docs: Doc[] = [];
 
   console.log(`Photos: ${wanted.size} + ${content.LOGOS.length} logos`);
