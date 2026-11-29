@@ -1,0 +1,1677 @@
+.corp .dot::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--ac);
+  margin-right: 10px;
+  vertical-align: 0;
+}
+.corp .ap6 {
+  padding: 0;
+}
+@media (max-width: 900px) {
+  .corp .ap6 {
+    height: 230svh;
+  }
+}
+.corp .ap6 {
+  height: auto;
+  position: relative;
+  z-index: 3;
+}
+.corp #approach {
+  overflow-x: clip;
+}
+@media (max-width: 900px) {
+  .corp #approach {
+    position: relative;
+    margin-bottom: 250px;
+  }
+}
+.corp .apz {
+  display: none;
+}
+.corp #approach[data-nl]:not([data-nl="A"]) .apz {
+  display: block;
+  height: 100%;
+}
+.corp .zl {
+  display: none;
+}
+.corp .zl.on {
+  display: block;
+}
+.corp #approach {
+  --zp: var(--dk);
+  --zpt: var(--dkt);
+  --zpm: var(--dkm);
+  --zpl: color-mix(in srgb, var(--dkt) 16%, transparent);
+}
+.corp .zh {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: end;
+  margin-bottom: clamp(36px, 5vw, 72px);
+}
+.corp .zh .txt {
+  max-width: 46ch;
+}
+.corp .z1 .zn {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ac);
+}
+.corp .z1 h4 {
+  font-family: var(--fh);
+  font-stretch: var(--hst);
+  font-weight: var(--hw);
+  font-size: clamp(1.45rem, 2.2vw, 2rem);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  margin: 8px 0 10px;
+}
+.corp .z2 {
+  background: var(--zp);
+  color: var(--zpt);
+  padding: 18px 20px 8px;
+}
+.corp .z2k {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--zpm);
+}
+.corp .z2 ul {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.corp .z2 li {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  padding: 10px 0 11px;
+  border-top: 1px solid var(--zpl);
+}
+.corp .z2 li .mono {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--zpm);
+  padding-top: 3px;
+}
+.corp .z2 li b {
+  font-weight: 500;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.corp .z2 li,
+.corp .z2 .z2k {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.25s,
+    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.corp .deep .z2 .z2k {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s 0.12s,
+    transform 1s 0.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.corp .zB {
+  padding: calc(var(--hh) + 40px) 0 clamp(70px, 9vw, 130px);
+}
+.corp .ztl {
+  position: relative;
+}
+.corp .zln {
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--ln);
+}
+.corp .zln s {
+  position: absolute;
+  inset: 0;
+  background: var(--fg);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.corp .zln b {
+  position: absolute;
+  left: -4.5px;
+  top: -4.5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ac);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--ac) 16%, transparent);
+  transition: opacity 0.4s;
+}
+.corp .zr {
+  --py: clamp(30px, 4.4vw, 60px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(60px, 8vw, 128px);
+  align-items: start;
+  padding: var(--py) 0;
+}
+.corp .zr .zdot {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--py) + 30px);
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--fg) 45%, transparent);
+  z-index: 2;
+  transition:
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.5s,
+    border-color 0.5s,
+    box-shadow 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.corp .zr.in .zdot {
+  background: var(--fg);
+  border-color: var(--fg);
+}
+.corp .zr.on .zdot {
+  transform: scale(1.55);
+  background: var(--bg);
+  border-color: var(--ac);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--ac) 13%, transparent);
+}
+.corp .zr .z1,
+.corp .zr .z2 {
+  grid-row: 1;
+}
+.corp .zr.l .z1 {
+  grid-column: 1;
+  text-align: right;
+}
+.corp .zr.l .z2 {
+  grid-column: 2;
+}
+.corp .zr .z1 {
+  opacity: 0;
+  transform: translateY(34px);
+  transition:
+    opacity 0.35s,
+    transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.corp .zr.in .z1 {
+  opacity: 0.42;
+  transform: none;
+  transition:
+    opacity 0.9s,
+    transform 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.corp .zr.in.on .z1 {
+  opacity: 1;
+}
+.corp .zr .z2 {
+  margin-top: 22px;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.corp .zr.deep .z2 {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (max-width: 900px) {
+  .corp .zh {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .corp .zB {
+    padding-top: calc(var(--hh) + 24px);
+  }
+  .corp .zln {
+    left: 12px;
+  }
+  .corp .zr {
+    grid-template-columns: 1fr;
+    padding: 22px 0 22px 40px;
+    --py: 22px;
+  }
+  .corp .zr .zdot {
+    left: 12px;
+    top: calc(var(--py) + 22px);
+  }
+  .corp .zr.l .z1,
+  .corp .zr.r .z1 {
+    grid-column: 1;
+    grid-row: 1;
+    text-align: left;
+  }
+  .corp .zr.l .z2,
+  .corp .zr.r .z2 {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 16px;
+    clip-path: inset(0 0 100% 0);
+  }
+  .corp .zr.deep .z2 {
+    clip-path: inset(0 0 0 0);
+  }
+  .corp .z2 li {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .corp .z2 li b {
+    font-size: 13.5px;
+  }
+}
+.corp .gcg.col {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.corp .zB .zr {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(110px, 11vw, 160px);
+}
+.corp .zB .zr.pa {
+  opacity: 0.58;
+}
+.corp .zB .zr.on {
+  opacity: 1;
+}
+.corp .zgo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+.corp .zgo path {
+  fill: var(--zf);
+}
+.corp .zB .zb1 {
+  position: relative;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left !important;
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+.corp .zB .zr.l .zb1 {
+  grid-column: 1;
+  justify-self: end;
+}
+.corp .zbig {
+  display: block;
+  font-family: var(--fh);
+  font-stretch: var(--hst);
+  font-weight: var(--hw);
+  font-size: clamp(88px, 9.4vw, 142px);
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  margin: 14px 0 0 -4px;
+  color: var(--zt);
+  font-variant-numeric: tabular-nums;
+}
+.corp .zB .zb1 h4 {
+  margin: auto 0 0;
+}
+.corp .zB .zb2 {
+  position: relative;
+  text-align: left !important;
+  grid-row: 1;
+  margin: 0 !important;
+  background: none !important;
+  transition: none !important;
+}
+.corp .zB .zr.l .zb2 {
+  grid-column: 2;
+  justify-self: start;
+}
+.corp .zB .zb2 > * {
+  opacity: var(--o, 0);
+  transform: translateY(calc((1 - var(--o, 0)) * 10px));
+}
+.corp .zB .zb2 .z2k {
+  transition: none;
+}
+.corp .zB .zb2 li {
+  opacity: 1 !important;
+  transform: none !important;
+}
+.corp .zB .zr:not(.dv) .zb2 {
+  pointer-events: none;
+}
+.corp .zB .ztl {
+  padding-bottom: 20px;
+}
+@media (max-width: 1180px) and (min-width: 901px) {
+  .corp .zB .zr {
+    column-gap: 120px;
+  }
+  .corp .zB .zb1 {
+    width: 220px;
+  }
+  .corp .zB .zb2 {
+    width: min(360px, 40vw);
+  }
+}
+@media (max-width: 900px) {
+  .corp .zB .zr {
+    grid-template-columns: 1fr;
+  }
+  .corp .zB .zb1 {
+    justify-self: stretch !important;
+  }
+  .corp .zbig {
+    grid-column: 1;
+    grid-row: 1/3;
+    font-size: 84px;
+    margin: 0;
+  }
+  .corp .zB .zb2 {
+    justify-self: stretch !important;
+  }
+  .corp .zB .zb2 li {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+}
+.corp .zB {
+  --zt: var(--bg);
+  --zm: color-mix(in srgb, var(--bg) 58%, var(--fg));
+  padding-bottom: clamp(90px, 12vw, 170px);
+}
+.corp .zB .wrap {
+  display: grid;
+  grid-template-columns: minmax(250px, 290px) minmax(0, 1fr);
+  column-gap: clamp(48px, 5.5vw, 96px);
+  align-items: start;
+}
+.corp .zrail {
+  position: sticky;
+  top: calc(var(--hh, 64px) + clamp(28px, 5vh, 56px));
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 20px;
+}
+.corp .zB .zh {
+  display: block;
+  margin: 0;
+}
+.corp .zB .zh .zht .h2 {
+  margin-top: 12px;
+}
+.corp .zB .zh .zhr {
+  margin-top: 22px;
+}
+.corp .zB .zh .txt {
+  max-width: 30ch;
+  font-size: 15.5px;
+  line-height: 1.58;
+  color: color-mix(in srgb, var(--fg) 78%, transparent);
+}
+.corp .zcta {
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid var(--ln);
+}
+.corp .zctk {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ac);
+}
+.corp .zctp {
+  margin: 8px 0 18px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--fg);
+  max-width: 26ch;
+}
+.corp .zcta .gcg.col {
+  gap: 10px;
+}
+.corp .zcta .zrr {
+  display: none;
+}
+.corp .zB .ztl {
+  padding: 0;
+}
+.corp .zB .zr {
+  display: block;
+  padding: var(--py) 0;
+  opacity: 1;
+  transition: none;
+}
+.corp .zB .zr.nx,
+.corp .zB .zr.pa,
+.corp .zB .zr.on {
+  opacity: 1;
+}
+.corp .zB .zrm {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--zcg);
+  align-items: stretch;
+  transform-origin: 50% 0;
+}
+.corp .zB .zr .zdot {
+  top: calc(var(--py) + 34px);
+  z-index: 6;
+}
+.corp .zB .zln s {
+  background: var(--ac);
+}
+.corp .zB .zgo {
+  z-index: 1;
+}
+.corp .zgo path {
+  stroke-opacity: calc(1 - var(--a, 0) * 1.4);
+  stroke-width: 1;
+  fill-opacity: var(--a, 0);
+}
+.corp .zB .zb1 {
+  z-index: 4;
+  width: min(100%, 350px);
+  min-height: clamp(360px, 29vw, 430px);
+  padding: 26px 28px 28px;
+  color: color-mix(in srgb, var(--zt) calc(var(--a, 0) * 100%), var(--fg));
+}
+.corp .zB .zb1 .zn {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  color: color-mix(in srgb, var(--zm) calc(var(--a, 0) * 100%), color-mix(in srgb, var(--fg) 55%, transparent));
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+.corp .zbw {
+  display: block;
+  overflow: hidden;
+  margin: 22px 0 0 -4px;
+}
+.corp .zB .zbig {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(96px, 9.6vw, 150px);
+  letter-spacing: -0.065em;
+  transform: translateY(calc((1 - var(--a, 0)) * 70%));
+}
+.corp .zB .zb1 h4 {
+  color: inherit;
+  font-size: clamp(1.4rem, 1.9vw, 1.85rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  max-width: 12ch;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  width: 100%;
+}
+.corp .zB .zb2 {
+  z-index: 4;
+  width: 100%;
+  min-height: clamp(360px, 29vw, 430px);
+  padding: 28px 30px 28px;
+}
+.corp .zb2h {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding-top: 16px;
+  position: relative;
+  margin-bottom: 4px;
+}
+.corp .zb2h::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 1.5px;
+  background: var(--ac);
+  transform-origin: left;
+  transform: scaleX(var(--o, 0));
+}
+.corp .zB .zb2 .z2k {
+  font-size: 10px;
+}
+.corp .zart {
+  display: block;
+  width: 58px;
+  height: 58px;
+  margin: -6px -4px 0 0;
+  flex: none;
+}
+.corp .zart svg {
+  width: 100%;
+  height: 100%;
+  stroke-dasharray: 240;
+  stroke-dashoffset: calc((1 - var(--o, 0)) * 240);
+}
+.corp .zB .zb2 p {
+  font-size: 15px;
+  line-height: 1.62;
+  margin: 14px 0 0;
+  max-width: 46ch;
+}
+.corp .zB .zb2 p + p {
+  margin-top: 12px;
+}
+.corp .zB .zb2 ul {
+  margin: 20px 0 0;
+}
+.corp .zB .zb2 li {
+  grid-template-columns: 86px minmax(0, 1fr);
+  border-top: 1px solid color-mix(in srgb, var(--zt) 14%, transparent);
+  padding: 10px 0;
+}
+.corp .zB .zb2 li .mono {
+  font-size: 10px;
+}
+.corp .zB .zb2 li b {
+  font-size: 13.5px;
+  font-weight: 450;
+}
+@media (max-width: 1180px) {
+  .corp .zB .wrap {
+    display: block;
+  }
+  .corp .zrail {
+    position: static;
+    padding-bottom: 0;
+    margin-bottom: clamp(20px, 4vw, 40px);
+  }
+  .corp .zB .zh {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px 48px;
+    align-items: end;
+  }
+  .corp .zB .zh .zhr {
+    margin-top: 0;
+  }
+  .corp .zcta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px 40px;
+  }
+  .corp .zcta .zrc {
+    display: none;
+  }
+  .corp .zcta .zrr {
+    display: flex;
+  }
+  .corp .zctk {
+    grid-column: 1;
+  }
+  .corp .zctp {
+    grid-column: 1;
+    margin: 4px 0 0;
+  }
+  .corp .zcta .zrr {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .corp .zB {
+    --zcg: clamp(70px, 8vw, 110px);
+  }
+  .corp .zB .zb1 {
+    width: 100%;
+  }
+}
+@media (max-width: 900px) {
+  .corp .zB .zh {
+    grid-template-columns: 1fr;
+  }
+  .corp .zcta {
+    grid-template-columns: 1fr;
+  }
+  .corp .zcta .zrr {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 14px;
+  }
+  .corp .zB .zrm {
+    grid-template-columns: 1fr;
+  }
+  .corp .zB .zr .zdot {
+    left: 12px;
+  }
+  .corp .zB .zb1 {
+    grid-column: 1 !important;
+    grid-row: 1;
+    width: auto;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .corp .zB .zb1 .zn {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .corp .zbw {
+    grid-column: 1;
+    grid-row: 1/3;
+    margin: 0;
+  }
+  .corp .zB .zb1 h4 {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    border-top: 0;
+    padding-top: 0;
+  }
+  .corp .zB .zb2 {
+    grid-column: 1 !important;
+    grid-row: 2;
+    width: auto;
+    min-height: 0;
+  }
+}
+.corp .zB .zb2 .z2k,
+.corp .zB .zb2 li {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+.corp .zB {
+  --w1: clamp(250px, 21vw, 320px);
+  --w2: clamp(330px, 31vw, 470px);
+  --zf: var(--fg);
+  --zink1: color-mix(in srgb, var(--ac) 62%, transparent);
+  --zink2: color-mix(in srgb, var(--fg) 34%, transparent);
+}
+.corp.corp[data-mode="dark"] .zB {
+  --zf: color-mix(in oklab, var(--ac) 10%, #1c2c5e);
+  --zt: #f3efe4;
+  --zm: color-mix(in srgb, #f3efe4 60%, transparent);
+  --zink2: color-mix(in srgb, #8fb0ff 22%, transparent);
+}
+@media (min-width: 901px) {
+  .corp .zB .zr.l .zb1 {
+    grid-column: 1;
+    justify-self: stretch;
+  }
+  .corp .zB .zr.l .zb2 {
+    grid-column: 2;
+    justify-self: stretch;
+    width: 100%;
+  }
+}
+.corp .zgo path {
+  stroke: none !important;
+  vector-effect: none;
+}
+.corp .zgo .s1 {
+  stop-color: var(--zf);
+}
+.corp .zgo .s2 {
+  stop-color: var(--zf2);
+}
+.corp .zB .zb1 {
+  border-radius: 12px;
+}
+.corp .zB .zb1::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: calc(var(--a, 0) * (1 - var(--m, 0) * 1.6));
+  background:
+    radial-gradient(120% 70% at 18% 0%, color-mix(in srgb, #fff 13%, transparent), transparent 55%),
+    linear-gradient(180deg, transparent 60%, color-mix(in srgb, #000 16%, transparent));
+}
+.corp .zB .zbig {
+  color: color-mix(in srgb, var(--ac) calc(var(--a, 0) * 100%), color-mix(in srgb, var(--fg) 30%, transparent));
+  text-shadow: 0 1px 0 color-mix(in srgb, #fff 18%, transparent);
+}
+.corp .zB .zb2 {
+  border-radius: 12px;
+  overflow: hidden;
+  color: var(--fg);
+  clip-path: inset(0 round 12px);
+}
+.corp .zB .zb2::before {
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--o, 0);
+  background:
+    radial-gradient(38% 34% at 22% 78%, var(--zink1), transparent 72%), radial-gradient(34% 40% at 86% 22%, var(--zink2), transparent 70%),
+    radial-gradient(26% 22% at 58% 52%, color-mix(in srgb, var(--ac) 22%, transparent), transparent 70%);
+  background-size: 100% 100%;
+  filter: blur(6px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .corp .zB .zb2::before {
+    animation: none;
+  }
+}
+.corp .zB .zb2 p {
+  color: color-mix(in srgb, var(--fg) 86%, transparent);
+}
+.corp .zB .zb2 p + p {
+  color: color-mix(in srgb, var(--fg) 68%, transparent);
+}
+.corp .zB .zb2 li .mono {
+  color: color-mix(in srgb, var(--fg) 55%, transparent);
+}
+.corp .zB .zb2 li b {
+  color: var(--fg);
+}
+.corp .zart {
+  color: color-mix(in srgb, var(--fg) 60%, var(--ac));
+}
+.corp.corp[data-mode="dark"] .zB .zb2 {
+  color: #f3efe4;
+}
+.corp .gqc .gcs .gfi {
+  fill-opacity: 1;
+}
+.corp .gqc .gca {
+  color: #fff;
+}
+.corp .gqc {
+  --gcl: var(--ac);
+}
+.corp .gqc .gcb {
+  font-family: var(--fb, inherit);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.corp .zB {
+  position: relative;
+}
+@media (max-width: 900px) {
+  .corp .zB .zb1 {
+    min-height: 104px;
+    padding: 13px 15px;
+    column-gap: 13px;
+  }
+  .corp .zB .zbig {
+    font-size: 64px;
+  }
+  .corp .zB .zb1 h4 {
+    font-size: 1.08rem;
+  }
+  .corp .zB .zb1 .zn {
+    font-size: 9px;
+  }
+  .corp .zB .zb2 {
+    margin-top: 26px !important;
+    padding: 15px 15px 13px;
+  }
+  .corp .zB .zb2 p {
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .corp .zart {
+    width: 34px;
+    height: 34px;
+  }
+  .corp .zB .zb2 li b {
+    font-size: 13px;
+  }
+  .corp .zB .zr {
+    padding: 12px 0 12px 32px;
+    --py: 12px;
+  }
+  .corp .zB .zr .zdot {
+    top: calc(var(--py) + 52px);
+  }
+}
+.corp .zbw {
+  padding-right: 0.1em;
+  margin-right: -0.1em;
+  padding-bottom: 0.08em;
+}
+.corp .zgo .s3 {
+  stop-color: color-mix(in oklab, var(--zf) 18%, var(--zf2));
+}
+.corp .zB .zb2::before {
+  content: none;
+  display: none;
+  animation: none;
+}
+.corp .zB .zb2 .zart {
+  color: color-mix(in srgb, var(--fg) 34%, transparent) !important;
+  opacity: 1;
+}
+.corp .zB .zb2 .zart * {
+  stroke: currentColor;
+}
+.corp .zB .zb2 .z2k {
+  color: var(--ac) !important;
+  letter-spacing: 0.08em;
+}
+.corp .zB .zb2 li {
+  border-top-color: color-mix(in srgb, var(--fg) 9%, transparent);
+}
+.corp.corp[data-mode="dark"] .zB .zb2 .zart {
+  color: color-mix(in srgb, #fff 40%, transparent) !important;
+}
+@media (max-width: 900px) {
+  .corp .zgo .zrm2 {
+    display: none;
+  }
+  .corp .zB .zgo .zsp {
+    opacity: calc(var(--a, 0) * 0.6);
+  }
+}
+.corp .zB .zrm {
+  will-change: transform;
+}
+.corp .zgo .zrm2 {
+  filter: none !important;
+  fill: none !important;
+  stroke: color-mix(in srgb, #fff 55%, transparent) !important;
+  stroke-width: 1.5px !important;
+}
+.corp.corp[data-mode="dark"] .zgo .zrm2 {
+  stroke: color-mix(in srgb, #fff 22%, transparent) !important;
+}
+.corp .zB .zgo {
+  opacity: var(--a, 0);
+  will-change: opacity;
+  filter: drop-shadow(0 16px 14px color-mix(in srgb, var(--fg) 16%, transparent));
+}
+.corp .zgo .zfi {
+  fill-opacity: 1;
+}
+.corp .zgo .zsp,
+.corp .zgo .zrm2 {
+  opacity: 1;
+}
+@media (max-width: 900px) {
+  .corp .zB .zgo {
+    filter: none;
+  }
+}
+@media (min-width: 901px) {
+  .corp .zB {
+    --zcg: clamp(56px, 5.5vw, 96px);
+    padding-bottom: clamp(60px, 8vw, 120px);
+  }
+  .corp .zB .wrap {
+    display: block;
+  }
+  .corp .zrail {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "ht hr" "sw cta";
+    column-gap: clamp(40px, 6vw, 110px);
+    row-gap: 18px;
+    align-items: end;
+    padding: 0;
+    margin-bottom: clamp(36px, 4.5vw, 64px);
+  }
+  .corp .zB .zh {
+    display: contents;
+  }
+  .corp .zB .zh .zht {
+    grid-area: ht;
+    align-self: end;
+  }
+  .corp .zB .zh .zhr {
+    grid-area: hr;
+    margin: 0;
+    align-self: end;
+  }
+  .corp .zB .zh .txt {
+    max-width: 46ch;
+  }
+  .corp .zcta {
+    grid-area: cta;
+    margin: 0;
+    padding-top: 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 4px 32px;
+  }
+  .corp .zcta .zrc {
+    display: none;
+  }
+  .corp .zcta .zrr {
+    display: flex;
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .corp .zctk {
+    grid-column: 1;
+  }
+  .corp .zctp {
+    grid-column: 1;
+    margin: 4px 0 0;
+  }
+  .corp .zB .zr {
+    --py: clamp(18px, 2.8vh, 34px);
+  }
+  .corp .zB .zrm {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    justify-content: stretch;
+    column-gap: var(--zcg);
+    align-items: start;
+  }
+  .corp .zB .zr .zdot,
+  .corp .zB .zln {
+    left: calc((100% - var(--zcg)) / 3 + var(--zcg) / 2);
+  }
+  .corp .zB .zr .zdot {
+    top: calc(var(--py) + 30px);
+  }
+  .corp .zB .zr.l .zb1 {
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 1.586;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+  }
+  .corp .zB .zbig {
+    line-height: 0.9;
+  }
+  .corp .zB .zb1 h4 {
+    margin-top: auto;
+    max-width: none;
+  }
+  .corp .zB .zr.l .zb2 {
+    min-height: 0;
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-content: start;
+  }
+  .corp .zB .zb2 > .zb2h {
+    grid-column: 1/-1;
+    margin: 0;
+    align-items: center;
+  }
+  .corp .zB .zb2:not(:has(> ul, > .cbr, > p + p)) > p {
+    grid-column: 1/-1;
+    max-width: 68ch;
+  }
+  .corp .zB .zb2 > p {
+    grid-column: 1;
+  }
+  .corp .zB .zb2 > p + p,
+  .corp .zB .zb2 > ul,
+  .corp .zB .zb2 > .cbr {
+    grid-column: 2;
+    grid-row: 2 / span 4;
+    margin-top: 12px;
+  }
+  .corp .zB .zb2 > p + p {
+    font-size: clamp(13px, 1vw, 14px);
+  }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .corp .zB .zb2 > .zb2h .zart {
+    display: none;
+  }
+}
+.corp .zB {
+  --zf2: color-mix(in oklab, color-mix(in oklab, var(--bg) 70%, #fff 30%) 74%, transparent);
+}
+.corp.corp[data-mode="dark"] .zB {
+  --zf2: color-mix(in srgb, #fff 7%, transparent);
+}
+.corp #zart {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 0;
+  --ink: 0.26;
+}
+.corp.corp[data-mode="dark"] #zart {
+  --ink: 0.3;
+}
+.corp .zB > .wrap {
+  position: relative;
+  z-index: 1;
+}
+.corp #zart path.ln {
+  fill: none;
+  stroke: var(--fg);
+  stroke-opacity: var(--ink);
+  stroke-width: var(--sw, 1.4);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.corp #zart path.ln.far {
+  stroke-opacity: calc(var(--ink) * 0.55);
+}
+.corp #zart .fx {
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.corp #zart .fx .s {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: var(--sw, 1.4);
+  stroke-linecap: round;
+}
+.corp #zart .fx .a {
+  fill: none;
+  stroke: var(--ac);
+  stroke-linecap: round;
+}
+.corp #zart .fx .af {
+  fill: var(--ac);
+}
+.corp #ztip {
+  fill: var(--ac);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.corp #ztip.on {
+  opacity: 0.75;
+}
+.corp #zart .g {
+  transform-box: view-box;
+}
+.corp #zart .sc:not(.live) .g,
+.corp #zart .sc:not(.live) .fx * {
+  animation: none !important;
+}
+.corp #zart .print {
+  animation: corp-zaPrint 5.4s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+@keyframes corp-zaPrint {
+  0% {
+    transform: scaleY(0.05);
+    opacity: 1;
+  }
+  10% {
+    transform: scaleY(0.3);
+  }
+  20% {
+    transform: scaleY(0.6);
+  }
+  32%,
+  62% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  72% {
+    transform: scaleY(1) translateY(-30px) rotate(-5deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleY(0.05);
+    opacity: 0;
+  }
+}
+.corp #zart .plane {
+  animation: corp-zaPlane 5.4s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+  transform-box: view-box;
+}
+@keyframes corp-zaPlane {
+  0%,
+  64% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--px, 220px), var(--py, -160px)) scale(0.3);
+  }
+}
+.corp #zart .arm {
+  animation: corp-zaArm 2.8s ease-in-out infinite;
+}
+@keyframes corp-zaArm {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-16deg);
+  }
+  55% {
+    transform: rotate(6deg);
+  }
+  75% {
+    transform: rotate(-9deg);
+  }
+}
+.corp #zart .wave {
+  animation: corp-zaWave 1.7s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+}
+.corp #zart .wave.w2 {
+  animation-delay: 0.28s;
+}
+@keyframes corp-zaWave {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+.corp #zart .dot {
+  animation: corp-zaDot 1.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.corp #zart .dot.d2 {
+  animation-delay: 0.18s;
+}
+.corp #zart .dot.d3 {
+  animation-delay: 0.36s;
+}
+@keyframes corp-zaDot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  30% {
+    transform: translateY(-30%);
+    opacity: 1;
+  }
+}
+.corp #zart .glow {
+  animation: corp-zaGlow 2.2s ease-in-out infinite;
+}
+@keyframes corp-zaGlow {
+  0%,
+  100% {
+    opacity: 0.04;
+  }
+  50% {
+    opacity: 0.22;
+  }
+}
+.corp #zart .chart {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: corp-zaChart 4.2s ease-in-out infinite;
+}
+@keyframes corp-zaChart {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  80% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+.corp #zart .flash {
+  animation: corp-zaFlash 3.4s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.corp #zart .flash.f2 {
+  animation-delay: 1.3s;
+}
+.corp #zart .flash.f3 {
+  animation-delay: 2.4s;
+}
+@keyframes corp-zaFlash {
+  0%,
+  86% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  90% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+.corp #zart .beam {
+  animation: corp-zaBeam 4.4s ease-in-out infinite;
+}
+@keyframes corp-zaBeam {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+.corp #zart .knob {
+  animation: corp-zaKnob 3.6s ease-in-out infinite;
+  transform-box: view-box;
+}
+.corp #zart .knob.k2 {
+  animation-delay: 0.6s;
+  animation-duration: 4.2s;
+}
+.corp #zart .knob.k3 {
+  animation-delay: 1.1s;
+  animation-duration: 3.1s;
+}
+@keyframes corp-zaKnob {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(var(--kx, 90px));
+  }
+}
+.corp #zart .sd {
+  animation: corp-zaSd 4.6s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  transform-box: view-box;
+}
+@keyframes corp-zaSd {
+  0%,
+  12% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  42% {
+    transform: translate(var(--sx, -70px), var(--sy, -30px));
+    opacity: 1;
+  }
+  52%,
+  100% {
+    transform: translate(var(--sx, -70px), var(--sy, -30px));
+    opacity: 0;
+  }
+}
+.corp #zart .sun {
+  animation: corp-zaSun 3.6s ease-in-out infinite;
+}
+@keyframes corp-zaSun {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.corp #zart .dev {
+  animation: corp-zaDev 6s ease-in-out infinite;
+}
+@keyframes corp-zaDev {
+  0% {
+    opacity: 0;
+  }
+  55%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.corp #zart .spark {
+  animation: corp-zaSpark 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.corp #zart .spark.p2 {
+  animation-delay: 0.8s;
+}
+.corp #zart .spark.p3 {
+  animation-delay: 1.5s;
+}
+@keyframes corp-zaSpark {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .corp #zart .g,
+  .corp #zart .fx * {
+    animation: none !important;
+  }
+}
+.corp .zB .zgo path.zol {
+  fill: none !important;
+  stroke: var(--ac) !important;
+  stroke-opacity: 1 !important;
+  fill-opacity: 0 !important;
+  vector-effect: none !important;
+  stroke-width: 1.5px;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 1 !important;
+  filter: none !important;
+  transition: stroke-dashoffset 0.3s var(--eo);
+}
+.corp .zB .zr {
+  --py: clamp(40px, 6.6vh, 74px);
+}
+.corp .zB {
+  --zcg: clamp(34px, 3vw, 52px);
+}
+.corp .zB .ztl {
+  width: 100%;
+  max-width: calc(900px + var(--zcg));
+  margin-inline: auto;
+}
+@media (min-width: 1181px) {
+  .corp .zB .wrap {
+    display: grid !important;
+    align-items: stretch;
+  }
+  .corp .zrail {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    margin: 0 !important;
+    padding: clamp(20px, 3vh, 40px) 0 0 !important;
+    grid-template: none !important;
+    align-self: stretch;
+    position: relative;
+  }
+  .corp .zB .zh {
+    display: block !important;
+  }
+  .corp .zB .zh .zht,
+  .corp .zB .zh .zhr {
+    margin: 0;
+  }
+  .corp .zB .zh .txt {
+    margin-top: 22px;
+  }
+  .corp .zcta {
+    display: block !important;
+    margin: 36px 0 0 !important;
+    padding: 22px 0 0 !important;
+    border-top: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+    width: 100%;
+    will-change: transform;
+  }
+  .corp .zcta .zctp {
+    margin: 8px 0 18px;
+  }
+  .corp .zcta .zrr {
+    display: flex !important;
+  }
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  .corp .zB .ztl {
+    max-width: min(100%, calc(780px + var(--zcg)));
+  }
+}
+@media (min-width: 901px) {
+  .corp .zB .zr.l .zb1 {
+    padding: clamp(14px, 1.25vw, 20px) clamp(16px, 1.4vw, 22px);
+  }
+  .corp .zB .zbw {
+    margin: clamp(2px, 0.4vw, 6px) 0 0;
+  }
+  .corp .zB .zbig {
+    font-size: clamp(42px, 3.7vw, 60px) !important;
+  }
+  .corp .zB .zb1 h4 {
+    font-size: clamp(0.98rem, 1.12vw, 1.16rem);
+    padding-top: clamp(8px, 0.7vw, 11px);
+    letter-spacing: -0.01em;
+  }
+  .corp .zB .zb1 .zn {
+    font-size: 9.5px;
+  }
+  .corp .zB .zr.l .zb2 {
+    padding: clamp(14px, 1.25vw, 20px) clamp(18px, 1.6vw, 24px);
+    column-gap: clamp(18px, 2vw, 30px);
+  }
+  .corp .zB .zb2 .zb2h {
+    padding-top: 12px;
+  }
+  .corp .zB .zb2 > p {
+    font-size: clamp(12.5px, 0.92vw, 13.5px) !important;
+    line-height: 1.52 !important;
+    margin-top: 10px !important;
+    max-width: 62ch;
+  }
+  .corp .zB .zb2:not(:has(> ul, > .cbr)) > p {
+    grid-column: 1/-1;
+  }
+  .corp .zB .zb2 > ul {
+    margin-top: 6px !important;
+  }
+  .corp .zB .zb2 li {
+    padding: 6px 0 !important;
+  }
+  .corp .zB .zb2 li b {
+    font-size: 12.5px !important;
+    line-height: 1.35;
+  }
+  .corp .zB .zb2 .zart {
+    width: 24px !important;
+    margin-top: -4px;
+  }
+}
+.corp .zB .zb2 > p + p {
+  display: none !important;
+}
+.corp #zart {
+  will-change: transform;
+}
+.corp #zart .fx .s {
+  stroke-opacity: var(--ink);
+}
+.corp #zart .fx .a {
+  stroke-width: calc(var(--sw, 1.4) * 1.15);
+}
+.corp .zB[data-zc="glass"] {
+  --zt: var(--fg);
+  --zm: color-mix(in srgb, var(--fg) 52%, transparent);
+}
+.corp.corp[data-mode="dark"] .zB[data-zc="glass"] {
+  --zt: #f3efe4;
+  --zm: color-mix(in srgb, #f3efe4 55%, transparent);
+}
+.corp .zB[data-zc="glass"] .zgo feFlood:first-of-type {
+  flood-color: var(--ac);
+  flood-opacity: calc(0.62 + var(--m, 0) * 0.38);
+}
+.corp .zB[data-zc="glass"] .zgo feFlood:nth-of-type(2) {
+  flood-color: #fff;
+  flood-opacity: 0.3;
+}
+.corp.corp[data-mode="dark"] .zB[data-zc="glass"] .zgo feFlood:nth-of-type(2) {
+  flood-opacity: 0.06;
+}
+.corp .zB[data-zc="glass"] .zgo linearGradient[id^="zgs"] stop:first-child {
+  stop-color: var(--ac);
+}
+.corp .zB[data-zc="glass"] .zb1::after {
+  display: none;
+}
+.corp .zB[data-zc="glass"] .zb1 .zn {
+  color: color-mix(in srgb, var(--fg) calc(var(--a, 0) * 52%), color-mix(in srgb, var(--fg) 40%, transparent));
+}
+.corp .zB[data-zc="glass"] .zbig {
+  text-shadow: none;
+  font-weight: 500;
+}
+.corp .zB[data-zc="glass"] .zb1 h4 {
+  font-weight: 600;
+  color: color-mix(in srgb, var(--fg) calc(30% + var(--a, 0) * 70%), transparent);
+  border-top-color: color-mix(in srgb, var(--ac) 30%, transparent);
+}
+.corp .zB[data-zc="glass"] .zb2 p {
+  color: color-mix(in srgb, var(--fg) 72%, transparent) !important;
+  font-weight: 400;
+}
+.corp .zB[data-zc="glass"] .zb2 li b {
+  font-weight: 500;
+  color: var(--fg);
+}
+.corp .zB[data-zc="glass"] .zb2 li {
+  border-top-color: color-mix(in srgb, var(--ac) 22%, transparent);
+}
+@media (max-width: 900px) {
+  .corp .zB[data-zm="C"] .zgo {
+    display: none !important;
+  }
+  .corp .zB[data-zm="C"] .zrm {
+    --c1: var(--zf);
+    --c2: var(--zf2);
+  }
+  .corp .zB[data-zm="C"][data-zc="glass"] .zrm {
+    --c2: var(--c1);
+  }
+  .corp .zB[data-zm="C"] .zb1 {
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--c1) calc(var(--a, 0) * 100%), transparent);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ac) calc(var(--a, 0) * 55%), transparent),
+      0 14px 24px -14px color-mix(in srgb, var(--fg) calc(var(--a, 0) * 22%), transparent);
+  }
+  .corp .zB[data-zm="C"] .zb2 {
+    clip-path: none !important;
+    translate: none !important;
+    background: var(--c2);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac) 45%, transparent);
+    transform-origin: 50% 0;
+    transform: perspective(900px) rotateX(calc((1 - var(--s, 0)) * -84deg)) translateY(calc((1 - var(--s, 0)) * -22px));
+    opacity: clamp(0, calc(var(--s, 0) * 1.6 - 0.25), 1);
+    will-change: transform, opacity;
+  }
+  .corp .zB[data-zm="C"] .zcl {
+    display: block;
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 16px;
+    height: 1.5px;
+    background: var(--ac);
+    transform-origin: 0 50%;
+    transform: scaleX(clamp(0, calc(var(--s, 0) * 2.4), 1));
+    opacity: clamp(0, calc(1.4 - var(--s, 0) * 1.2), 1);
+    z-index: 5;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+}
+.corp .zcl {
+  display: none;
+}
+.corp .zB[data-zc="glass"] .zgo linearGradient[id^="zgs"] stop:first-child {
+  stop-opacity: 0.06;
+}
+.corp #zart .fx .dev,
+.corp #zart .fx .glow,
+.corp #zart .fx .beam {
+  fill-opacity: 0.28;
+}
+.corp .zB .zgo path.zstk {
+  display: none;
+}
+.corp .zB[data-zc="glass"] .zgo path.zstk {
+  display: inline;
+  fill: none !important;
+  stroke: var(--ac) !important;
+  fill-opacity: 0 !important;
+  opacity: 1 !important;
+  filter: none !important;
+  vector-effect: none !important;
+  stroke-linejoin: round;
+  stroke-opacity: calc((0.55 + var(--m, 0) * 0.45) * var(--a, 0)) !important;
+}
+@media (max-width: 900px) {
+  .corp .zB[data-zc="glass"] .zgo {
+    filter: none;
+  }
+}
+@media (min-width: 1181px) {
+  .corp .zB .wrap {
+    padding-inline: max(var(--pad, 43px), calc((100% - var(--w05, 1492px)) / 2)) !important;
+    grid-template-columns: minmax(280px, 1fr) minmax(0, calc(900px + var(--zcg))) !important;
+    column-gap: clamp(48px, 5vw, 96px) !important;
+  }
+  .corp .zB .ztl {
+    margin: 0 auto !important;
+    max-width: calc(900px + var(--zcg));
+  }
+  .corp .zB .zh .txt {
+    max-width: 36ch;
+  }
+}
+.corp .zB[data-zc="glass"] {
+  --zf: color-mix(in srgb, #fff 88%, transparent);
+  --zf2: var(--zf);
+}
+.corp.corp[data-mode="dark"] .zB[data-zc="glass"] {
+  --zf: color-mix(in srgb, var(--bg2) 90%, transparent);
+  --zf2: var(--zf);
+}
+@media (max-width: 900px) {
+  .corp .zB[data-zm="C"][data-zc="glass"] .zrm {
+    --c1: color-mix(in srgb, #fff 88%, transparent);
+  }
+  .corp.corp[data-mode="dark"] .zB[data-zm="C"][data-zc="glass"] .zrm {
+    --c1: color-mix(in srgb, var(--bg2) 90%, transparent);
+  }
+}
+.corp .zB .zr {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 900px) {
+  .corp .zB[data-zm="C"] .zr .zb2 {
+    background: var(--c2, color-mix(in srgb, #fff 88%, transparent)) !important;
+  }
+}
+.corp .zB[data-zc="glass"] .zgo {
+  filter: none !important;
+}
+.corp .zB[data-zc="glass"] .zgo path.zstk {
+  stroke-width: 3px !important;
+}

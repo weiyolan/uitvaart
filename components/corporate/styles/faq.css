@@ -1,0 +1,160 @@
+.corp .fq {
+  border-top: 1px solid var(--fg);
+}
+.corp .fi2 {
+  border-bottom: 1px solid var(--ln);
+}
+.corp .fi2 button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 20px;
+  text-align: left;
+  letter-spacing: -0.02em;
+}
+.corp .acc {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.8s var(--e);
+}
+.corp .acc > div {
+  overflow: hidden;
+}
+.corp .acc p {
+  color: var(--fg2);
+  max-width: 42em;
+  padding-bottom: 22px;
+}
+.corp .fqw {
+  display: grid;
+  gap: var(--pad);
+}
+.corp .fqw {
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.5fr);
+}
+.corp .fql {
+  position: sticky;
+  top: calc(var(--hh) + 30px);
+  align-self: start;
+}
+.corp .fqn {
+  display: flex;
+  flex-direction: column;
+  margin-top: 34px;
+  border-top: 1px solid var(--ln);
+}
+.corp .fqn a {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--ln);
+  color: var(--mu);
+  transition:
+    color 0.3s,
+    padding 0.5s var(--eo);
+}
+.corp .fqn a:hover,
+.corp .fqn a.on {
+  color: var(--fg);
+  padding-left: 6px;
+}
+.corp .fqn a.on span:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--ac);
+  margin-right: 8px;
+  vertical-align: 1px;
+}
+.corp .fqg + .fqg {
+  margin-top: 44px;
+}
+.corp .fi2 button {
+  font-size: clamp(0.98rem, 1.15vw, 1.1rem);
+  padding: 14px 0;
+  font-weight: 500;
+}
+.corp .fi2 .acc p {
+  font-size: 15.5px;
+  padding-bottom: 16px;
+}
+@media (max-width: 900px) {
+  .corp .fqn {
+    overflow-x: auto;
+    top: calc(var(--hh) + 4px);
+    z-index: 4;
+    border: 0 !important;
+    backdrop-filter: blur(8px);
+    scrollbar-width: none;
+  }
+  .corp .fqn::-webkit-scrollbar {
+    display: none;
+  }
+  .corp .fqn a {
+    flex: none;
+    gap: 8px;
+  }
+  .corp .fqn a.on {
+    color: var(--bg);
+    padding-left: 11px !important;
+  }
+  .corp .fqn a.on span:first-child::before {
+    display: none;
+  }
+  .corp #faq .fq h3 {
+    font-size: 1.05rem !important;
+  }
+  .corp #faq .fi2 button {
+    font-size: 15px !important;
+    padding: 12px 0 !important;
+  }
+  .corp #faq .fi2 p {
+    font-size: 14px !important;
+  }
+}
+@media (max-width: 900px) {
+  .corp .fqw {
+    display: grid !important;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .corp .fql {
+    position: sticky !important;
+    top: calc(var(--hh, 56px) + 16px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding-top: 4px;
+  }
+  .corp .fql .lbl {
+    display: none;
+  }
+  .corp .fqn {
+    position: static !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 9px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    overflow: visible !important;
+  }
+  .corp .fqn a {
+    font-size: 0 !important;
+    width: 8px;
+    height: 8px;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    border: 1px solid var(--ln2) !important;
+  }
+  .corp .fqn a.on {
+    background: var(--ac) !important;
+    border-color: var(--ac) !important;
+  }
+  .corp .fqn a span {
+    display: none;
+  }
+}

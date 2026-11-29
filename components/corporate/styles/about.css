@@ -1,0 +1,159 @@
+.corp .abp {
+  aspect-ratio: 4/5;
+  background: var(--bg3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px;
+  color: var(--mu);
+  position: sticky;
+  top: calc(var(--hh) + 30px);
+}
+.corp .ab .txt p + p {
+  margin-top: 1em;
+}
+.corp .abf {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 40px;
+  border-top: 1px solid var(--ln);
+}
+.corp .abf div {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--ln);
+}
+.corp .abf div:nth-child(odd) {
+  padding-right: 20px;
+}
+.corp .abf .mono {
+  color: var(--mu);
+  display: block;
+  margin-bottom: 4px;
+}
+@media (max-width: 900px) {
+  .corp .abp {
+    position: relative;
+    top: 0;
+  }
+}
+@media (max-width: 900px) {
+  .corp #about .ab > div:last-child {
+    order: 1;
+  }
+  .corp #about .abp {
+    order: 2;
+    width: 58%;
+    aspect-ratio: 4/5;
+    margin-top: 24px;
+    padding: 14px;
+    position: relative !important;
+  }
+  .corp #about .abp b {
+    font-size: 1rem;
+  }
+}
+.corp #about .abp {
+  position: relative !important;
+  top: auto !important;
+  padding: 0;
+  margin: 0;
+  aspect-ratio: 2/3;
+  overflow: hidden;
+  background: var(--bg3);
+  display: block;
+}
+.corp #about .abp img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.corp #about .abp figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 16px;
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.45));
+}
+.corp #about .abo {
+  display: none;
+}
+.corp #about .abt {
+  will-change: transform;
+}
+@media (min-width: 901px) {
+  .corp #about .ab {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(40px, 6vw, 110px);
+    align-items: start;
+  }
+  .corp #about .abp {
+    max-height: calc(100vh - var(--hh) - 60px);
+    aspect-ratio: auto;
+    height: min(calc((100vw - 2 * var(--pad)) * 0.43 * 1.5), calc(100vh - var(--hh) - 60px));
+  }
+}
+@media (max-width: 900px) {
+  .corp #about .ab {
+    display: flex !important;
+    flex-direction: column;
+  }
+  .corp #about[data-v="A"] .abp {
+    order: 0;
+    width: calc(100% + 2 * var(--pad));
+    align-self: stretch;
+    margin: 0 calc(var(--pad) * -1) 26px;
+    aspect-ratio: 4/5;
+    clip-path: inset(calc((1 - var(--rv, 1)) * 9%) calc((1 - var(--rv, 1)) * 7%));
+    transition: clip-path 0.1s linear;
+  }
+  .corp #about[data-v="A"] .abp img {
+    transform: scale(calc(1.12 - var(--rv, 1) * 0.12));
+    transform-origin: 50% 30%;
+  }
+  .corp #about[data-v="A"] .abo {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 70px var(--pad) 22px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.62));
+    color: #fff;
+    z-index: 1;
+  }
+  .corp #about[data-v="A"] .abo .lbl {
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .corp #about[data-v="A"] .abo .h2 {
+    color: #fff;
+    margin-top: 8px;
+  }
+  .corp #about[data-v="A"] .abo .h2 em {
+    color: var(--ac);
+  }
+  .corp #about[data-v="A"] .abp figcaption {
+    display: none;
+  }
+  .corp #about[data-v="A"] .abt > .lbl,
+  .corp #about[data-v="A"] .abt > h2 {
+    display: none;
+  }
+  .corp #about[data-v="A"] .abt {
+    order: 1;
+  }
+}
+@media (max-width: 900px) {
+  .corp .abf div {
+    font-size: 15px !important;
+  }
+}

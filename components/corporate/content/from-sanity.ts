@@ -1,0 +1,113 @@
+/* CORPORATE_QUERY result → CorporateContent. Empty fields fall back to the
+   design's copy; photos are collected into one table keyed by document id. */
+import type { CORPORATE_QUERY_RESULT } from "@/sanity/types";
+import type { Locale } from "@/lib/i18n";
+import { DEFAULT_CONTACT, type ContactDetails } from "../contact";
+import type { CorporateContent, CorporateLinks, Heading, HeadingKey, ImgId, Photo } from "./types";
+import { PAGE_DEFAULTS } from "./defaults";
+import { MENU_DEFAULTS } from "./menu";
+import { APPROACH_DEFAULTS } from "./approach";
+import { QUOTE_DEFAULTS } from "./quote";
+import camera from "./static/camera.json";
+
+type SanityPhoto = { _id: string; url: string | null; w?: number | null; h?: number | null; alt?: string | null } | null | undefined;
+
+const pick = (v: string | null | undefined, fallback: string) => (v && v.trim() ? v : fallback);
+export const caseSlug = (client: string, title: string) =>
+  `${client} ${title}`
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** "Selected *projects*" → ["Selected ", "projects", ""] */
+export function parseHeading(v: string): Heading {
+  const m = v.match(/^([\s\S]*?)\*([\s\S]+?)\*([\s\S]*)$/);
+  return m ? [m[1], m[2], m[3]] : [v, "", ""];
+}
+
+export function contactFrom(b: CORPORATE_QUERY_RESULT["business"] | null | undefined): ContactDetails {
+  const tel = b?.phone?.replace(/[^\d+]/g, "") || DEFAULT_CONTACT.tel;
+  return {
+    tel,
+    wa: tel.replace(/^\+/, ""),
+    disp: b?.phoneDisplay || b?.phone || DEFAULT_CONTACT.disp,
+    mail: b?.email || DEFAULT_CONTACT.mail,
+  };
+}
+
+export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined, lang: Locale, links: CorporateLinks): CorporateContent {
+  const images: Record<ImgId, Photo> = {};
+  const add = (p: SanityPhoto): ImgId => {
+    if (!p?.url) return "";
+    images[p._id] = { url: p.url, w: p.w ?? undefined, h: p.h ?? undefined, alt: p.alt ?? undefined };
+    return p._id;
+  };
+  for (const p of res?.library ?? []) add(p);
+  const page = res?.page;
+  const D = PAGE_DEFAULTS;
+
+  const hero = page?.hero;
+  const heroImg = add(hero?.photo);
+  const headings = { ...D.headings };
+  for (const [k, v] of Object.entries(page?.headings ?? {})) if (v?.trim()) headings[k as HeadingKey] = parseHeading(v);
+
+  const about = page?.about;
+  const aboutImg = add(about?.photo);
+
+  const cases = (res?.cases ?? []).map((c) => ({
+    slug: caseSlug(c.client, c.title),
+    order: c.order,
+    client: c.client,
+    title: c.title,
+    city: c.city,
+    year: c.year,
+    disc: c.disc,
+    cat: c.cat,
+    desc: c.desc,
+    cover: add(c.cover),
+    imgs: c.photos.map((p) => add(p)).filter(Boolean),
+  }));
+
+  const services = (page?.services ?? []).map((s) => ({ title: s.t, text: s.d, tags: s.tags.filter(Boolean), img: add(s.photo) }));
+
+  // Menu photos are not referenced by the page yet; until they are, they resolve by id.
+  const menu = {
+    items: MENU_DEFAULTS.items.map((m) => ({ ...m, img: m.id === "work" ? cases[0]?.cover || cases[0]?.imgs[0] || "" : m.img })),
+  };
+
+  return {
+    lang,
+    links,
+    contact: contactFrom(res?.business),
+    hero: {
+      lines: [pick(hero?.line1, D.hero.lines[0]), pick(hero?.line2, D.hero.lines[1]), pick(hero?.line3, D.hero.lines[2])],
+      lead: pick(hero?.lead, D.hero.lead),
+      img: heroImg || D.hero.img,
+      alt: heroImg ? pick(hero?.photo?.alt, D.hero.alt) : D.hero.alt,
+      caption: [pick(hero?.caption1, D.hero.caption[0]), pick(hero?.caption2, D.hero.caption[1])],
+    },
+    headings,
+    services,
+    clients: (page?.clients ?? []).filter((c) => c.s).map((c) => ({ name: c.n, logo: c.s as string, shape: c.c })),
+    reviews: (page?.reviews ?? []).map((r) => ({ quote: r.q, short: r.short, tag: r.tag, name: r.name, role: r.role })),
+    faq: (page?.faq ?? []).map((g) => ({ category: g.c, items: g.q.map((i) => ({ q: i.q, a: i.a })) })),
+    about: {
+      p1: pick(about?.p1, D.about.p1),
+      p2: pick(about?.p2, D.about.p2),
+      based: pick(about?.based, D.about.based),
+      across: pick(about?.across, D.about.across),
+      languages: pick(about?.languages, D.about.languages),
+      img: aboutImg || D.about.img,
+      alt: aboutImg ? pick(about?.photo?.alt, D.about.alt) : D.about.alt,
+    },
+    contactLead: pick(page?.contactLead, D.contactLead),
+    cases,
+    menu,
+    approach: APPROACH_DEFAULTS,
+    quote: QUOTE_DEFAULTS,
+    images,
+    camera: camera as CorporateContent["camera"],
+  };
+}

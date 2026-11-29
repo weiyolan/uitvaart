@@ -1,0 +1,544 @@
+.corp .btn.ghost {
+  box-shadow: inset 0 0 0 1px var(--ln2);
+  padding: 0 22px;
+}
+.corp .btn.ghost:hover {
+  color: var(--bg);
+}
+.corp .hero {
+  position: relative;
+  padding-top: calc(var(--hh) + 14px);
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+}
+.corp .htab {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--ln);
+  border-bottom: 1px solid var(--ln);
+}
+.corp .htab > div {
+  padding: 10px 14px 11px 0;
+  color: var(--mu);
+}
+.corp .htab > div + div {
+  padding-left: 14px;
+  border-left: 1px solid var(--ln);
+}
+.corp .htab b {
+  display: block;
+  font-weight: 400;
+  color: var(--fg);
+}
+.corp .hmain {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 0 18px;
+  min-height: 0;
+  padding: 18px 0;
+}
+.corp .himg {
+  grid-column: 7/13;
+  grid-row: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: 52vh;
+  z-index: 0;
+}
+.corp .himg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.15);
+  transition: transform 2.2s var(--eo);
+}
+div.corp.go .himg img {
+  transform: none;
+}
+.corp .himg {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.3s var(--e) 0.15s;
+}
+div.corp.go .himg {
+  clip-path: inset(0);
+}
+.corp .himg .cap {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+}
+.corp .h1 {
+  grid-column: 1/13;
+  grid-row: 1;
+  align-self: end;
+  position: relative;
+  pointer-events: none;
+  letter-spacing: calc(-0.058em * var(--tk));
+  padding-bottom: 0.02em;
+}
+.corp .h1 .ln {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.07em;
+  margin-bottom: -0.07em;
+}
+div.corp.go .h1 .ln > span {
+  transform: none;
+  transition: transform 1.3s var(--eo);
+}
+div.corp.go .h1 .ln:nth-child(2) > span {
+  transition-delay: 0.08s;
+}
+div.corp.go .h1 .ln:nth-child(3) > span {
+  transition-delay: 0.16s;
+}
+.corp .hbot {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 0 18px;
+  border-top: 1px solid var(--ln);
+  padding: 18px 0 24px;
+  align-items: start;
+}
+.corp .hsv {
+  grid-column: 7/10;
+  list-style: none;
+}
+.corp .hsv li a {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  padding: 3px 0;
+  color: var(--fg2);
+  transition:
+    color 0.3s,
+    padding 0.5s var(--eo);
+}
+.corp .hsv li a:hover {
+  color: var(--fg);
+  padding-left: 6px;
+}
+.corp .hsv li .mono {
+  color: var(--mu);
+  line-height: 1.9;
+}
+.corp .hacts {
+  grid-column: 10/13;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+.corp .hacts .btn {
+  justify-content: space-between;
+}
+div.corp.go .fi {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 1s 0.5s,
+    transform 1.2s var(--eo) 0.5s;
+}
+@media (max-width: 900px) {
+  .corp .htab {
+    grid-template-columns: 1fr 1fr;
+  }
+  .corp .htab > div:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .corp .htab > div:nth-child(n + 3) {
+    border-top: 1px solid var(--ln);
+  }
+  .corp .hmain {
+    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 16px;
+  }
+  .corp .h1 {
+    mix-blend-mode: normal;
+    font-size: clamp(2.7rem, 12.5vw, 5rem);
+  }
+  .corp .himg {
+    min-height: 0;
+    aspect-ratio: 4/3;
+  }
+  .corp .hbot {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .corp .hbot .lead,
+  .corp .hsv,
+  .corp .hacts {
+    grid-column: 1;
+  }
+}
+.corp .btn.ghost {
+  background: transparent;
+  color: var(--fg);
+}
+.corp .btn.ghost::before {
+  background: var(--fg);
+}
+.corp .h1 {
+  line-height: calc(var(--hlh) - 0.1);
+}
+@media (max-width: 900px) {
+  .corp .h1 {
+    color: var(--fg);
+  }
+}
+.corp .h1 {
+  mix-blend-mode: normal;
+  z-index: auto;
+  color: var(--fg);
+  left: calc(var(--mx, 0) * 7px);
+  top: calc(var(--my, 0) * 4px);
+}
+.corp .htab {
+  position: relative;
+  left: calc(var(--mx, 0) * -4px);
+}
+@media (max-width: 900px) {
+  .corp .h1 {
+    left: 0;
+    top: 0;
+  }
+  .corp .h1 .bw {
+    mix-blend-mode: normal;
+    color: var(--fg);
+  }
+}
+.corp .himg .cap {
+  transition: opacity 0.4s;
+}
+.corp .hero.zm .himg .cap {
+  opacity: 0;
+}
+@media (max-width: 900px) {
+  div.corp.zon .himg > img {
+    visibility: visible;
+  }
+}
+.corp .hero.zm .htab {
+  opacity: calc(1 - var(--zp, 0) * 2.6) !important;
+}
+div.corp.zon .himg > img {
+  visibility: visible;
+}
+.corp .hero.zm .himg > img {
+  visibility: hidden;
+}
+@media (max-width: 900px) {
+  .corp .htab {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 2px 0;
+    border: 0 !important;
+    padding: 4px 0 2px;
+    font-size: 0;
+  }
+  .corp .htab > div {
+    padding: 0 !important;
+    border: 0 !important;
+    font-size: 0;
+  }
+  .corp .htab b {
+    display: inline;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    color: var(--mu);
+  }
+  .corp .htab > div:not(:last-child) b::after {
+    content: "·";
+    margin: 0 7px;
+    color: var(--ln2);
+  }
+  .corp .hero .h1 {
+    margin-top: 4px;
+  }
+}
+@media (max-width: 900px) {
+  .corp .hero .himg > img {
+    visibility: visible !important;
+    transform: scale(calc(1 - var(--hs, 0) * 0.14));
+    transform-origin: 50% 0;
+    opacity: calc(1 - var(--hs, 0) * 0.5);
+  }
+}
+.corp .hero .h1 {
+  z-index: 6;
+}
+.corp .h1 .bw {
+  mix-blend-mode: normal !important;
+  color: var(--fg) !important;
+}
+.corp .h1 em {
+  color: var(--act) !important;
+}
+.corp.corp[data-mode="dark"] .h1 em {
+  color: var(--ac) !important;
+}
+.corp .h1 {
+  font-size: calc(clamp(3rem, 8.6vw, 10.4rem) * var(--hsc));
+}
+.corp .h1 .ln {
+  padding: 0.1em 0 0.16em !important;
+  margin: -0.1em 0 -0.16em !important;
+}
+@media (max-width: 900px) {
+  .corp .hsv a,
+  .corp .hbot .hsv a {
+    font-size: 15.5px !important;
+  }
+}
+.corp .h1,
+.corp .htab {
+  left: 0 !important;
+  top: 0 !important;
+}
+@media (min-width: 901px) {
+  .corp #hero .h1 {
+    mix-blend-mode: difference !important;
+    color: var(--h1x, #fff) !important;
+    z-index: 6 !important;
+  }
+  .corp #hero .h1 .bw {
+    mix-blend-mode: normal !important;
+    color: inherit !important;
+  }
+  .corp #hero .h1 em {
+    color: var(--h1e, var(--act)) !important;
+  }
+}
+.corp #hero .hlw {
+  display: inline-block;
+  white-space: nowrap;
+}
+.corp #hero .hlc {
+  display: inline-block;
+  transition:
+    transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 0.22s;
+}
+.corp #hero .h1 .hil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.corp #hero .hlt {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50% 50% 50% 50% round 3px);
+  transition:
+    clip-path 0.26s cubic-bezier(0.5, 0, 0.75, 0),
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: clip-path, transform;
+}
+.corp #hero .hlt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.corp #hero[data-hv="head"] .h1 {
+  mix-blend-mode: normal !important;
+  color: var(--fg) !important;
+  touch-action: pan-y;
+}
+.corp #hero[data-hv="head"] .h1 .bw {
+  color: inherit !important;
+}
+.corp #hero[data-hv="head"] .h1 em {
+  color: var(--act) !important;
+}
+.corp.corp[data-mode="dark"] #hero[data-hv="head"] .h1 em {
+  color: var(--ac) !important;
+}
+.corp #hero .h1 {
+  position: relative;
+}
+.corp #hero .hacts {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.corp #hero .hnote {
+  flex-basis: 100%;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--mu);
+  margin-top: 4px;
+}
+.corp .hbot.rkh {
+  position: relative;
+  isolation: isolate;
+}
+.corp .rkgl {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+}
+.corp .hero .hbot,
+.corp .hero .htab {
+  opacity: 1;
+}
+.corp .hero .hbot .lead,
+.corp .hero .htab {
+  opacity: calc(1 - var(--zp, 0) * 1.15);
+}
+.corp .hcd {
+  grid-column: 7/13;
+  display: grid;
+  grid-template-columns: 1.32fr 1fr;
+  gap: 14px;
+  padding: 0 18px;
+  align-items: stretch;
+}
+.corp .hcd > .hsv,
+.corp .hcd > .hacts {
+  grid-column: auto;
+  position: relative;
+  margin: 0;
+  padding: 18px 20px;
+  border-radius: 14px;
+  transform-origin: 50% 0;
+  --ab: 0;
+}
+.corp .hcd > .hsv::before,
+.corp .hcd > .hacts::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--fg) 9%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 75%, transparent),
+    0 22px 44px -30px rgba(8, 14, 40, 0.4);
+}
+.corp .hcd > .hsv {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.corp .hcd > .hsv li a {
+  padding: 4px 0;
+}
+.corp .hcd > .hacts {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  flex-wrap: nowrap;
+}
+.corp .hcd > .hacts .btn {
+  width: 100%;
+  justify-content: space-between;
+}
+.corp #hero .hcd .hnote {
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  .corp .hcd {
+    grid-column: 1;
+    grid-template-columns: 1fr;
+    padding: 0;
+  }
+  .corp .hcd > .hsv,
+  .corp .hcd > .hacts {
+    padding: 0;
+  }
+  .corp .hcd > .hsv::before,
+  .corp .hcd > .hacts::before {
+    display: none;
+  }
+}
+.corp #hero .hcd .hnote {
+  flex-basis: auto;
+  margin-top: 4px;
+}
+@media (max-width: 900px) {
+  .corp .hcd > .hacts .btn {
+    min-height: 46px;
+  }
+}
+.corp .h1 .ln {
+  padding-right: 0.08em;
+  margin-right: -0.08em;
+}
+.corp .hcd > .hsv::before,
+.corp .hcd > .hacts::before {
+  opacity: 1;
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--bg) calc(62% + var(--ab) * 30%), transparent),
+    color-mix(in srgb, var(--bg) calc(40% + var(--ab) * 40%), transparent)
+  );
+}
+.corp .hcd > .hsv > *,
+.corp .hcd > .hacts > * {
+  opacity: calc(1 - var(--ab) * 3.2);
+}
+.corp .hcd > .hsv,
+.corp .hcd > .hacts {
+  will-change: transform;
+}
+@media (max-width: 900px) {
+  .corp .swg.nudge .swk {
+    animation: corp-swNudge 0.7s var(--eo);
+  }
+}
+@media (min-width: 901px) {
+  .corp #hero .hbot.rkh {
+    z-index: 6;
+  }
+  .corp .hcd > .hsv,
+  .corp .hcd > .hacts {
+    z-index: 8;
+    will-change: transform;
+  }
+  .corp .hcd > .hsv::before,
+  .corp .hcd > .hacts::before {
+    opacity: var(--fo, 1) !important;
+    background: linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--bg) calc(72% - var(--ov, 0) * 22%), transparent),
+      color-mix(in srgb, var(--bg) calc(56% - var(--ov, 0) * 20%), transparent)
+    ) !important;
+    backdrop-filter: blur(18px) saturate(1.45);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, #fff calc(var(--ov, 0) * 45%), color-mix(in srgb, var(--fg) 9%, transparent)),
+      inset 0 1px 0 color-mix(in srgb, #fff 75%, transparent),
+      0 calc(18px + var(--ov, 0) * 12px) calc(40px + var(--ov, 0) * 16px) -30px rgba(8, 14, 40, calc(0.32 + var(--ov, 0) * 0.16)) !important;
+  }
+  .corp .hcd > .hsv > *,
+  .corp .hcd > .hacts > * {
+    opacity: var(--fo, 1) !important;
+  }
+  .corp.corp[data-mode="dark"] .hcd > .hsv::before,
+  .corp.corp[data-mode="dark"] .hcd > .hacts::before {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, #fff calc(8% + var(--ov, 0) * 14%), transparent),
+      0 22px 44px -30px rgba(0, 0, 0, 0.6) !important;
+  }
+}
+.corp #hero .hacts .btn.swg,
+.corp .hacts .swg {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  justify-content: center !important;
+}

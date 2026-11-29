@@ -641,5 +641,7 @@ export const CORPORATE_QUERY = defineQuery(`{
     "cover": cover->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height },
     "photos": coalesce(photos[]->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height }, [])
   },
-  "business": *[_type == "siteSettings"][0].business{ phone, phoneDisplay, email, streetAddress, postalCode, city, countryCode, vatNumber }
+  "business": *[_type == "siteSettings"][0].business{ phone, phoneDisplay, email, streetAddress, postalCode, city, countryCode, vatNumber },
+  // Design photos used by id (menu, quote builder, approach) until those fields reference photos themselves.
+  "library": *[_type == "photo" && _id match "corp-i-*"]{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height, "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, "") }
 }`);

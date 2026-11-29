@@ -1,0 +1,352 @@
+.corp .svi {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+}
+.corp .svi .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.corp .svi .tags span {
+  font-family: var(--fm);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+}
+.corp .svi .tags {
+  padding-bottom: 12px;
+}
+.corp .svi:hover h3 {
+  transform: translateX(8px);
+}
+.corp #zf {
+  overflow: hidden;
+  pointer-events: none;
+  will-change: top, left, right, bottom, transform;
+}
+div.corp.zon #zf {
+  opacity: 1;
+}
+.corp #zf {
+  position: fixed;
+  inset: auto;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  right: auto;
+  bottom: auto;
+  opacity: 0 !important;
+  visibility: hidden;
+  background: none;
+  transform: none !important;
+}
+.corp #zf img {
+  opacity: 1;
+}
+.corp .sv6fi {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg2, rgba(0, 0, 0, 0.06));
+}
+.corp .sv6fi img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transform: scale(var(--zs, 1));
+  transition:
+    opacity 0.01s 1s,
+    clip-path 1s var(--eo);
+}
+.corp .sv6fi img.on {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  z-index: 2;
+  transition: clip-path 1s var(--eo);
+}
+@media (max-width: 900px) {
+  .corp .sv6fi {
+    flex: none;
+    aspect-ratio: 4/3;
+  }
+}
+@media (max-width: 900px) {
+  .corp #zf {
+    display: none !important;
+  }
+  .corp .sv6fi img.on {
+    transform: scale(calc(1.12 - var(--fp, 1) * 0.12));
+  }
+}
+.corp #zf {
+  z-index: 5;
+}
+.corp #zf img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none !important;
+  transition: none;
+}
+.corp #zf .z0 {
+  opacity: 1 !important;
+}
+.corp #zf .z1 {
+  opacity: var(--zp, 0) !important;
+}
+.corp .sv7 {
+  position: relative;
+  background: var(--bg);
+  min-height: 100vh;
+}
+.corp .sv7f {
+  position: absolute;
+  left: var(--fx);
+  top: var(--fy);
+  width: var(--fw);
+  height: var(--fhh);
+  margin: 0;
+}
+.corp .sv7f .sv6fi {
+  position: absolute;
+  inset: 0;
+}
+.corp .sv7:not(.arr) .sv6fi {
+  visibility: hidden;
+}
+.corp .sv7f figcaption {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-top: 10px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg2);
+}
+.corp .sv7f figcaption span:first-child {
+  color: var(--fg);
+}
+.corp .sv7f .sv6t {
+  margin-left: auto;
+}
+.corp .sv7l {
+  position: absolute;
+  left: var(--lx);
+  top: var(--fy);
+  width: calc(var(--fx) - var(--lx) - clamp(28px, 4.5vw, 72px));
+  display: flex;
+  flex-direction: column;
+}
+.corp .sv7l .h2 {
+  margin: 8px 0 clamp(22px, 3vh, 40px);
+}
+.corp .sv7r {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ln);
+}
+.corp .sv7r .svi {
+  border-bottom: 1px solid var(--ln);
+}
+.corp .sv7r .svh7 {
+  display: grid;
+  grid-template-columns: 44px 1fr 16px;
+  align-items: baseline;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: clamp(12px, 1.7vh, 18px) 0;
+  color: var(--fg);
+  cursor: pointer;
+}
+.corp .sv7r .svh7 .mono {
+  font-size: 11px;
+  color: var(--fg2);
+  transition: color 0.3s;
+}
+.corp .sv7r .svi.hv .svh7 h3,
+.corp .sv7r .svi.op .svh7 h3 {
+  opacity: 1;
+}
+.corp .sv7r .svi.hv .svh7 h3 {
+  transform: translateX(6px);
+}
+.corp .sv7r .svi.op .svh7 .mono {
+  color: var(--act);
+}
+.corp .sv7r .pl {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  align-self: center;
+}
+.corp .sv7r .pl::before,
+.corp .sv7r .pl::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5.5px;
+  width: 12px;
+  height: 1.3px;
+  background: var(--fg);
+  transition: transform 0.45s var(--eo);
+}
+.corp .sv7r .pl::after {
+  transform: rotate(90deg);
+}
+.corp .sv7r .svi.op .pl::after {
+  transform: rotate(0);
+}
+.corp .sv7r .svb {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.55s var(--e);
+}
+.corp .sv7r .svi.op .svb {
+  grid-template-rows: 1fr;
+}
+.corp .sv7r .svb > div {
+  overflow: hidden;
+  padding-left: 44px;
+}
+.corp .sv7r .svb p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--fg2);
+  max-width: 32em;
+}
+.corp .sv7r .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.corp .sv7r .tags span {
+  font-family: var(--fm);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 9px;
+  border: 1px solid var(--ln2);
+  border-radius: 2px;
+}
+.corp .sv7r .lnk {
+  margin: 14px 0 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--act);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.corp.corp[data-mode="dark"] .sv7r .lnk {
+  color: var(--ac);
+}
+@media (max-width: 900px) {
+  .corp .sv7 {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 44px var(--pad, 18px) 30px;
+  }
+  .corp .sv7l {
+    display: contents;
+  }
+  .corp .sv7l .lbl {
+    order: 1;
+  }
+  .corp .sv7l .h2 {
+    order: 2;
+    margin-bottom: 18px;
+  }
+  .corp .sv7f {
+    order: 3;
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+    aspect-ratio: 4/3;
+    margin-bottom: 38px;
+    clip-path: inset(calc((1 - var(--fp, 1)) * 18%) calc((1 - var(--fp, 1)) * 10%) round 2px);
+  }
+  .corp .sv7:not(.arr) .sv6fi {
+    visibility: visible;
+  }
+  .corp .sv7r {
+    order: 4;
+  }
+  .corp .sv7r .svh7 {
+    grid-template-columns: 30px 1fr 16px;
+    padding: 14px 0;
+  }
+  .corp .sv7r .svh7 h3 {
+    opacity: 1;
+  }
+  .corp .sv7r .svi.hv .svh7 h3 {
+    transform: none;
+  }
+  .corp .sv7r .svb > div {
+    padding-left: 30px;
+  }
+  .corp .sv7r .svb p {
+    font-size: 14.5px;
+  }
+}
+@media (min-width: 901px) {
+  .corp .sv7l {
+    display: block;
+    min-height: var(--fhh);
+  }
+  .corp .sv7in {
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+  }
+  .corp .sv7f {
+    will-change: transform;
+  }
+  .corp .sv7l .sv7in > .lbl {
+    margin-top: 0;
+  }
+}
+@media (max-width: 900px) {
+  .corp .sv7in {
+    display: contents;
+  }
+}
+@media (max-width: 900px) {
+  .corp .sv7r .svh7 h3 {
+    font-size: var(--t3) !important;
+  }
+}
+.corp #zf > * {
+  will-change: clip-path;
+}
+@media (max-width: 900px) {
+  .corp .sv6fi {
+    clip-path: inset(0 calc((1 - var(--fp, 1)) * 55%) 0 0) !important;
+  }
+}

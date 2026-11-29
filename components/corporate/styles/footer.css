@@ -1,0 +1,89 @@
+.corp .fg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+.corp .fg .mono {
+  display: block;
+  margin-bottom: 10px;
+}
+.corp .fg a,
+.corp .fg span {
+  display: block;
+  font-size: 15px;
+  line-height: 1.8;
+}
+.corp .fw {
+  font-family: var(--fh);
+  font-stretch: var(--hst);
+  font-weight: var(--hw);
+  letter-spacing: calc(-0.065em * var(--tk));
+  line-height: 0.8;
+  margin-top: clamp(50px, 7vw, 110px);
+  white-space: nowrap;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+.corp .flg {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 0 90px;
+  border-top: 1px solid var(--dkl);
+  margin-top: 10px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 900px) {
+  .corp .fg {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.corp footer {
+  background: transparent;
+  color: var(--mu);
+  border-top: 1px solid var(--ln);
+  padding-top: 30px;
+}
+.corp .fg a,
+.corp .fg span {
+  color: var(--fg);
+}
+.corp .fw {
+  color: var(--fg);
+  opacity: 0.92;
+}
+.corp .flg {
+  color: var(--mu);
+}
+.corp .fw {
+  font-size: calc(clamp(4rem, 19vw, 22rem) * var(--hsc));
+}
+.corp footer .flg {
+  align-items: center;
+}
+.corp footer .flg .tools .lang button,
+.corp footer .flg .tools .lang a {
+  color: inherit;
+}
+.corp .fw {
+  padding: 0.08em 0 0.06em;
+}
+.corp .fw span {
+  padding-right: 0.02em;
+}
+.corp .fwi {
+  position: relative;
+  display: inline;
+}
+.corp #fw.fwd .fwi::after {
+  content: attr(data-c);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--ac);
+  clip-path: inset(-20% -30% calc(100% - var(--cut, 0px)) -30%);
+  pointer-events: none;
+}
+.corp #fw .fwi {
+  display: inline-block;
+}

@@ -1,0 +1,131 @@
+.corp #lb {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  background: rgba(14, 12, 10, 0.95);
+  color: #eee;
+  display: grid;
+  grid-template-columns: 70px 1fr 70px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s,
+    visibility 0s 0.45s;
+}
+.corp #lb.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s;
+}
+.corp .lbt {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 var(--pad);
+  color: rgba(255, 255, 255, 0.6);
+}
+.corp .lbt #lbn {
+  margin-left: auto;
+  color: #fff;
+}
+.corp .lbt button {
+  color: #fff;
+  font-family: var(--f);
+  font-size: 14px;
+  height: 34px;
+  padding: 0 14px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  border-radius: 2px;
+  margin-left: 20px;
+}
+.corp #lb figure {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 10px 0;
+}
+.corp #lb figure img {
+  max-width: 100%;
+  max-height: calc(100vh - var(--hh) - 120px);
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(0.985);
+  transition:
+    opacity 0.45s,
+    transform 0.7s var(--eo);
+}
+.corp #lb figure img.in {
+  opacity: 1;
+  transform: none;
+}
+.corp .lbp,
+.corp .lbn {
+  color: #fff;
+  font-size: 22px;
+  opacity: 0.6;
+  transition: opacity 0.3s;
+}
+.corp .lbp:hover,
+.corp .lbn:hover {
+  opacity: 1;
+}
+.corp .lbs {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  padding: 0 var(--pad);
+  overflow-x: auto;
+}
+.corp .lbs button {
+  flex: none;
+  width: 72px;
+  height: 48px;
+  opacity: 0.4;
+  transition: opacity 0.3s;
+  outline-offset: 2px;
+}
+.corp .lbs button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.corp .lbs button.on {
+  opacity: 1;
+  outline: 1px solid #fff;
+}
+@media (max-width: 900px) {
+  .corp #lb {
+    grid-template-columns: 44px 1fr 44px;
+    grid-template-rows: var(--hh) 1fr 70px;
+  }
+}
+.corp #lb {
+  grid-template-rows: var(--hh) 1fr auto 86px;
+}
+.corp .lbm {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 18px;
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  padding: 4px var(--pad) 8px;
+}
+.corp .lbm span:first-child {
+  color: var(--ac);
+}
+.corp #lb figure {
+  overflow: hidden;
+  touch-action: none;
+}
+.corp #lb figure img {
+  cursor: zoom-in;
+  will-change: transform;
+}

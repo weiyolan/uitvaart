@@ -1,0 +1,130 @@
+.corp #cx {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 400;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+div.corp.cxon #cx.vis {
+  opacity: 1;
+}
+.corp #cx .sq {
+  position: absolute;
+  background: var(--ac);
+}
+.corp #cx .lab {
+  position: absolute;
+  white-space: nowrap;
+  font-family: var(--fm);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--ac);
+  color: var(--acf);
+  padding: 4px 8px 3px;
+  transform: scale(0.6);
+  transform-origin: left center;
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    transform 0.45s var(--eo);
+}
+.corp #cx .met {
+  position: absolute;
+  left: 14px;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  white-space: nowrap;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  color: #fff;
+  background: rgba(8, 12, 26, 0.82);
+  backdrop-filter: blur(6px);
+  padding: 6px 8px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.25s,
+    transform 0.4s var(--eo);
+}
+.corp #cx:not(.hl) .met {
+  top: -4px;
+}
+.corp #cx .sq {
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+  transition:
+    width 0.35s var(--eo),
+    height 0.35s var(--eo),
+    left 0.35s var(--eo),
+    top 0.35s var(--eo),
+    background 0.3s,
+    opacity 0.3s;
+}
+.corp #cx.act .sq {
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+  background: var(--ac);
+  box-shadow: none;
+}
+.corp #cx .lab {
+  left: 16px;
+  top: 8px;
+}
+.corp #cx.snap .lab {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.corp #cxr {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 399;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.corp #cxr.on {
+  opacity: 1;
+}
+.corp #cxr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.corp #cxr rect {
+  fill: none;
+  stroke: var(--ac);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: none;
+}
+.corp #cxr.on rect {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.55s var(--eo);
+}
+div.corp:not(.cxon) #cxr {
+  display: none;
+}
+.corp #cx.snap .sq {
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+}
+.corp #cx .sq {
+  transition-property: width, height, left, top, background, opacity, transform;
+}

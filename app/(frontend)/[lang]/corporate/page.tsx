@@ -5,9 +5,8 @@ import { CORPORATE_QUERY } from "@/sanity/lib/queries";
 import { isLocale } from "@/lib/i18n";
 import { corporatePath, entryPath, homePath, languageAlternates } from "@/lib/routes";
 import { corporateJsonLd } from "@/lib/jsonld";
-import { CorporateApp } from "@/components/corporate/CorporateApp";
-import { CorporateMarkup } from "@/components/corporate/markup";
-import { buildCorporate } from "@/components/corporate/content";
+import { CorporateSite } from "@/components/corporate/CorporateSite";
+import { contentFromSanity } from "@/components/corporate/content/from-sanity";
 import { JsonLd } from "@/components/shared/JsonLd";
 
 type PageProps = { params: Promise<{ lang: string }> };
@@ -36,22 +35,15 @@ export default async function CorporatePage({ params }: PageProps) {
   if (!isLocale(lang)) notFound();
   // stega off: the engine compares and splits these strings; invisible markers would break it.
   const { data } = await sanityFetch({ query: CORPORATE_QUERY, params: { lang }, stega: false });
-  const { props, overrides } = buildCorporate(data, {
-    privateHref: homePath(lang),
-    entryHref: entryPath(lang),
-    langEnHref: corporatePath("en"),
-    langNlHref: corporatePath("nl"),
-    langFrHref: corporatePath("fr"),
-    langEnCls: lang === "en" ? "on" : "",
-    langNlCls: lang === "nl" ? "on" : "",
-    langFrCls: lang === "fr" ? "on" : "",
+  const content = contentFromSanity(data, lang, {
+    private: homePath(lang),
+    entry: entryPath(lang),
+    lang: { en: corporatePath("en"), nl: corporatePath("nl"), fr: corporatePath("fr") },
   });
   return (
     <>
       <JsonLd data={corporateJsonLd(data?.business, lang)} />
-      <CorporateApp overrides={overrides}>
-        <CorporateMarkup p={props} />
-      </CorporateApp>
+      <CorporateSite content={content} />
     </>
   );
 }
