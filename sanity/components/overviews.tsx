@@ -496,6 +496,23 @@ const CORPORATE_SECTIONS: Section[] = [
       text("Contact", "headings.contact"),
     ],
   },
+  {
+    title: "Menu",
+    icon: MenuIcon,
+    optional: true,
+    where: "Het volledige-schermmenu (knop rechtsboven): per blok de naam, een korte tekst en een foto. Leeg = de tekst en foto uit het ontwerp.",
+    spots: [
+      text("Diensten", "menu.services.label"),
+      text("Klanten", "menu.clients.label"),
+      text("Work", "menu.work.label"),
+      text("Let's talk", "menu.approach.label"),
+      text("Your quote", "menu.quote.label"),
+      text("Reviews", "menu.voices.label"),
+      text("Over mij", "menu.about.label"),
+      text("FAQ", "menu.faq.label"),
+      text("Contact", "menu.contact.label"),
+    ],
+  },
   seo("de standaard uit Op elke pagina"),
 ];
 

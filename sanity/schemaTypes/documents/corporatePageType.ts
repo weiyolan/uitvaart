@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { CaseIcon, CommentIcon, EnvelopeIcon, HelpCircleIcon, ImagesIcon, SearchIcon, StarIcon, TextIcon, UserIcon, UsersIcon } from "@sanity/icons";
+import { CaseIcon, CommentIcon, EnvelopeIcon, HelpCircleIcon, ImagesIcon, MenuIcon, SearchIcon, StarIcon, TextIcon, UserIcon, UsersIcon } from "@sanity/icons";
+import { MENU_DEFAULTS } from "../../../components/corporate/content/menu";
 import { enValue, requireEn } from "../utils";
 import { CorporateOverviewInput } from "../../components/overviews";
 
@@ -39,6 +40,7 @@ export const corporatePageType = defineType({
     { name: "faq", title: "6. FAQ", icon: HelpCircleIcon },
     { name: "contact", title: "7. Contact", icon: EnvelopeIcon },
     { name: "headings", title: "Titels per blok", icon: TextIcon },
+    { name: "menu", title: "Menu", icon: MenuIcon },
     { name: "seo", title: "Google & delen", icon: SearchIcon },
   ],
   fields: [
@@ -206,6 +208,26 @@ export const corporatePageType = defineType({
         str("faq", "FAQ", "bv. “Good to *know*”. Zet het accentwoord tussen *sterretjes*."),
         str("contact", "Contact", "bv. “Tell me about *your event*”. Zet het accentwoord tussen *sterretjes*."),
       ],
+    }),
+    defineField({
+      name: "menu",
+      title: "Menu",
+      description: "Het volledige-schermmenu: per blok de naam, de korte tekst en de foto die verschijnt als je over de naam gaat. Leeg = de tekst en foto uit het ontwerp.",
+      type: "object",
+      group: "menu",
+      fields: MENU_DEFAULTS.items.map((m) =>
+        defineField({
+          name: m.id,
+          title: m.label,
+          type: "object",
+          options: { collapsible: true, collapsed: true },
+          fields: [
+            str("label", "Naam in het menu", `bv. “${m.label}”.`),
+            txt("blurb", "Korte tekst", `bv. “${m.blurb}”.`),
+            defineField({ name: "photo", title: "Foto", description: "Verschijnt rechts als je over de naam gaat.", type: "reference", to: [{ type: "photo" }] }),
+          ],
+        }),
+      ),
     }),
     defineField({ name: "seo", title: "Google & delen", type: "seo", group: "seo" }),
   ],

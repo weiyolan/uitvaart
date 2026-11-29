@@ -9,17 +9,12 @@ import { MENU_DEFAULTS } from "./menu";
 import { APPROACH_DEFAULTS } from "./approach";
 import { QUOTE_DEFAULTS } from "./quote";
 import camera from "./static/camera.json";
+import { slugify } from "@/lib/slug";
 
 type SanityPhoto = { _id: string; url: string | null; w?: number | null; h?: number | null; alt?: string | null } | null | undefined;
 
 const pick = (v: string | null | undefined, fallback: string) => (v && v.trim() ? v : fallback);
-export const caseSlug = (client: string, title: string) =>
-  `${client} ${title}`
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+export const caseSlug = (client: string, title: string) => slugify(`${client} ${title}`);
 
 /** "Selected *projects*" → ["Selected ", "projects", ""] */
 export function parseHeading(v: string): Heading {
@@ -57,7 +52,7 @@ export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined
   const aboutImg = add(about?.photo);
 
   const cases = (res?.cases ?? []).map((c) => ({
-    slug: caseSlug(c.client, c.title),
+    slug: c.slug || caseSlug(c.client, c.title),
     order: c.order,
     client: c.client,
     title: c.title,
@@ -72,9 +67,17 @@ export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined
 
   const services = (page?.services ?? []).map((s) => ({ title: s.t, text: s.d, tags: s.tags.filter(Boolean), img: add(s.photo) }));
 
-  // Menu photos are not referenced by the page yet; until they are, they resolve by id.
+  const firstCase = cases[0]?.cover || cases[0]?.imgs[0] || "";
   const menu = {
-    items: MENU_DEFAULTS.items.map((m) => ({ ...m, img: m.id === "work" ? cases[0]?.cover || cases[0]?.imgs[0] || "" : m.img })),
+    items: MENU_DEFAULTS.items.map((m) => {
+      const e = page?.menu?.[m.id];
+      return {
+        ...m,
+        label: pick(e?.label, m.label),
+        blurb: pick(e?.blurb, m.blurb),
+        img: add(e?.photo) || (m.id === "work" ? firstCase : m.img),
+      };
+    }),
   };
 
   return {
