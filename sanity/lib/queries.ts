@@ -558,11 +558,19 @@ export const ENTRY_QUERY = defineQuery(`*[_type == "entryPage" && _id == "entryP
   }
 }`);
 
-export const ENTRY_FALLBACK_PHOTO_QUERY = defineQuery(`*[_type == "photo" && _id == "EUu68UeorVzjHC33r47n25"][0]{
-  "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),
-  "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },
-  "hotspot": image.hotspot,
-  "crop": image.crop
+export const ENTRY_FALLBACK_PHOTO_QUERY = defineQuery(`{
+  "private": *[_type == "photo" && _id == "EUu68UeorVzjHC33r47n25"][0]{
+    "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, alt[language == "nl"][0].value, ""),
+    "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },
+    "hotspot": image.hotspot,
+    "crop": image.crop
+  },
+  "corporate": *[_type == "photo" && _id == "corp-i-47"][0]{
+    "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, alt[language == "nl"][0].value, ""),
+    "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },
+    "hotspot": image.hotspot,
+    "crop": image.crop
+  }
 }`);
 
 /* Corporate website (/[lang]/corporate). English is the source language:

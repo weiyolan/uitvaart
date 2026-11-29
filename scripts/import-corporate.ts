@@ -1,5 +1,5 @@
 /* One-time import of the corporate website's content and photos into Sanity,
-   from the design (lib/corporate-content.json, public/corporate/img, markup
+   from the design (scripts/corporate/reference: content, photos, markup
    defaults). English only — NL/FR are added in the Studio.
 
    npm run seed:corporate            create what does not exist yet
@@ -20,8 +20,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@sanity/client";
 import { getCliClient } from "sanity/cli";
-import content from "../lib/corporate-content.json";
-import { MARKUP_DEFAULTS } from "../components/corporate/markup";
+import content from "./corporate/reference/design-content.json";
+import { MARKUP_DEFAULTS } from "./corporate/reference/markup-defaults";
 import { MENU_DEFAULTS } from "../components/corporate/content/menu";
 import { APPROACH_DEFAULTS } from "../components/corporate/content/approach";
 import { QUOTE_DEFAULTS, budgetField } from "../components/corporate/content/quote";
@@ -58,11 +58,13 @@ const key = (i: number) => `k${i}`;
 const slugId = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /* ---- photos ---------------------------------------------------------- */
-const PUBLIC = path.join(process.cwd(), "public");
+const REF = path.join(process.cwd(), "scripts/corporate/reference");
+/* The design data keeps its old public URLs ("/corporate/img/x.webp"); the files live in REF/img. */
+const refFile = (url: string) => path.join(REF, url.replace(/^\/corporate\//, ""));
 const photoIdOf = (k: string) => (k.startsWith("g:") ? `corp-g-${slugId(k.slice(2))}` : `corp-i-${slugId(k)}`);
 const fileOf = (k: string) => {
   const url = k.startsWith("g:") ? (content.GAL as Record<string, string>)[k.slice(2)] : (content.IMG as Record<string, string>)[k];
-  return url ? path.join(PUBLIC, url) : null;
+  return url ? refFile(url) : null;
 };
 
 const caseOf = new Map<string, (typeof content.PROJ)[number]>();
@@ -94,7 +96,7 @@ async function photoDoc(k: string): Promise<Doc | null> {
 }
 
 async function logoDoc(l: (typeof content.LOGOS)[number]): Promise<Doc> {
-  const file = path.join(PUBLIC, l.s);
+  const file = refFile(l.s);
   const asset = DRY ? { _id: `image-dry-logo-${slugId(l.n)}` } : await client.assets.upload("image", fs.createReadStream(file), { filename: path.basename(file) });
   return { _id: `corp-logo-${slugId(l.n)}`, _type: "photo", title: `Logo · ${l.n}`, image: { _type: "image", asset: ref(asset._id) }, alt: enS(`${l.n} logo`) };
 }

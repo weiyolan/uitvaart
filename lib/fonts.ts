@@ -9,7 +9,7 @@ export const ebGaramond = EB_Garamond({
   display: "swap",
 });
 
-/* Corporate site (variables consumed by components/corporate/corporate.css) */
+/* Corporate site (variables consumed by components/corporate/styles/*.css) */
 const inst = Instrument_Sans({ variable: "--cf-inst", subsets: ["latin"], weight: "variable", axes: ["wdth"], display: "swap" });
 const plex = IBM_Plex_Sans({ variable: "--cf-plex", subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 const plexm = IBM_Plex_Mono({ variable: "--cf-plexm", subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });

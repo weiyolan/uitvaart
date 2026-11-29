@@ -15,11 +15,6 @@ import "@/components/entry/switcher.css";
 
 type PageProps = { params: Promise<{ lang: string }> };
 
-const CORPORATE_FALLBACK_IMAGE = {
-  src: "/corporate/img/i-47.webp",
-  alt: "Keynote at Mastercard's Personalization Pioneers summit in Berlin",
-};
-
 const pick = (value: string | null | undefined, fallback: string) => (value && value.trim() ? value : fallback);
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -78,14 +73,13 @@ export default async function EntryPage({ params }: PageProps) {
       site: "private",
       href: homePath(lang),
       ...text("private", page?.privateSide),
-      image: photoImage(page?.privateSide?.photo) ??
-        photoImage(fallback) ?? { src: CORPORATE_FALLBACK_IMAGE.src, alt: "" },
+      image: photoImage(page?.privateSide?.photo) ?? photoImage(fallback?.private) ?? photoImage(fallback?.corporate) ?? { src: "", alt: "" },
     },
     {
       site: "corporate",
       href: corporatePath(lang),
       ...text("corporate", page?.corporateSide),
-      image: photoImage(page?.corporateSide?.photo) ?? CORPORATE_FALLBACK_IMAGE,
+      image: photoImage(page?.corporateSide?.photo) ?? photoImage(fallback?.corporate) ?? photoImage(fallback?.private) ?? { src: "", alt: "" },
     },
   ];
 

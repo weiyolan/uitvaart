@@ -12,7 +12,7 @@ type EngineOut = { tot: number; pSub: number; vSub: number; pL: number; pW: numb
 type Engine = { ticket: (o: Record<string, unknown>) => string; BUD: Record<string, number>; out: EngineOut };
 
 function loadEngine(hours: { v: number }): Engine {
-  const src = readFileSync(join(__dirname, "../engine.js"), "utf8");
+  const src = readFileSync(join(__dirname, "../../../scripts/corporate/reference/engine.js"), "utf8");
   const line = (re: RegExp) => {
     const m = src.match(re);
     if (!m) throw new Error("engine source not found: " + re);

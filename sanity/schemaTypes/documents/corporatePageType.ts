@@ -23,8 +23,8 @@ const txt = (name: string, title: string, description: string, required = false)
 
 /* Singleton (_id: "corporatePage") — the corporate website at /[lang]/corporate.
    English is the source language; an empty NL/FR field shows the English text.
-   Leeg = the text of the original design (lib/corporate-content.json and the
-   markup defaults), so the site never shows empty slots. */
+   Leeg = the text of the original design (components/corporate/content/*),
+   so the site never shows empty slots. */
 export const corporatePageType = defineType({
   name: "corporatePage",
   title: "Corporate homepagina",

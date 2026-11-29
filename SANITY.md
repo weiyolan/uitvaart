@@ -17,12 +17,17 @@ This site's content lives in Sanity (project `daxfkv44`, dataset `production`). 
 
 ## Corporate website
 
-- Built from the standalone mockup by `node scripts/corporate/extract.mjs <mockup.html>` → `components/corporate/{corporate.css,engine.js,markup/*.tsx}`, `lib/corporate-content.json`, `public/corporate/img/*`. These files are **generated**: change the mockup or the script (patches, placeholders) and re-run, don't hand-edit them.
-- `engine.js` is the mockup's behaviour as `mount(root, data) → dispose`; `kit.js` tracks every window/document listener, timer, frame, observer, Lenis and audio context so client navigation leaves nothing behind. All CSS is scoped under `.corp` with each selector gaining exactly one class of specificity (cascade unchanged).
-- Content: `corporatePage` (hero, services, clients, reviews, About, FAQ, contact text, section headings, SEO) + `corporateCase` documents, **English first** (EN required, NL/FR fall back to EN). Headings take the accent word between `*asterisks*`. Phone/e-mail/WhatsApp come from `siteSettings.business` (shared with the private site). Anything empty keeps the design's own text/photos (`components/corporate/content.ts` merges Sanity over `lib/corporate-content.json`). Still fixed in the markup: the quote builder's questions/options (tied to the price logic in the engine) and small labels — make more of it editable with `@@name@@` placeholders in `extract.mjs`, the same way.
-- The EN/NL/FR switch links to `/[lang]/corporate`; until NL/FR copy is entered those pages show English.
-- `npm run seed:corporate` (needs `SANITY_API_WRITE_TOKEN`) — or, with just `npx sanity login`, `npx sanity exec scripts/import-corporate.ts --with-user-token` — imports the design: 198 `photo` documents (`corp-i-*`, `corp-g-*`, `corp-logo-*`), `corporatePage` and 22 cases. Creates only what is missing; `-- --force` overwrites, `-- --dry` prints counts. After the import the static images in `public/corporate/img` are only the fallback.
-- The quote builder posts to `/api/contact` (`service: "corporate"`) → stored with `site: "corporate"` (Studio → Zakelijke aanvragen) and mailed like the private form.
+- React components in `components/corporate/`, rendered by `CorporateSite.tsx` (`/[lang]/corporate` and `/[lang]/corporate/work/[slug]`, which opens that case; opening a case on the page pushes that URL):
+  - `sections/` (Header, Menu, Hero, Services, Clients, Work, Approach, QuoteTeaser, Voices, About, Faq, Contact, Footer, MobileBar, Preloader) and `overlays/` (CaseOverlay + CaseSheet, Lightbox, QuoteBuilder + `overlays/quote/*`, Toast, Cursor).
+  - `state/CorpProvider.tsx` — `useCorp()`: content, Lenis smooth scroll, scroll/resize bus, sounds, toast, light/dark, menu, cross-section actions (`act.openQuote()`, `act.openCase(i)` …, registered by their owner with `useCorpAction`), image helpers; `state/quote-bridge.ts` + `quote/store.ts` share the quote form with the rest of the page.
+  - `ui/` reusable pieces (SplitHeading, CorpImg, ContactCells, Arrow), `fx/` per-frame motion kept imperative inside hooks (liquid glass, goo cells/rows, line art, timeline, sound), `hooks/`, `lib/`.
+  - `quote/pricing.ts` — pure price logic, tested against the original design engine (`npm test`; reference in `scripts/corporate/reference/engine.js`).
+  - `styles/*.css` — the design stylesheet split per component, scoped under `.corp`; imported **only** by `CorporateSite.tsx`, in document order (the order keeps the original cascade).
+- Content: `content/types.ts` (`CorporateContent`) ← `content/from-sanity.ts` (+ `quote-from-sanity.ts`) ← `CORPORATE_QUERY`. Empty fields fall back to the design's copy (`content/defaults.ts`, `menu.ts`, `approach.ts`, `work.ts`, `quote.ts`). **English first** (EN required, NL/FR fall back to EN). Headings take the accent word between `*asterisks*`. Phone/e-mail/WhatsApp come from `siteSettings.business`.
+- Studio: `corporatePage` (hero, services, clients, reviews, About, FAQ, contact, headings, Selected work labels, Werkwijze/approach, menu, SEO), `corporateCase` (with `slug` → its page), `corporateQuote` = **Offerte-instellingen** (prices, licence %, budget brackets, event types, teaser texts, always-included, "good to know"). The options themselves stay in code (`content/quote.ts`, stable keys used by the pricing); amounts shown in labels follow the prices.
+- Mail: quote requests get `mailSettings.corporateConfirmation` (per language), else the built-in quote wording.
+- `npm run seed:corporate` (needs `SANITY_API_WRITE_TOKEN`) — or, with just `npx sanity login`, `npx sanity exec scripts/import-corporate.ts --with-user-token` — imports the design from `scripts/corporate/reference/` (content, photos, markup defaults): 198 `photo` documents (`corp-i-*`, `corp-g-*`, `corp-logo-*`), `corporatePage` and 22 cases. Creates only what is missing; `-- --force` overwrites, `-- --dry` prints counts. **`-- --patch`** fills what later versions read (missing design photos, case slugs, menu, approach, Offerte-instellingen) without touching edits.
+- The quote builder posts to `/api/contact` (`service: "corporate"`) → stored with `site: "corporate"` (Studio → Zakelijke aanvragen).
 
 ## Commands
 
@@ -30,6 +35,8 @@ This site's content lives in Sanity (project `daxfkv44`, dataset `production`). 
 npm run dev       # app + studio at http://localhost:3000/studio
 npm run seed      # (re)populate the 5 documents from lib/content*.ts — OVERWRITES studio edits
 npm run seed:corporate   # import the corporate design (photos, page, cases) — creates only what is missing
+npm run seed:corporate -- --patch   # add fields introduced later (menu, approach, quote settings, slugs)
+npm test          # vitest (corporate pricing + quote settings mapping)
 npm run typegen   # regenerate sanity/types.ts after changing GROQ or schema
 npm run build
 ```
@@ -88,7 +95,7 @@ Flow of a contact-form request (`app/api/contact/route.ts`):
 3. **Send** via Resend: notification to the owner (if `notifyOwner`) + confirmation to the visitor (if `sendConfirmation`). Recipient = Studio `ownerEmail` → `CONTACT_TO_EMAIL` → default. Result is written back to the message (`delivery`). If mail fails but the message was stored, the visitor still sees success.
 
 Studio structure (follows the website, most-used first, every page 1 click away):
-`Nieuwe berichten` · `Alle berichten` · `Zakelijke aanvragen` ─ **Startpagina**: `Keuzescherm` ─ **Privé website, per pagina**: `Homepagina` · `Dienstpagina Uitvaart/Portret/Huwelijk` · `Op elke pagina` (= `siteSettings`: menu & labels, contact, footer, bedrijfsgegevens — also the corporate site's phone/e-mail in JSON-LD) ─ **Corporate website**: `Corporate homepagina` · `Cases` ─ `Beeldbibliotheek` (shared) ─ `Mail & berichten`.
+`Nieuwe berichten` · `Alle berichten` · `Zakelijke aanvragen` ─ **Startpagina**: `Keuzescherm` ─ **Privé website, per pagina**: `Homepagina` · `Dienstpagina Uitvaart/Portret/Huwelijk` · `Op elke pagina` (= `siteSettings`: menu & labels, contact, footer, bedrijfsgegevens — also the corporate site's phone/e-mail in JSON-LD) ─ **Corporate website**: `Corporate homepagina` · `Cases` · `Offerte-instellingen` ─ `Beeldbibliotheek` (shared) ─ `Mail & berichten`.
 
 - **Berichten**: readable card (who, service, answers, mail status, one-click *Antwoorden*), then status (Nieuw → Beantwoord → Gearchiveerd) + internal note. Created only by the site form; no duplicate action.
 - **Mail & berichten** (singleton): owner address, mail-me / confirm-visitor switches, sender name, reply-to, per-language confirmation subject/heading/lead/closing (empty = built-in copy in `lib/contact-email.ts`).
