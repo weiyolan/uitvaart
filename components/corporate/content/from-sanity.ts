@@ -108,9 +108,31 @@ export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined
     contactLead: pick(page?.contactLead, D.contactLead),
     cases,
     menu,
-    approach: APPROACH_DEFAULTS,
+    approach: approachFrom(page?.approach),
     quote: QUOTE_DEFAULTS,
     images,
     camera: camera as CorporateContent["camera"],
+  };
+}
+
+type SanityApproach = NonNullable<NonNullable<CORPORATE_QUERY_RESULT["page"]>["approach"]>;
+
+/* Steps keep their position (the drawings belong to 1 → 5): an empty step keeps the design's copy. */
+function approachFrom(a: SanityApproach | null | undefined): CorporateContent["approach"] {
+  const D = APPROACH_DEFAULTS;
+  if (!a) return D;
+  return {
+    ...D,
+    heading: a.heading?.trim() ? parseHeading(a.heading) : D.heading,
+    lead: pick(a.lead, D.lead),
+    ctaKicker: pick(a.ctaKicker, D.ctaKicker),
+    ctaText: pick(a.ctaText, D.ctaText),
+    steps: D.steps.map((d, i) => {
+      const s = a.steps?.[i];
+      if (!s?.title?.trim()) return d;
+      const paragraphs = s.text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+      const facts = s.facts.filter((f) => f.label.trim()).map((f): [string, string] => [f.label, f.value]);
+      return { title: s.title, kicker: pick(s.kicker, d.kicker), paragraphs: paragraphs.length ? paragraphs : d.paragraphs, facts };
+    }),
   };
 }

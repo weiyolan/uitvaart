@@ -623,6 +623,18 @@ export const CORPORATE_QUERY = defineQuery(`{
       "faq": coalesce(headings.faq[language == $lang][0].value, headings.faq[language == "en"][0].value, ""),
       "contact": coalesce(headings.contact[language == $lang][0].value, headings.contact[language == "en"][0].value, "")
     },
+    "approach": approach{
+      "heading": coalesce(heading[language == $lang][0].value, heading[language == "en"][0].value, ""),
+      "lead": coalesce(lead[language == $lang][0].value, lead[language == "en"][0].value, ""),
+      "ctaKicker": coalesce(ctaKicker[language == $lang][0].value, ctaKicker[language == "en"][0].value, ""),
+      "ctaText": coalesce(ctaText[language == $lang][0].value, ctaText[language == "en"][0].value, ""),
+      "steps": coalesce(steps[]{
+        "title": coalesce(title[language == $lang][0].value, title[language == "en"][0].value, ""),
+        "kicker": coalesce(kicker[language == $lang][0].value, kicker[language == "en"][0].value, ""),
+        "text": coalesce(text[language == $lang][0].value, text[language == "en"][0].value, ""),
+        "facts": coalesce(facts[]{ "label": coalesce(label[language == $lang][0].value, label[language == "en"][0].value, ""), "value": coalesce(value[language == $lang][0].value, value[language == "en"][0].value, "") }, [])
+      }, [])
+    },
     "menu": {
       "services": menu.services{ "label": coalesce(label[language == $lang][0].value, label[language == "en"][0].value, ""), "blurb": coalesce(blurb[language == $lang][0].value, blurb[language == "en"][0].value, ""), "photo": photo->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height } },
       "clients": menu.clients{ "label": coalesce(label[language == $lang][0].value, label[language == "en"][0].value, ""), "blurb": coalesce(blurb[language == $lang][0].value, blurb[language == "en"][0].value, ""), "photo": photo->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height } },

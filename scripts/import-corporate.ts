@@ -23,6 +23,7 @@ import { getCliClient } from "sanity/cli";
 import content from "../lib/corporate-content.json";
 import { MARKUP_DEFAULTS } from "../components/corporate/markup";
 import { MENU_DEFAULTS } from "../components/corporate/content/menu";
+import { APPROACH_DEFAULTS } from "../components/corporate/content/approach";
 import { caseSlug } from "../components/corporate/content/from-sanity";
 
 const DRY = process.argv.includes("--dry");
@@ -119,16 +120,33 @@ async function patch() {
     ]),
   );
 
+  const A = APPROACH_DEFAULTS;
+  const approach = {
+    _type: "object",
+    heading: enS(`${A.heading[0]}*${A.heading[1]}*${A.heading[2]}`),
+    lead: enT(A.lead),
+    ctaKicker: enS(A.ctaKicker),
+    ctaText: enS(A.ctaText),
+    steps: A.steps.map((st, i) => ({
+      _key: key(i),
+      _type: "corporateStep",
+      title: enS(st.title),
+      kicker: enS(st.kicker),
+      text: enT(st.paragraphs.join("\n\n")),
+      facts: st.facts.map(([l, v], j) => ({ _key: key(j), _type: "corporateFact", label: enS(l), value: enS(v) })),
+    })),
+  };
+
   const tx = client.transaction();
   for (const d of photos) tx.createIfNotExists(d);
-  tx.patch("corporatePage", (p) => p.setIfMissing({ menu }));
+  tx.patch("corporatePage", (p) => p.setIfMissing({ menu, approach }));
   let slugs = 0;
   for (const c of cases)
     if (!c.slug) {
       slugs++;
       tx.patch(c._id, (p) => p.setIfMissing({ slug: { _type: "slug", current: caseSlug(c.client, c.title) } }));
     }
-  console.log(`Would patch: ${photos.length} photos, corporatePage.menu (if empty), ${slugs} case slugs`);
+  console.log(`Would patch: ${photos.length} photos, corporatePage.menu + approach (if empty), ${slugs} case slugs`);
   if (DRY) return;
   await tx.commit();
   console.log("Patched.");

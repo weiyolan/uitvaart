@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { CaseIcon, CommentIcon, EnvelopeIcon, HelpCircleIcon, ImagesIcon, MenuIcon, SearchIcon, StarIcon, TextIcon, UserIcon, UsersIcon } from "@sanity/icons";
+import { CaseIcon, CommentIcon, EnvelopeIcon, HelpCircleIcon, ImagesIcon, ListIcon, MenuIcon, SearchIcon, StarIcon, TextIcon, UserIcon, UsersIcon } from "@sanity/icons";
 import { MENU_DEFAULTS } from "../../../components/corporate/content/menu";
 import { enValue, requireEn } from "../utils";
 import { CorporateOverviewInput } from "../../components/overviews";
@@ -40,6 +40,7 @@ export const corporatePageType = defineType({
     { name: "faq", title: "6. FAQ", icon: HelpCircleIcon },
     { name: "contact", title: "7. Contact", icon: EnvelopeIcon },
     { name: "headings", title: "Titels per blok", icon: TextIcon },
+    { name: "approach", title: "Werkwijze", icon: ListIcon },
     { name: "menu", title: "Menu", icon: MenuIcon },
     { name: "seo", title: "Google & delen", icon: SearchIcon },
   ],
@@ -207,6 +208,52 @@ export const corporatePageType = defineType({
         str("about", "Over mij", "bv. “The photographer *behind* the gallery”. Zet het accentwoord tussen *sterretjes*."),
         str("faq", "FAQ", "bv. “Good to *know*”. Zet het accentwoord tussen *sterretjes*."),
         str("contact", "Contact", "bv. “Tell me about *your event*”. Zet het accentwoord tussen *sterretjes*."),
+      ],
+    }),
+    defineField({
+      name: "approach",
+      title: "Werkwijze (“Let’s talk”)",
+      description: "Het blok met de vijf stappen. Leeg = de tekst uit het ontwerp.",
+      type: "object",
+      group: "approach",
+      fields: [
+        str("heading", "Titel", "bv. “Let’s *talk*”. Zet het accentwoord tussen *sterretjes*."),
+        txt("lead", "Tekst onder de titel", "Twee à drie zinnen."),
+        str("ctaKicker", "Kleine regel boven de knoppen", "bv. “Reach me directly”."),
+        str("ctaText", "Zin bij de knoppen", "bv. “Start the first step here, and get in contact!”."),
+        defineField({
+          name: "steps",
+          title: "Stappen",
+          description: "Precies vijf, in volgorde. De tekeningen horen bij de positie (1 → 5).",
+          type: "array",
+          validation: (r) => r.max(5),
+          of: [
+            defineArrayMember({
+              type: "object",
+              name: "corporateStep",
+              fields: [
+                str("title", "Titel", "bv. “First contact & briefing”.", true),
+                str("kicker", "Kleine regel", "bv. “Start here · I reply within one working day”."),
+                txt("text", "Tekst", "Laat een lege regel tussen alinea's."),
+                defineField({
+                  name: "facts",
+                  title: "Feiten",
+                  description: "Optioneel: korte rijen label → waarde onder de tekst.",
+                  type: "array",
+                  of: [
+                    defineArrayMember({
+                      type: "object",
+                      name: "corporateFact",
+                      fields: [str("label", "Label", "bv. “Reply”."), str("value", "Waarde", "bv. “Within one working day”.")],
+                      preview: { select: { l: "label", v: "value" }, prepare: ({ l, v }) => ({ title: enValue(l) || "—", subtitle: enValue(v) }) },
+                    }),
+                  ],
+                }),
+              ],
+              preview: { select: { t: "title", k: "kicker" }, prepare: ({ t, k }) => ({ title: enValue(t) || "—", subtitle: enValue(k) }) },
+            }),
+          ],
+        }),
       ],
     }),
     defineField({

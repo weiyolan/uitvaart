@@ -497,6 +497,13 @@ const CORPORATE_SECTIONS: Section[] = [
     ],
   },
   {
+    title: "Werkwijze (Let’s talk)",
+    icon: StarIcon,
+    optional: true,
+    where: "Het blok met de vijf stappen en de tekeningen, tussen Selected work en de offerte.",
+    spots: [text("Titel", "approach.heading"), text("Tekst", "approach.lead"), list("Stappen", "approach.steps")],
+  },
+  {
     title: "Menu",
     icon: MenuIcon,
     optional: true,
