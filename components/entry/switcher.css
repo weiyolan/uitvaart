@@ -44,14 +44,19 @@ body:has(> .sw-root) { margin: 0; background: #0b0b0c; }
 .swx[data-go="private"] .sw-private,
 .swx[data-go="corporate"] .sw-corporate { z-index: 2; }
 
-.sw-img { position: absolute; inset: 0; overflow: hidden; }
+/* Each photo is cropped to the part of the screen its half can cover (not the
+   whole screen, which hid faces under the other half); it grows to full screen
+   when that half is chosen. */
+.sw-img { position: absolute; inset: 0; overflow: hidden; transition: inset var(--move) var(--ease); }
+.sw-private .sw-img { inset: 0 36% 0 0; }
+.sw-corporate .sw-img { inset: 0 0 0 36%; }
+.swx[data-go] .sw-p .sw-img { inset: 0; }
 .sw-img img {
   object-fit: cover;
   transform: scale(1.001);
   transition: transform 1.1s var(--ease), filter 0.9s var(--ease);
   will-change: transform;
 }
-.sw-private .sw-img img { object-position: 30% 50%; }
 .swx[data-hot="private"] .sw-private .sw-img img,
 .swx[data-hot="corporate"] .sw-corporate .sw-img img { transform: scale(1.06); }
 .swx[data-hot="private"] .sw-corporate .sw-img img,
@@ -161,13 +166,14 @@ body:has(> .sw-root) { margin: 0; background: #0b0b0c; }
   .sw-cta { margin-top: 4px; }
   .sw-private .sw-title { font-size: clamp(44px, 13vw, 72px); }
   .sw-corporate .sw-title { font-size: clamp(40px, 12vw, 68px); }
-  .sw-private .sw-img img { object-position: 50% 30%; }
+  .sw-private .sw-img { inset: 0 0 42% 0; }
+  .sw-corporate .sw-img { inset: 42% 0 0 0; }
   .sw-last { top: auto; }
   .sw-last-l { bottom: calc(100% - var(--b) + 12px); display: none; }
   .sw-last-r { top: calc(var(--t) + 18px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .swx, .sw-img img, .sw-txt, .sw-cta svg { transition: none !important; }
+  .swx, .sw-img, .sw-img img, .sw-txt, .sw-cta svg { transition: none !important; }
   .swx[data-hot] .sw-img img { transform: none !important; }
 }

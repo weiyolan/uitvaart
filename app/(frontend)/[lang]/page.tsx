@@ -44,13 +44,17 @@ async function loadEntry(lang: Locale) {
   return { page, fallback };
 }
 
-function photoImage(photo: Photo | null | undefined) {
+/** `focus`: where the subject is when the photo has no hotspot set in the Studio. */
+/* The fallback photos' subjects: the held hands, the speaker's face. */
+const FOCUS = { private: "50% 55%", corporate: "54% 26%" };
+
+function photoImage(photo: Photo | null | undefined, focus?: string) {
   if (!photo?.asset) return null;
   const h = photo.hotspot;
   return {
     src: urlFor(photo).width(2400).fit("max").auto("format").url(),
     alt: photo.alt,
-    position: h?.x != null && h?.y != null ? `${Math.round(h.x * 100)}% ${Math.round(h.y * 100)}%` : undefined,
+    position: h?.x != null && h?.y != null ? `${Math.round(h.x * 100)}% ${Math.round(h.y * 100)}%` : focus,
     blur: photo.asset.metadata?.lqip ?? undefined,
   };
 }
@@ -73,13 +77,13 @@ export default async function EntryPage({ params }: PageProps) {
       site: "private",
       href: homePath(lang),
       ...text("private", page?.privateSide),
-      image: photoImage(page?.privateSide?.photo) ?? photoImage(fallback?.private) ?? photoImage(fallback?.corporate) ?? { src: "", alt: "" },
+      image: photoImage(page?.privateSide?.photo) ?? photoImage(fallback?.private, FOCUS.private) ?? photoImage(fallback?.corporate, FOCUS.corporate) ?? { src: "", alt: "" },
     },
     {
       site: "corporate",
       href: corporatePath(lang),
       ...text("corporate", page?.corporateSide),
-      image: photoImage(page?.corporateSide?.photo) ?? photoImage(fallback?.corporate) ?? photoImage(fallback?.private) ?? { src: "", alt: "" },
+      image: photoImage(page?.corporateSide?.photo) ?? photoImage(fallback?.corporate, FOCUS.corporate) ?? photoImage(fallback?.private, FOCUS.private) ?? { src: "", alt: "" },
     },
   ];
 

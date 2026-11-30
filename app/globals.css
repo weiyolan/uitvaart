@@ -339,20 +339,28 @@ section { position: relative; }
   opacity: 0.5;
   pointer-events: none;
 }
+/* tag left, corner right; on a narrow frame the corner drops under the tag
+   instead of running into it, and a too-long tag ends in "…". */
+.frame-top {
+  position: absolute; top: 14px; left: 16px; right: 16px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+  gap: 4px 12px; pointer-events: none;
+}
+.frame-top > * { white-space: nowrap; }
 .frame-tag {
-  position: absolute; top: 14px; left: 16px;
+  min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
   font-family: var(--mono);
   font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--ink-soft);
 }
 .frame-meta {
-  position: absolute; left: 16px; bottom: 14px;
+  position: absolute; left: 16px; right: 16px; bottom: 14px;
   font-family: var(--mono);
   font-size: 10px; letter-spacing: 0.1em;
   color: var(--ink-faint);
 }
 .frame-corner {
-  position: absolute; top: 14px; right: 16px;
+  margin-left: auto;
   font-family: var(--mono);
   font-size: 10px; letter-spacing: 0.1em;
   color: var(--ink-faint);
@@ -1010,13 +1018,14 @@ html.force-reveal .arule,
 @keyframes lp-pulse { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
 
 /* Hero entrance — blur-in to match the rest of the page (.reveal / .rw-word) */
-.lp-kin { display: inline-block; }
+.lp-kin { display: inline; }
+.lp-kin .w { display: inline-block; white-space: nowrap; }
 .lp-kin .ch {
   display: inline-block;
   opacity: 0; filter: blur(8px);
   transition: opacity 1.2s var(--ease), filter 1.3s var(--ease);
 }
-.lp-kin .sp { display: inline-block; width: 0.28em; }
+.lp-kin .sp { display: none; }
 .is-ready .lp-kin .ch { opacity: 1; filter: none; }
 
 /* ============================================================
@@ -1074,6 +1083,16 @@ html.force-reveal .arule,
   position: absolute; bottom: -30px; left: 0; right: 0; text-align: center;
   font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em;
   text-transform: uppercase; color: var(--ink-faint);
+}
+
+/* phones: a wider centre frame, side frames peek in from the edges */
+@media (max-width: 700px) {
+  .lp-show-center { width: calc(46vw + 54vw * var(--p)); height: calc(54svh + 46svh * var(--p)); }
+  .lp-show-left, .lp-show-right { width: 30vw; height: 40svh; }
+  .lp-show-left { transform: translateX(calc(-37vw - 36vw * var(--p))); }
+  .lp-show-right { transform: translateX(calc(37vw + 36vw * var(--p))); }
+  .lp-show-left .frame-corner, .lp-show-right .frame-corner, .lp-show-side-lab { display: none; }
+  .lp-show-left .frame-meta, .lp-show-right .frame-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* caption revealed when image is full-bleed */

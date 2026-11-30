@@ -33,8 +33,12 @@ export function FilmFrame({
       {hasScan ? (
         <SanityImage value={image} alt={image.alt || meta || tag || ""} sizes="(max-width: 720px) 100vw, 50vw" />
       ) : null}
-      {tag ? <span className="frame-tag">{tag}</span> : null}
-      {corner ? <span className="frame-corner">{corner}</span> : null}
+      {tag || corner ? (
+        <span className="frame-top">
+          {tag ? <span className="frame-tag">{tag}</span> : null}
+          {corner ? <span className="frame-corner">{corner}</span> : null}
+        </span>
+      ) : null}
       {cross ? <span className="frame-cross" /> : null}
       {meta ? <span className="frame-meta">{meta}</span> : null}
       {zoomable && hasScan && image ? (

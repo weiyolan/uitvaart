@@ -1,0 +1,61 @@
+/* Swipe-to-start buttons (.swg, contact .sw18, menu .swq), phones only.
+   One geometry for all three: knob inset --ki, knob width --kw. At --p = 1 the
+   knob sits flush right and the fill covers the whole track; past ~60% the
+   gradient turns solid and on release (.done) the track itself turns accent. */
+@media (max-width: 900px) {
+  .corp .swg,
+  .corp #mn .swq {
+    --kw: 46px;
+    --ki: 4px;
+    --tr: calc(100cqw - var(--kw) - 2 * var(--ki));
+    transition: box-shadow 0.3s;
+  }
+  .corp #mn .swq {
+    --kw: 48px;
+  }
+  .corp .gcg.g18 > .sw18 {
+    --kw: 38px;
+  }
+  .corp .swg .swk,
+  .corp #mn .swq .swk {
+    left: var(--ki);
+    width: var(--kw);
+    transform: translateX(calc(var(--p) * var(--tr)));
+  }
+  .corp .swg .swf,
+  .corp #mn .swq .swf,
+  .corp .gcg.g18 > .sw18 .swf {
+    width: calc(var(--kw) + 2 * var(--ki) + var(--p) * (100% - var(--kw) - 2 * var(--ki)));
+  }
+  .corp .swg .swf::after,
+  .corp #mn .swq .swf::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ac);
+    opacity: calc((var(--p) - 0.55) * 2.4);
+    transition: opacity 0.3s;
+  }
+  .corp .swg.done,
+  .corp #mn .swq.done,
+  .corp #contact .gcg.g18 > .sw18.done {
+    box-shadow: inset 0 0 0 1px var(--ac) !important;
+  }
+  .corp .swg.done .swf,
+  .corp #mn .swq.done .swf {
+    width: 100%;
+  }
+  .corp .swg.done .swf::after,
+  .corp #mn .swq.done .swf::after {
+    opacity: 1;
+  }
+  .corp .swg.done .swk,
+  .corp #mn .swq.done .swk {
+    animation: corp-swDone 0.35s var(--eo);
+  }
+  @keyframes corp-swDone {
+    50% {
+      transform: translateX(var(--tr)) scale(0.88);
+    }
+  }
+}

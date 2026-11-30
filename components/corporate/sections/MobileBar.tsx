@@ -42,6 +42,7 @@ export function SwipeButton({ label, knob, hint: hintProp, className = "swg", on
     const start = (e: TouchEvent) => {
       if (!isMob()) return;
       const k = b.querySelector<HTMLElement>(".swk");
+      // Same travel as the CSS: track - knob - 2 × 4px inset.
       const W = b.clientWidth - (k?.offsetWidth ?? 0) - 8;
       const x0 = e.touches[0].clientX;
       const y0 = e.touches[0].clientY;

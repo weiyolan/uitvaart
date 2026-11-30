@@ -23,6 +23,7 @@ import "./styles/lightbox.css";
 import "./styles/quote-builder.css";
 import "./styles/toast.css";
 import "./styles/cursor.css";
+import "./styles/swipe.css";
 
 import { SiteArrived } from "@/components/entry/TransitionCurtain";
 import type { CorporateContent } from "./content/types";
