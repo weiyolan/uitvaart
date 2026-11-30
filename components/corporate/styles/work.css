@@ -682,3 +682,37 @@
 .corp .work.wc .wl:hover .wr {
   opacity: 1;
 }
+/* Phones: the project panel under the photo keeps the same height for every
+   project (title and text each get two lines), so the rows stack at a steady
+   place and a long title or the scramble never pushes the photo away. */
+@media (max-width: 900px) {
+  .corp .pvxh b,
+  .corp .pvx p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .corp .pvxh b {
+    min-height: calc(2 * 1.2em);
+    overflow-wrap: anywhere;
+  }
+  .corp .pvx p {
+    min-height: calc(2 * 1.45em);
+  }
+  .corp .pvxf .mono {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .corp .pvxf .btn {
+    flex: none;
+  }
+}
+/* Short phones: a flatter photo leaves room for the list. */
+@media (max-width: 900px) and (max-height: 740px) {
+  .corp .work .pvs {
+    aspect-ratio: 2/1 !important;
+  }
+}
