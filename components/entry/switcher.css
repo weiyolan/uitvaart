@@ -1,11 +1,11 @@
-/* Keuzescherm — scoped under .sw. --t / --b are where the diagonal meets the
+/* Keuzescherm — scoped under .swx (not .sw: the corporate site uses .sw for its word spans, and this sheet stays loaded after the switcher navigates there). --t / --b are where the diagonal meets the
    top and bottom edge (on phones: the left and right edge). */
 @property --t { syntax: "<percentage>"; inherits: true; initial-value: 56%; }
 @property --b { syntax: "<percentage>"; inherits: true; initial-value: 44%; }
 
 body:has(> .sw-root) { margin: 0; background: #0b0b0c; }
 
-.sw {
+.swx {
   --t: 56%;
   --b: 44%;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -19,11 +19,11 @@ body:has(> .sw-root) { margin: 0; background: #0b0b0c; }
   transition: --t var(--move) var(--ease), --b var(--move) var(--ease);
   -webkit-font-smoothing: antialiased;
 }
-.sw[data-hot="private"] { --t: 62%; --b: 50%; }
-.sw[data-hot="corporate"] { --t: 50%; --b: 38%; }
-.sw[data-go] { --move: 640ms; }
-.sw[data-go="private"] { --t: 100%; --b: 100%; }
-.sw[data-go="corporate"] { --t: 0%; --b: 0%; }
+.swx[data-hot="private"] { --t: 62%; --b: 50%; }
+.swx[data-hot="corporate"] { --t: 50%; --b: 38%; }
+.swx[data-go] { --move: 640ms; }
+.swx[data-go="private"] { --t: 100%; --b: 100%; }
+.swx[data-go="corporate"] { --t: 0%; --b: 0%; }
 
 .sw-sr {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -41,8 +41,8 @@ body:has(> .sw-root) { margin: 0; background: #0b0b0c; }
 }
 .sw-private { clip-path: polygon(0 0, var(--t) 0, var(--b) 100%, 0 100%); }
 .sw-corporate { clip-path: polygon(var(--t) 0, 100% 0, 100% 100%, var(--b) 100%); }
-.sw[data-go="private"] .sw-private,
-.sw[data-go="corporate"] .sw-corporate { z-index: 2; }
+.swx[data-go="private"] .sw-private,
+.swx[data-go="corporate"] .sw-corporate { z-index: 2; }
 
 .sw-img { position: absolute; inset: 0; overflow: hidden; }
 .sw-img img {
@@ -52,11 +52,11 @@ body:has(> .sw-root) { margin: 0; background: #0b0b0c; }
   will-change: transform;
 }
 .sw-private .sw-img img { object-position: 30% 50%; }
-.sw[data-hot="private"] .sw-private .sw-img img,
-.sw[data-hot="corporate"] .sw-corporate .sw-img img { transform: scale(1.06); }
-.sw[data-hot="private"] .sw-corporate .sw-img img,
-.sw[data-hot="corporate"] .sw-private .sw-img img { filter: saturate(0.55) brightness(0.72); }
-.sw[data-go] .sw-p .sw-img img { transform: scale(1.02); filter: none; }
+.swx[data-hot="private"] .sw-private .sw-img img,
+.swx[data-hot="corporate"] .sw-corporate .sw-img img { transform: scale(1.06); }
+.swx[data-hot="private"] .sw-corporate .sw-img img,
+.swx[data-hot="corporate"] .sw-private .sw-img img { filter: saturate(0.55) brightness(0.72); }
+.swx[data-go] .sw-p .sw-img img { transform: scale(1.02); filter: none; }
 
 .sw-shade { position: absolute; inset: 0; pointer-events: none; }
 .sw-private .sw-shade { background: linear-gradient(to top, rgba(20, 18, 13, 0.72), rgba(20, 18, 13, 0.08) 58%, rgba(20, 18, 13, 0.3)); }
@@ -75,9 +75,9 @@ body:has(> .sw-root) { margin: 0; background: #0b0b0c; }
 .sw-private .sw-txt { left: var(--gut); }
 .sw-corporate .sw-txt { right: var(--gut); align-items: flex-end; text-align: right; }
 .sw-corporate .sw-cta { align-self: flex-end; }
-.sw[data-hot="private"] .sw-private .sw-txt,
-.sw[data-hot="corporate"] .sw-corporate .sw-txt { transform: translateY(-6px); }
-.sw[data-go] .sw-txt, .sw[data-go] .sw-last { opacity: 0; }
+.swx[data-hot="private"] .sw-private .sw-txt,
+.swx[data-hot="corporate"] .sw-corporate .sw-txt { transform: translateY(-6px); }
+.swx[data-go] .sw-txt, .swx[data-go] .sw-last { opacity: 0; }
 
 .sw-over { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.8; }
 .sw-title { line-height: 0.95; }
@@ -128,7 +128,7 @@ body:has(> .sw-root) { margin: 0; background: #0b0b0c; }
   pointer-events: none;
   transition: opacity 0.4s var(--ease);
 }
-.sw[data-go] .sw-rule, .sw[data-go] .sw-or { opacity: 0; }
+.swx[data-go] .sw-rule, .swx[data-go] .sw-or { opacity: 0; }
 
 /* ---- top bar ---- */
 .sw-top {
@@ -138,7 +138,7 @@ body:has(> .sw-root) { margin: 0; background: #0b0b0c; }
   pointer-events: none;
   transition: opacity 0.4s var(--ease);
 }
-.sw[data-go] .sw-top { opacity: 0; }
+.swx[data-go] .sw-top { opacity: 0; }
 .sw-mark { font-family: var(--font-eb), Georgia, serif; font-size: 20px; letter-spacing: 0.02em; }
 .sw-top .lang { pointer-events: auto; display: inline-flex; gap: 8px; font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: 0.12em; }
 .sw-top .lang a { color: rgba(255, 255, 255, 0.6); text-decoration: none; }
@@ -147,9 +147,9 @@ body:has(> .sw-root) { margin: 0; background: #0b0b0c; }
 
 /* ---- phones & portrait screens: top / bottom, diagonal across ---- */
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-  .sw { --t: 54%; --b: 46%; }
-  .sw[data-hot="private"] { --t: 54%; --b: 46%; }
-  .sw[data-hot="corporate"] { --t: 54%; --b: 46%; }
+  .swx { --t: 54%; --b: 46%; }
+  .swx[data-hot="private"] { --t: 54%; --b: 46%; }
+  .swx[data-hot="corporate"] { --t: 54%; --b: 46%; }
   .sw-private { clip-path: polygon(0 0, 100% 0, 100% var(--b), 0 var(--t)); }
   .sw-corporate { clip-path: polygon(0 var(--t), 100% var(--b), 100% 100%, 0 100%); }
   .sw-rule { clip-path: polygon(0 calc(var(--t) - 0.6px), 100% calc(var(--b) - 0.6px), 100% calc(var(--b) + 0.6px), 0 calc(var(--t) + 0.6px)); }
@@ -168,6 +168,6 @@ body:has(> .sw-root) { margin: 0; background: #0b0b0c; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sw, .sw-img img, .sw-txt, .sw-cta svg { transition: none !important; }
-  .sw[data-hot] .sw-img img { transform: none !important; }
+  .swx, .sw-img img, .sw-txt, .sw-cta svg { transition: none !important; }
+  .swx[data-hot] .sw-img img { transform: none !important; }
 }

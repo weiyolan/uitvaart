@@ -72,7 +72,7 @@ export function Switcher({
   };
 
   return (
-    <div className="sw" data-hot={hot ?? undefined} data-go={going ?? undefined} onMouseLeave={() => !going && setHot(null)}>
+    <div className="swx" data-hot={hot ?? undefined} data-go={going ?? undefined} onMouseLeave={() => !going && setHot(null)}>
       <h1 className="sw-sr">{heading}</h1>
       {sides.map((side, i) => (
         <a
