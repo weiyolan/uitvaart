@@ -12,19 +12,9 @@ import { SwipeButton, SwipeArrow } from "./MobileBar";
 import { scrambleText } from "../lib/text";
 import { pad } from "../lib/util";
 
-const T = {
-  label: " Contact",
-  cells: "Call, write or start the quote",
-  quote: "Build your quote",
-  region: "Antwerp · Brussels · Europe",
-  replies: "Replies within one working day",
-  wa: "WhatsApp",
-  ticketHead: "Your request · as you fill it in",
-  ticketFoot: "The estimate prints with your ticket when you send it",
-};
-
 export function Contact() {
   const { content, act } = useCorp();
+  const T = { ...content.ui.contact, quote: content.ui.common.quote, wa: content.ui.common.whatsapp };
   return (
     <section className="ct5 wrap" id="contact" data-v="C">
       {" "}
@@ -94,7 +84,8 @@ function TicketRow({ label, value }: { label: string; value: string }) {
 
 /** .ctl — the request as the visitor fills in the quote builder (rows from the quote bridge). */
 export function RequestTicket() {
-  const { quote } = useCorp();
+  const { quote, content } = useCorp();
+  const T = content.ui.contact;
   const { rows } = useQuoteSnapshot(quote);
   return (
     <div className="ctl" aria-live="polite">

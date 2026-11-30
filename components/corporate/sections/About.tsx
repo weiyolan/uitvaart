@@ -8,20 +8,9 @@ import { CorpImg } from "../ui/CorpImg";
 import { useOffView } from "./Clients";
 import { clamp, isMob } from "../lib/util";
 
-const T = {
-  label: " About",
-  name: "Milo Weiler",
-  place: "Antwerp · Brussels",
-  based: "Based in",
-  across: "Working across",
-  languages: "Languages",
-  also: "Also",
-  alsoText: "Set photography and fine art at ",
-  site: "miloweiler.com",
-};
-
 export function About() {
   const { content, rootEl } = useCorp();
+  const T = { ...content.ui.about, name: content.business.name };
   const a = content.about;
   const h = content.headings.about;
   const sec = useOffView<HTMLElement>();

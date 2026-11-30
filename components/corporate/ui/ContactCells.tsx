@@ -98,6 +98,7 @@ function CellSvg({ id }: { id: string }) {
 export function ContactCells({ keys, cls, col, down, dir = 1, dirAt, lab, qcell, quote, lead }: ContactCellsProps) {
   const { content, act, quote: bridge } = useCorp();
   const ct = content.contact;
+  const cm = content.ui.common;
   const ref = useRef<HTMLDivElement>(null);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
 
@@ -127,9 +128,9 @@ export function ContactCells({ keys, cls, col, down, dir = 1, dirAt, lab, qcell,
   }, [act, bridge, ct, down, dirAt]);
 
   const D = {
-    call: { href: `tel:${ct.tel}`, lab: "Call", val: ct.disp },
-    wa: { href: `https://wa.me/${ct.wa}`, lab: "WhatsApp", val: `WhatsApp · ${ct.disp}` },
-    mail: { href: `mailto:${ct.mail}`, lab: "E-mail", val: ct.mail },
+    call: { href: `tel:${ct.tel}`, lab: cm.call, val: ct.disp },
+    wa: { href: `https://wa.me/${ct.wa}`, lab: cm.whatsapp, val: `${cm.whatsapp} · ${ct.disp}` },
+    mail: { href: `mailto:${ct.mail}`, lab: cm.mail, val: ct.mail },
   };
 
   const className = "gcg" + (cls ? " " + cls : "") + (col ? " col" : "") + (down ? " down" : "");
@@ -142,15 +143,15 @@ export function ContactCells({ keys, cls, col, down, dir = 1, dirAt, lab, qcell,
           return (
             <div key={k} className="gc gqc" data-k="quote">
               <CellSvg id={id} />
-              <button type="button" className="gca" aria-label="Build your quote" data-c="Start">
+              <button type="button" className="gca" aria-label={cm.quote} data-c="Start">
                 {IC.quote}
               </button>
               <button type="button" className="gcb" tabIndex={-1} aria-hidden="true">
-                <span>Build your quote &rarr;</span>
+                <span>{cm.quote} &rarr;</span>
               </button>
               {lab && (
                 <span className="gcl mono" aria-hidden="true">
-                  Quote
+                  {content.ui.contact.quoteShort}
                 </span>
               )}
             </div>
@@ -161,7 +162,7 @@ export function ContactCells({ keys, cls, col, down, dir = 1, dirAt, lab, qcell,
               <CellSvg id={id} />
               <button type="button" className="gca" data-c="Start">
                 {IC.quote}
-                <span>{quote || "Build your quote"}</span>
+                <span>{quote || cm.quote}</span>
                 <i aria-hidden="true">&rarr;</i>
               </button>
             </div>

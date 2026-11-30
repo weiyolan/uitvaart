@@ -6,7 +6,6 @@ import { useCorp, useCorpScroll } from "../state/CorpProvider";
 import { useQuoteSnapshot } from "../state/quote-bridge";
 import { clamp, isMob } from "../lib/util";
 
-const T = { swipe: "Swipe to start", quote: "Build your quote" };
 
 /** The small arrow of the .swg knob. */
 export function SwipeArrow({ size = 16 }: { size?: number }) {
@@ -28,7 +27,9 @@ type SwipeProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children"
 /** Swipe-to-start button. On phones a plain tap only nudges it; dragging the knob
     past 88% fires a real click (so data-* triggers and onClick run as usual).
     On desktop it is an ordinary button. */
-export function SwipeButton({ label, knob, hint = T.swipe, className = "swg", onClickCapture, ...rest }: SwipeProps) {
+export function SwipeButton({ label, knob, hint: hintProp, className = "swg", onClickCapture, ...rest }: SwipeProps) {
+  const swipe = useCorp().content.ui.mobile.swipe;
+  const hint = hintProp ?? swipe;
   const ref = useRef<HTMLButtonElement>(null);
   /** Set while the swipe-completed click is dispatched. */
   const ok = useRef(false);
@@ -156,7 +157,7 @@ export function MobileBar() {
           <path d="M4.5 3h3l1.5 4-2 1.3a9 9 0 0 0 4.7 4.7L13 11l4 1.5v3A1.5 1.5 0 0 1 15.5 17 13 13 0 0 1 3 4.5 1.5 1.5 0 0 1 4.5 3z" />
         </svg>
       </a>
-      <SwipeButton data-quote="" className="swg" label={T.quote} />
+      <SwipeButton data-quote="" className="swg" label={content.ui.common.quote} />
     </div>
   );
 }

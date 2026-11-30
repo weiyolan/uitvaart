@@ -11,6 +11,7 @@ import { RequestTicket } from "../sections/Contact";
 import { Arrow } from "../ui/Arrow";
 import { isMob, pad, prefersReducedMotion } from "../lib/util";
 import type { PresetKey, QuoteContent } from "../content/quote";
+import { fill } from "../content/ui";
 import { amt0, estimate } from "../quote/pricing";
 import { submitQuote } from "../quote/submit";
 import {
@@ -37,77 +38,6 @@ import { ChoicePop, type PopOption } from "./quote/ChoicePop";
 import { OrderIntro, OrderStage, S4Info, orderDate, orderNo, type Info, type Order } from "./quote/Parts";
 import { tear } from "./quote/tear";
 import type { SlColors } from "./quote/slider-core";
-
-const T = {
-  wm: "Milo Weiler",
-  wmSub: "Quote builder",
-  startOver: "Start over",
-  armed: "Click again to clear everything",
-  close: "Close ×",
-  steps: ["01 You & the event", "02 Scope", "03 Turnaround", "04 Usage & notes"],
-  s1: { h: ["About you and ", "the event"], p: "Rough answers are fine. I'll ask about anything that's still open." },
-  s2: { h: ["What should ", "I capture?"], p: "Choose the medium, then the deliverables you're looking for." },
-  s3: { h: ["How fast do you ", "need them?"], p: "First the same-evening highlights, then when the full gallery arrives." },
-  s4: {
-    h: ["Where will the images ", "be used?"],
-    p: "Choose the description that matches how you’ll use the images. The licence follows from your answer, and you can still upgrade after delivery.",
-  },
-  grp: { general: " General details", budget: " Budget", event: " The event", notes: "Notes" },
-  optional: "Optional",
-  f: {
-    pname: ["Your name", "I'd like to know who I'm writing to."],
-    role: ["Your role ", "Event manager"],
-    company: ["Company", "Add your company or agency."],
-    email: ["E-mail", "Add a valid e-mail address."],
-    phone: "Phone ",
-    event: ["Event name ", "Client Summit 2027"],
-    date: ["Date ", "DD/MM/YYYY · an estimate is fine", "DD/MM/YYYY"],
-    loc: ["City or venue", "Square, Brussels", "Where does it take place?"],
-    agency: "I'm booking on behalf of a client",
-    abroad: ["The event is outside Belgium", "travel day added"],
-    budget: ["Budget you'd like to stay within ", "Excl. VAT"],
-    type: ["Type of event", "Choose the option that fits best."],
-    days: ["Days", "Fewer days", "More days"],
-    hours: ["Coverage per day", "Coverage per day"],
-    guests: "Expected guests ",
-    medium: "Medium",
-    extras: ["What are you looking for? ", "Deliverables · click an option or the i to see what it includes"],
-    scope: ["Extra scope ", "Add-ons outside the documentary coverage · priced in your final quotation"],
-    rush: ["Hero rushes ", "Same evening · 30 images per package, per day"],
-    speed: "Full gallery",
-    use: ["Use ", "Licence · a percentage of the production subtotal"],
-    useSlide: ["Use ", "Slide to the licence you need · a percentage of the production subtotal"],
-    credit: "Photo credit",
-    creditSlide: ["Photo credit ", "Slide right to publish without credit · the surcharge follows your licence"],
-    why: [
-      "Why can’t I choose the percentage?",
-      "The surcharge for publishing without credit depends on how widely you use the photos. The wider they reach without my name, the higher the percentage, so the licence you chose sets it for you.",
-    ],
-    hint: "By default, every published image carries a small credit, “© Milo Weiler”, for example in the caption or in the corner of a post.",
-    noCredit: "No credit",
-    notes: ["Anything else? ", "Schedule, must-have shots, brand guidelines…"],
-  },
-  example: "Example from a past event",
-  exampleTodo: "Example to add",
-  kn: "Good to know",
-  wt: {
-    aria: "Attribution waiver tiers",
-    h: "Attribution waiver · set automatically by your licence",
-    p: "Also a percentage of the production subtotal. The waiver removes the credit, not my copyright, and it doesn’t carry over automatically if you upgrade the licence later.",
-  },
-  done: { k: "Request sent", h: ["Your order is being ", "processed", "."], lead: "I’ve received your request and I’m now preparing your quote based on the choices you made.", there: "there" },
-  back: "← Back",
-  cont: "Continue ",
-  send: "Send to Milo ",
-  ticket: "Your ticket",
-  fill: "Fill in step 1",
-  rnote: "Your ticket updates as you fill in the steps",
-  added: "Added to your ticket: ",
-  cleared: "Quote builder · everything is cleared",
-  wvTicks: ["Credit", "+20%", "+40%", "+60%"],
-  withCredit: { v: "With credit", k: "© Milo Weiler · no extra cost" },
-  without: (p: number, n: string) => ({ v: "Without credit", k: `+${p}% with the ${n} licence` }),
-};
 
 type Bad = Partial<Record<"pname" | "company" | "email" | "type" | "date" | "loc", boolean>>;
 
@@ -156,6 +86,9 @@ export function QuoteBuilder() {
   const corp = useCorp();
   const { content, sound, toast, lenis, setMenu, quote: bridge, rootEl } = corp;
   const c = content.quote;
+  const T = { ...content.quoteUi.builder, close: content.ui.common.close };
+  // Waiver slider ticks: credited, then the waiver % of each licence (left → right, "not sure" excluded).
+  const wvTicks = ["Credit", ...c.licSlider.filter((k) => k !== "unsure").map((k) => `+${Math.round((c.lic.find((l) => l.key === k)?.waiver ?? 0) * 100)}%`)];
   const st = useQuoteStore();
   const s = useQuoteState(st);
   const f = s.form;
@@ -1127,10 +1060,10 @@ export function QuoteBuilder() {
                 aria="Photo credit"
                 pad={s4pad}
                 glide
-                tick={(i) => T.wvTicks[i]}
+                tick={(i) => wvTicks[i]}
                 fix={(k) => (k === 0 ? 0 : tier)}
                 dim={(i) => i > 0 && i !== tier}
-                lab={(i) => (i === 0 ? T.withCredit : T.without(Math.round(tierLic.waiver * 100), tierLic.waiverName))}
+                lab={(i) => (i === 0 ? T.withCredit : { v: T.without.v, k: fill(T.without.k, { p: Math.round(tierLic.waiver * 100), n: tierLic.waiverName }) })}
                 onSet={(i) => {
                   const key = i ? c.credit[1].key : c.credit[0].key;
                   if (st.get().form.credit !== key) set("credit", key);

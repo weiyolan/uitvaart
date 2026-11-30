@@ -6,6 +6,8 @@
    innerHTML swap, so the flash animation replays. */
 import { memo, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { QuoteContent } from "../../content/quote";
+import { fill, type QuoteUiTexts } from "../../content/ui";
+import { useCorp } from "../../state/CorpProvider";
 import { amt, amt0, clampHours, type Estimate } from "../../quote/pricing";
 import type { Answers } from "../../quote/store";
 
@@ -17,21 +19,14 @@ export const GRP: Record<string, string> = {
 
 type Node = { cls: string; id?: string; g?: string; style?: CSSProperties; sig: string; children: ReactNode; grpText?: string };
 
-const T = {
-  hd: "MILO WEILER",
-  dim: ["CORPORATE & EVENT PHOTOGRAPHY", "ANTWERP · BRUSSELS · EUROPE"],
-  vat: " · VAT BE 0791 549 197",
-  req: "QUOTE REQ.",
-  key: ["INCLUDED", "YOUR CHOICE", "NOT CHOSEN"],
-  rush: "30 IMAGES · SAME EVENING · €100/DAY",
-  verdict: { ok: "✓ WITHIN REACH", mid: "≈ CLOSE", far: "→ LET’S TALK SCOPE" },
-};
-
 const HID = "· · ·";
 const SEP = "-".repeat(60);
 const SEP2 = "=".repeat(60);
 
-function build(e: Estimate, o: Answers, c: QuoteContent, stamp: { ref: string; d: string; t: string }, disp: string): Node[] {
+type TicketTexts = QuoteUiTexts["ticket"] & { vat: string };
+
+function build(e: Estimate, o: Answers, c: QuoteContent, stamp: { ref: string; d: string; t: string }, disp: string, T: TicketTexts): Node[] {
+  const rushLine = fill(T.rush, { p: c.pricing.rushPerDay });
   const N: Node[] = [];
   const d = e.days;
   const ph = e.photo;
@@ -104,9 +99,9 @@ function build(e: Estimate, o: Answers, c: QuoteContent, stamp: { ref: string; d
   SH("POST-PRODUCTION");
   R("CULLING & GRADING 1:1", Q(qty), M(e.pPost), ph ? "b" : "e", "post");
   R(c.rush[0].receipt, Q(d), M(e.pR1, true), e.rush1 ? "v" : "e", "r1");
-  if (e.rush1) S(T.rush);
+  if (e.rush1) S(rushLine);
   R(c.rush[1].receipt, Q(d), M(e.pR2, true), e.rush2 ? "v" : "e", "r2");
-  if (e.rush2) S(T.rush);
+  if (e.rush2) S(rushLine);
   const sp = c.speed.find((x) => x.key === e.speedKey) ?? c.speed[0];
   R(sp.receipt, 1, e.speedPrice ? M(e.speedPrice, true) : "INCL.", ph ? (e.speedPrice ? "v" : "b") : "e", "gal");
 
@@ -198,7 +193,9 @@ type Props = {
 
 export const Receipt = memo(function Receipt({ est, answers, content, stamp, disp, hl, onPaint }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const nodes = build(est, answers, content, stamp, disp);
+  const corp = useCorp().content;
+  const T = { ...corp.quoteUi.ticket, vat: ` · ${corp.business.vat}` };
+  const nodes = build(est, answers, content, stamp, disp, T);
   const sigs = new Map<string, string>();
   nodes.forEach((n) => n.id && sigs.set(n.id, n.sig));
   const key = nodes.map((n) => n.sig).join("|");

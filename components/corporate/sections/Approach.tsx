@@ -106,6 +106,7 @@ function GooSvg({ k }: { k: number }) {
 }
 
 function Step({ s, k, n }: { s: ApproachStep; k: number; n: number }) {
+  const label = useCorp().content.ui.approach.step;
   return (
     <article className="zr l">
       <i className="zdot" aria-hidden="true" />
@@ -113,7 +114,7 @@ function Step({ s, k, n }: { s: ApproachStep; k: number; n: number }) {
         <GooSvg k={k} />
         <div className="z1 zb1">
           <span className="mono zn">
-            <span>Step</span>
+            <span>{label}</span>
             <span>{`${pad(k + 1)} / ${pad(n)}`}</span>
           </span>
           <span className="zbw">

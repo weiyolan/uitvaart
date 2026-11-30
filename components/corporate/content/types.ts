@@ -7,6 +7,7 @@ import type { MenuContent } from "./menu";
 import type { ApproachContent } from "./approach";
 import type { QuoteContent } from "./quote";
 import type { WorkContent } from "./work";
+import type { QuoteUiTexts, UiTexts } from "./ui";
 
 /** Photo document id (Sanity), e.g. "corp-i-47" or "corp-g-mc-00". */
 export type ImgId = string;
@@ -61,6 +62,12 @@ export type CorporateContent = {
   menu: MenuContent;
   approach: ApproachContent;
   quote: QuoteContent;
+  /** Small texts per area (labels, buttons, hints): content/ui.ts. */
+  ui: UiTexts;
+  /** Small texts of the quote teaser, builder and ticket. */
+  quoteUi: QuoteUiTexts;
+  /** Bedrijfsgegevens (siteSettings, shared with the private site). */
+  business: { name: string; vat: string; address: string; instagram: { url: string; handle: string } };
   /** Every photo referenced anywhere above, by id. */
   images: Record<ImgId, Photo>;
   /** Camera data shown in the cursor / work OSD, by photo id (static, from the shoot files). */

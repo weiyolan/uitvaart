@@ -8,18 +8,6 @@ import { SplitHeading } from "../ui/SplitText";
 import { useOffView } from "./Clients";
 import { prefersReducedMotion } from "../lib/util";
 
-const T = {
-  label: " Reviews",
-  stars: "★★★★★",
-  logo: "Client logo",
-  photo: "Photo",
-  verified: "✓ Verified client",
-  // Placeholders the player shows before it first plays.
-  tag: "5.0 · Event · Berlin",
-  name: "Name Surname",
-  role: "Role, Company",
-};
-
 /** The quote, one span per word; the words get .on one after another. */
 function Quote({ text }: { text: string }) {
   const ref = useRef<HTMLQuoteElement>(null);
@@ -44,6 +32,7 @@ function Quote({ text }: { text: string }) {
 
 export function Voices() {
   const { content } = useCorp();
+  const T = content.ui.voices;
   const reviews = content.reviews;
   const ref = useOffView<HTMLElement>();
   const rv = useRef<HTMLElement>(null);

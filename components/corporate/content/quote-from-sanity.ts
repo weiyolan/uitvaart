@@ -5,6 +5,7 @@
 import type { CORPORATE_QUERY_RESULT } from "@/sanity/types";
 import type { Locale } from "@/lib/i18n";
 import { QUOTE_DEFAULTS, budgetField, type QuoteContent } from "./quote";
+import { textsFrom } from "./ui";
 
 type Raw = NonNullable<CORPORATE_QUERY_RESULT["quote"]>;
 type Intl = { language?: string | null; _key?: string; value?: string | null }[] | null | undefined;
@@ -20,10 +21,89 @@ export function loc(f: unknown, lang: Locale): string {
 const num = (v: unknown, fallback: number) => (typeof v === "number" && Number.isFinite(v) ? v : fallback);
 const swap = (s: string, from: string, to: string) => (from === to ? s : s.split(from).join(to));
 
+/* The texts of every option (Studio: Offerte-instellingen → per step), keyed
+   by option key. Only these properties are editable; keys, prices and the
+   pricing stay in code. */
+const OPTION_PROPS = {
+  medium: ["label", "name"],
+  extras: ["label", "small", "value", "receipt", "infoAria"],
+  rush: ["label", "small", "value", "receipt"],
+  speed: ["label", "small", "value", "receipt"],
+  lic: ["title", "ds", "ft", "value", "receipt", "receiptSub", "tick", "tickShort", "slider", "sliderNote", "waiverName"],
+  credit: ["title", "value", "ft", "pt"],
+} as const;
+type OptionList = keyof typeof OPTION_PROPS;
+
+/** Studio titles of the option properties. */
+export const OPTION_LABELS: Record<string, string> = {
+  label: "Knop",
+  small: "Kleine tekst",
+  value: "In ticket & mail",
+  receipt: "Bonnetje",
+  receiptSub: "Bonnetje, 2e regel",
+  infoAria: "Knop ⓘ (schermlezer)",
+  name: "Naam",
+  title: "Titel",
+  ds: "Uitleg",
+  ft: "Kleine regel",
+  pt: "Prijsregel",
+  tick: "Schuifregelaar",
+  tickShort: "Schuifregelaar (gsm)",
+  slider: "Schuifregelaar, gekozen",
+  sliderNote: "Schuifregelaar, prijs",
+  waiverName: "Naam in “zonder naamsvermelding”",
+  t: "Titel",
+  d: "Tekst",
+  n: "Kleine regel",
+};
+
+/** Default texts of the options in the shape the Studio stores them. */
+export function optionTextDefaults(D: QuoteContent = QUOTE_DEFAULTS) {
+  const list = <L extends OptionList>(l: L) =>
+    Object.fromEntries(
+      (D[l] as unknown as Record<string, string | undefined>[]).map((o) => [
+        o.key,
+        Object.fromEntries(OPTION_PROPS[l].filter((k) => typeof o[k] === "string").map((k) => [k, o[k] as string])),
+      ]),
+    );
+  return {
+    medium: list("medium"),
+    extras: list("extras"),
+    info: Object.fromEntries(Object.entries(D.info).map(([k, i]) => [k, { t: i.t, d: i.d }])),
+    rush: list("rush"),
+    speed: list("speed"),
+    lic: list("lic"),
+    licInfo: Object.fromEntries(D.lic.map((l) => [l.key, { t: l.info.t, d: l.info.d, n: l.info.n }])),
+    credit: list("credit"),
+    creditInfo: { t: D.creditInfo.t, d: D.creditInfo.d, n: D.creditInfo.n },
+    waiverInfo: { ...D.waiverInfo },
+    doneSteps: [...D.doneSteps],
+  };
+}
+
+/** QUOTE_DEFAULTS with the Studio's option texts and info-card photos. */
+function withOptionTexts(D: QuoteContent, raw: unknown, photos: Record<string, { _ref?: string } | undefined>, lang: Locale): QuoteContent {
+  const T = textsFrom(optionTextDefaults(D), raw, lang) as unknown as ReturnType<typeof optionTextDefaults>;
+  const merge = <O extends { key: string }>(l: O[], t: Record<string, Record<string, string>>) => l.map((o) => ({ ...o, ...t[o.key] }));
+  return {
+    ...D,
+    medium: merge(D.medium, T.medium),
+    extras: merge(D.extras, T.extras),
+    info: Object.fromEntries(Object.entries(D.info).map(([k, i]) => [k, { ...i, ...T.info[k], img: photos[k]?._ref || i.img }])),
+    rush: merge(D.rush, T.rush),
+    speed: merge(D.speed, T.speed),
+    lic: merge(D.lic, T.lic).map((l) => ({ ...l, info: { ...l.info, ...T.licInfo[l.key] } })),
+    credit: merge(D.credit, T.credit),
+    creditInfo: { ...D.creditInfo, ...T.creditInfo },
+    waiverInfo: { ...D.waiverInfo, ...T.waiverInfo },
+    doneSteps: T.doneSteps,
+  };
+}
+
 export function quoteFromSanity(raw: Raw | null | undefined, lang: Locale): QuoteContent {
-  const D = QUOTE_DEFAULTS;
-  if (!raw) return D;
+  if (!raw) return QUOTE_DEFAULTS;
   const r = raw as Record<string, Record<string, unknown> | unknown[] | undefined>;
+  const D = withOptionTexts(QUOTE_DEFAULTS, r.options, (r.infoPhotos ?? {}) as Record<string, { _ref?: string }>, lang);
   const prices = (r.prices ?? {}) as Record<string, unknown>;
   const licences = (r.licences ?? {}) as Record<string, unknown>;
   const budgets = (r.budgets ?? {}) as Record<string, Record<string, unknown> | undefined>;

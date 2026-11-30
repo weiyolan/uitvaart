@@ -5,18 +5,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useCorp, useCorpAction, useCorpScroll } from "../state/CorpProvider";
 
-const T = {
-  contactMilo: "Contact Milo",
-  contact: "Contact",
-  openMenu: "Open menu",
-  menu: "Menu",
-  close: "Close",
-  language: "Language",
-  toLight: "Switch to light mode",
-  toDark: "Switch to dark mode",
-  corporate: "Corporate & Event",
-};
-
 const LANGS = ["en", "nl", "fr"] as const;
 
 /** --i stagger var (menu footer copy of the tools). */
@@ -24,7 +12,8 @@ const iv = (i: number | undefined): React.CSSProperties | undefined => (i == nul
 
 /** Light/dark toggle; the click is handled by fx/global ([data-modetoggle]). */
 export function ModeToggle({ i }: { i?: number }) {
-  const { mode } = useCorp();
+  const { mode, content } = useCorp();
+  const T = content.ui.header;
   const dark = mode === "dark";
   return (
     <button className={dark ? "mtg dk" : "mtg"} data-modetoggle="" aria-label={dark ? T.toLight : T.toDark} data-c="Mode" aria-pressed={dark} style={iv(i)}>
@@ -42,6 +31,7 @@ export function ModeToggle({ i }: { i?: number }) {
 /** .tools: language links (active one .on) + mode toggle. `i` = first --i index (menu copy). */
 export function Tools({ i }: { i?: number }) {
   const { content } = useCorp();
+  const T = content.ui.header;
   return (
     <div className="tools">
       <div className="lang mono" role="group" aria-label={T.language}>
@@ -58,6 +48,7 @@ export function Tools({ i }: { i?: number }) {
 
 export function Header() {
   const { content, menuOpen, setMenu, act } = useCorp();
+  const T = content.ui.header;
   const ct = content.contact;
   const hd = useRef<HTMLElement>(null);
   const lastY = useRef(0);
@@ -156,7 +147,7 @@ export function Header() {
       <div className="hr">
         {" "}
         <Tools />{" "}
-        <a className="cic" href={`tel:${ct.tel}`} data-c="Call" aria-label={`Call ${ct.disp}`}>
+        <a className="cic" href={`tel:${ct.tel}`} data-c="Call" aria-label={`${content.ui.common.call} ${ct.disp}`}>
           <svg className="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
             <path d="M4.5 3h3l1.5 4-2 1.3a9 9 0 0 0 4.7 4.7L13 11l4 1.5v3A1.5 1.5 0 0 1 15.5 17 13 13 0 0 1 3 4.5 1.5 1.5 0 0 1 4.5 3z" />
           </svg>

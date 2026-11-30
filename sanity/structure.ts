@@ -6,7 +6,7 @@ import { PhotoLibraryPane } from "./components/PhotoLibraryPane";
    1. Berichten — what came in (inbox), newest first; corporate requests apart
    2. Startpagina — the choice between the two websites
    3. Privé website — one item per page, in site order, then "Op elke pagina"
-   4. Corporate website — homepage, cases
+   4. Corporate website — homepagina, projecten, offerte (page order)
    5. Beeldbibliotheek (shared by both websites)
    6. Mail & berichten
    Every page is one click away; every document at most two. Each page
@@ -69,15 +69,16 @@ export const structure: StructureResolver = (S) =>
       S.divider().title("Corporate website"),
       S.listItem()
         .id("corporatePage")
-        .title("Corporate homepagina")
+        .title("Homepagina")
         .icon(CaseIcon)
         .child(S.document().schemaType("corporatePage").documentId("corporatePage").title("Corporate homepagina")),
       S.listItem()
-        .title("Cases")
+        .id("corporateCases")
+        .title("Projecten")
         .icon(ProjectsIcon)
         .child(
           S.documentTypeList("corporateCase")
-            .title("Cases")
+            .title("Projecten")
             .defaultOrdering([{ field: "order", direction: "asc" }]),
         ),
       S.listItem()

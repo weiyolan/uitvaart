@@ -14,59 +14,8 @@ import { tear } from "../overlays/quote/tear";
 import { scrambleText } from "../lib/text";
 import { isMob, pad, prefersReducedMotion } from "../lib/util";
 import type { PresetKey, TeaserGroup } from "../content/quote";
+import { fill } from "../content/ui";
 import { savedKeys, setChoice, teaserProgress, togglePreset, useQuoteState, useQuoteStore } from "../quote/store";
-
-const T = {
-  label: "(05)",
-  labelText: " Your quote, made to measure",
-  lead: "These are the details I need to prepare an accurate quote, and the more you fill in, the more precise it will be. You can already pick your preferences below, and they carry over to the full quote builder when you open it.",
-  eventKicker: "Your event",
-  eventTitle: ["What kind of ", "event is it?"] as const,
-  typeKicker: "[+] Type",
-  scaleKicker: "Scale",
-  scaleTitle: ["Guests and ", "budget"] as const,
-  guests: "Expected guests",
-  budget: "Budget you’d like to stay within",
-  sh: {
-    type: ["01", "Your event", "What kind of event is it?"],
-    gst: ["02", "Guests", "Roughly how many?"],
-    bud: ["03", "Budget", "Excl. VAT"],
-  } as Record<string, [string, string, string]>,
-  prefs: "Your preferences",
-  ofSix: "of 6 answered",
-  prefsText: "The more you fill in, the more accurate my quote will be. Everything you pick here is already filled in when you open the full builder.",
-  prefRows: ["Event", "Guests", "Budget", "Coverage", "Turnaround", "Usage"],
-  openFull: "Open the full quote builder",
-  call: "Call",
-  mail: "E-mail",
-  tabsAria: "Quote categories",
-  colIncluded: "Always included",
-  colAdd: "Add what you need · it carries over to the builder",
-  next: "Next · ",
-  backTo: "Back to ",
-  alwaysIncluded: "Always included",
-  ready: "Ready when you are",
-  fullBuilder: "Full quote builder",
-  build: "Build your quote",
-  nothingPicked: "Nothing picked yet",
-  picked: (n: number) => `${n} of 6 picked · they carry over`,
-  minutes: "About 2 minutes · nothing is binding",
-  tray: {
-    hd: "MILO WEILER",
-    sub: "YOUR QUOTE · SAVED DRAFT",
-    incl: "ALWAYS INCLUDED",
-    inclRows: ["FULL PHOTO COVERAGE", "DELIVERY IN 1 WEEK", "STANDARD LICENCE"],
-    inclVal: "INCL.",
-    choices: "YOUR CHOICES",
-    empty: ["CLICK AN OPTION ON THE LEFT", "TO SAVE IT HERE"],
-    foot: ["EVENT DETAILS AND ESTIMATE", "FOLLOW IN THE QUOTE BUILDER"],
-    cont: "Continue in the quote builder",
-    open: "Open the quote builder",
-    saved: "Saved on this device · ",
-    clear: "Clear",
-    nothing: "Nothing saved yet",
-  },
-};
 
 const ICON_QUOTE = (
   <svg className="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -94,6 +43,8 @@ export function QuoteTeaser() {
   const corp = useCorp();
   const { content, act, sound, quote: bridge, resize } = corp;
   const c = content.quote;
+  const cm = content.ui.common;
+  const T = { ...content.quoteUi.teaser, call: cm.call, mail: cm.mail, build: cm.quote };
   const st = useQuoteStore();
   const s = useQuoteState(st);
   const sec = useRef<HTMLElement>(null);
@@ -314,7 +265,7 @@ export function QuoteTeaser() {
 
   const shRow = (k: string, chips: React.ReactNode) => {
     const g = groups.find((x) => x.key === k);
-    const h = T.sh[k] ?? [pad(3 + groups.indexOf(g!) + 1), g!.tab, g!.question];
+    const h = (T.sh as Record<string, string[] | undefined>)[k] ?? [pad(3 + groups.indexOf(g!) + 1), g!.tab, g!.question];
     return (
       <div className={"qshr" + (prog.has[k] ? " done" : "")} data-k={k} key={k}>
         <div className="qshh">
@@ -608,7 +559,7 @@ export function QuoteTeaser() {
                   lead={<SwipeButton type="button" className="swg sw18" label={T.build} knob={<SwipeArrow size={15} />} onClick={() => act.openQuote()} />}
                 />
                 <p className="mono q14n">
-                  <span className="q13c">{prog.n ? T.picked(prog.n) : T.nothingPicked}</span>
+                  <span className="q13c">{prog.n ? fill(T.picked, { n: prog.n }) : T.nothingPicked}</span>
                   <br />
                   {T.minutes}
                 </p>

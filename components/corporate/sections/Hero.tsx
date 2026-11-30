@@ -11,18 +11,6 @@ import { Arrow } from "../ui/Arrow";
 import { SwipeArrow, SwipeButton } from "./MobileBar";
 import { clamp, isMob, pad, prefersReducedMotion } from "../lib/util";
 
-const T = {
-  tabs: [
-    ["Discipline", "Corporate & event photography"],
-    ["Based in", "Brussels & Antwerp"],
-    ["Working across", "Belgium & Europe"],
-    ["Selected clients", "Mastercard · VRT · Lidl"],
-  ],
-  call: "Plan a call ",
-  quote: "Build your quote",
-  note: "Call or e-mail · or prepare our call in about 2 minutes",
-};
-
 /** Photos that appear under the title letters (cycled). */
 const HL_IMGS = ["44", "23", "41", "20", "30", "9", "26", "40", "22", "43", "15", "3", "39", "34", "28", "21"].map((k) => `corp-i-${k}`);
 
@@ -572,6 +560,7 @@ export function useOffView(ref: React.RefObject<HTMLElement | null>) {
 
 export function Hero() {
   const { content, img, act } = useCorp();
+  const T = { ...content.ui.hero, quote: content.ui.common.quote };
   const { hero, services } = content;
   const heroRef = useRef<HTMLElement>(null);
   const h1Ref = useRef<HTMLHeadingElement>(null);

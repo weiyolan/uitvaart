@@ -20,7 +20,7 @@ import {
   ThListIcon,
   UserIcon,
 } from "@sanity/icons";
-import { HOME, SERVICES, SETTINGS, list, overviewInput, photo, text, there, type Section } from "./PageOverview";
+import { HOME, SERVICES, SETTINGS, list, overviewInput, photo, text, there, type DocRef, type Section } from "./PageOverview";
 
 /* The website, page by page, from top to bottom: which field fills which part.
    Keep in sync with components/landing/LandingApp.tsx and
@@ -415,112 +415,175 @@ export const EntryOverviewInput = overviewInput({ label: "Keuzescherm", sections
 
 /* ---------- Corporate homepagina (/en/corporate) ---------- */
 
+const QUOTE: DocRef = { id: "corporateQuote", type: "corporateQuote", title: "Offerte-instellingen" };
+const CORP: DocRef = { id: "corporatePage", type: "corporatePage", title: "Corporate homepagina" };
+const small = (path: string) => text("Kleine teksten", path);
+
+/* Same order as the page (components/corporate/CorporateSite.tsx) and as the tabs. */
 const CORPORATE_SECTIONS: Section[] = [
   {
-    title: "1. Eerste scherm",
+    title: "1. Bovenaan",
     icon: StarIcon,
-    where: "Grote titel op drie regels, de foto ernaast met onderschrift, en de tekst eronder.",
+    where: "Grote titel op drie regels, de foto ernaast met onderschrift, de tekst eronder, de vier feiten en de knoppen.",
     spots: [
       text("Titel regel 1", "hero.line1"),
       text("Titel regel 2", "hero.line2"),
       text("Titel regel 3", "hero.line3"),
       text("Tekst", "hero.lead"),
+      text("Project van de foto", "hero.project"),
       photo("Foto", "hero.photo"),
       text("Onderschrift links", "hero.caption1"),
       text("Onderschrift rechts", "hero.caption2"),
+      small("heroTexts"),
     ],
   },
   {
     title: "2. Diensten",
     icon: ImagesIcon,
     where: "De vier diensten met uitleg, trefwoorden en foto (verschijnt als je over een dienst gaat).",
-    spots: [list("Diensten", "services")],
+    spots: [text("Titel", "servicesHeading"), list("Diensten", "services"), small("servicesTexts")],
   },
   {
     title: "3. Klanten",
     icon: UserIcon,
     where: "De band met klantenlogo's onder de diensten.",
-    spots: [list("Logo's", "clients")],
+    spots: [text("Titel", "clientsHeading"), list("Logo's", "clients")],
   },
   {
-    title: "4. Selected work",
+    title: "4. Projecten",
     icon: CaseIcon,
-    optional: true,
-    where: "De projecten en hun projectpagina's: elk project is een eigen document, links in het menu onder Corporate website → Cases.",
-    spots: [],
+    where: "Selected work: de projectkaarten met filters, en de projectpagina die opent. Elk project (foto's, tekst, volgorde) is een eigen document onder Corporate website → Projecten.",
+    spots: [
+      text("Titel", "workHeading"),
+      text("Label", "work.label"),
+      text("Filters", "work.filters.all"),
+      small("workTexts"),
+      text("Projectpagina", "caseViewTexts"),
+    ],
   },
   {
-    title: "5. Reviews",
+    title: "5. Werkwijze (Let’s talk)",
+    icon: OlistIcon,
+    where: "Het blok met de vijf stappen en de tekeningen.",
+    spots: [text("Titel", "approach.heading"), text("Tekst", "approach.lead"), list("Stappen", "approach.steps"), small("approachTexts")],
+  },
+  {
+    title: "6. Offerte",
+    icon: BasketIcon,
+    where: "Het blok “Build your quote” en de offertemaker die opent. Alleen de titel staat hier; kaartjes, stappen, teksten en prijzen staan in Offerte-instellingen.",
+    spots: [text("Titel", "quoteHeading"), there("Kaartjes, stappen & prijzen", QUOTE)],
+  },
+  {
+    title: "7. Reviews",
     icon: CommentIcon,
-    where: "Wat klanten zeggen: één groot citaat, de andere in een lijst.",
-    spots: [list("Reviews", "reviews")],
+    where: "Wat klanten zeggen: één groot citaat, de andere in een lijst. Een review kan naar zijn project wijzen.",
+    spots: [text("Titel", "voicesHeading"), list("Reviews", "reviews"), small("voicesTexts")],
   },
   {
-    title: "6. Over mij",
+    title: "8. Over mij",
     icon: UserIcon,
     where: "Je portret met twee alinea's en drie korte feiten (gevestigd in, werkgebied, talen).",
     spots: [
+      text("Titel", "aboutHeading"),
       photo("Portret", "about.photo"),
       text("Alinea 1", "about.p1"),
       text("Alinea 2", "about.p2"),
       text("Gevestigd in", "about.based"),
       text("Werkgebied", "about.across"),
       text("Talen", "about.languages"),
+      small("aboutTexts"),
     ],
   },
   {
-    title: "7. FAQ",
+    title: "9. FAQ",
     icon: HelpCircleIcon,
     where: "Veelgestelde vragen per onderwerp.",
-    spots: [list("Groepen", "faq")],
+    spots: [text("Titel", "faqHeading"), list("Groepen", "faq")],
   },
   {
-    title: "8. Contact",
+    title: "10. Contact",
     icon: EnvelopeIcon,
-    where: "Het contactblok onderaan. Telefoon, e-mail en adres komen uit Op elke pagina → Bedrijfsgegevens (gedeeld met de privé website).",
-    spots: [text("Tekst", "contact.lead"), there("Telefoon & e-mail", SETTINGS, "business.phoneDisplay")],
-  },
-  {
-    title: "Titels per blok",
-    icon: MenuIcon,
-    optional: true,
-    where: "De grote titel boven elk blok, met het accentwoord tussen *sterretjes*. Leeg = de titel uit het ontwerp.",
+    where: "Het contactblok onderaan, het contactvenster (knop Contact) en de balk op de gsm. Telefoon en e-mail komen uit Bedrijfsgegevens (gedeeld met de privé website).",
     spots: [
-      text("Diensten", "headings.services"),
-      text("Klanten", "headings.clients"),
-      text("Selected work", "headings.work"),
-      text("Offerte", "headings.quote"),
-      text("Reviews", "headings.voices"),
-      text("Over mij", "headings.about"),
-      text("FAQ", "headings.faq"),
-      text("Contact", "headings.contact"),
+      text("Titel", "contactHeading"),
+      text("Tekst", "contact.lead"),
+      small("contactTexts"),
+      text("Contactvenster", "sheetTexts"),
+      text("Gsm-balk", "mobileTexts"),
+      there("Telefoon & e-mail", SETTINGS, "business.phoneDisplay"),
     ],
   },
   {
-    title: "Werkwijze (Let’s talk)",
-    icon: StarIcon,
-    optional: true,
-    where: "Het blok met de vijf stappen en de tekeningen, tussen Selected work en de offerte.",
-    spots: [text("Titel", "approach.heading"), text("Tekst", "approach.lead"), list("Stappen", "approach.steps")],
+    title: "Footer",
+    icon: ThListIcon,
+    where: "Helemaal onderaan: kolommen, de grote naam. Naam, BTW, adres en Instagram komen uit Bedrijfsgegevens.",
+    spots: [small("footerTexts"), there("Naam, BTW & adres", SETTINGS, "business.vatNumber")],
   },
   {
-    title: "Menu",
+    title: "Menu & overal",
     icon: MenuIcon,
     optional: true,
-    where: "Het volledige-schermmenu (knop rechtsboven): per blok de naam, een korte tekst en een foto. Leeg = de tekst en foto uit het ontwerp.",
+    where: "Het volledige-schermmenu (knop rechtsboven), de bovenbalk, het laadscherm en de knoppen die op meerdere plaatsen staan (“Build your quote”, “Call” …).",
     spots: [
-      text("Diensten", "menu.services.label"),
-      text("Klanten", "menu.clients.label"),
-      text("Work", "menu.work.label"),
-      text("Let's talk", "menu.approach.label"),
-      text("Your quote", "menu.quote.label"),
-      text("Reviews", "menu.voices.label"),
-      text("Over mij", "menu.about.label"),
-      text("FAQ", "menu.faq.label"),
-      text("Contact", "menu.contact.label"),
+      text("Menu: Diensten", "menu.services.label"),
+      text("Menu: Work", "menu.work.label"),
+      text("Menu: Contact", "menu.contact.label"),
+      text("Knoppen (overal)", "commonTexts"),
+      text("Bovenbalk", "headerTexts"),
+      text("Laadscherm", "preloaderTexts"),
     ],
   },
   seo("de standaard uit Op elke pagina"),
 ];
 
 export const CorporateOverviewInput = overviewInput({ label: "Corporate homepagina", sections: CORPORATE_SECTIONS, storageKey: "overview-corporate", baseLocale: "en" });
+
+/* ---------- Offerte-instellingen ---------- */
+
+const QUOTE_SECTIONS: Section[] = [
+  {
+    title: "1. Blok op de pagina",
+    icon: BasketIcon,
+    where: "Het blok “Build your quote” op de homepagina: de tekst, de drie tabbladen met kaartjes, “Always included” en het bonnetje “saved draft”.",
+    spots: [there("Titel", CORP, "quoteHeading"), text("Tabbladen & kaartjes", "teaser"), list("Altijd inbegrepen", "alwaysIncluded"), small("teaserTexts")],
+  },
+  {
+    title: "2. Stap 1 · jij & het event",
+    icon: UserIcon,
+    where: "De offertemaker (opent met “Build your quote”): naam, bedrijf, event, datum, budget, soort event. Hier ook de titels van alle stappen en de tekst na het versturen.",
+    spots: [text("Soorten event", "events"), text("Teksten van de offertemaker", "builderTexts")],
+  },
+  {
+    title: "3. Stap 2 · wat",
+    icon: ImageIcon,
+    where: "Foto en/of video, wat je zoekt, extra's, en het ⓘ-kaartje met een voorbeeld per keuze.",
+    spots: [text("Medium", "medium"), text("Keuzes", "extras"), text("Voorbeeldkaartjes", "info"), photo("Foto's van de kaartjes", "infoPhotos.doc")],
+  },
+  {
+    title: "4. Stap 3 · hoe snel",
+    icon: StarIcon,
+    where: "Hero rushes dezelfde avond, en wanneer de volledige galerij er is.",
+    spots: [text("Hero rushes", "rush"), text("Levering", "speed")],
+  },
+  {
+    title: "5. Stap 4 · gebruik",
+    icon: LinkIcon,
+    where: "De licentie (schuifregelaar), naamsvermelding en “Good to know”.",
+    spots: [text("Licenties", "lic"), text("Uitlegkaartje", "licInfo"), text("Naamsvermelding", "credit"), list("Goed om te weten", "knowledge")],
+  },
+  {
+    title: "6. Ticket & verzonden",
+    icon: DocumentIcon,
+    where: "Het ticket rechts dat meegroeit, en wat de klant ziet na het versturen.",
+    spots: [small("ticketTexts"), text("De drie stappen", "doneSteps")],
+  },
+  {
+    title: "Prijzen",
+    icon: PackageIcon,
+    optional: true,
+    where: "Dagprijs, toeslagen, licentiepercentages en budgetschijven: de offerte rekent hiermee en de bedragen op de kaartjes passen zich aan. Leeg = de prijs uit het ontwerp.",
+    spots: [text("Dagprijs", "prices.dayRate"), text("Licenties", "licences"), text("Budgetschijven", "budgets")],
+  },
+];
+
+export const CorporateQuoteOverviewInput = overviewInput({ label: "Offerte-instellingen", sections: QUOTE_SECTIONS, storageKey: "overview-corporate-quote", baseLocale: "en" });

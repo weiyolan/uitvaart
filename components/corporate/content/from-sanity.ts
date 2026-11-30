@@ -11,6 +11,7 @@ import { quoteFromSanity } from "./quote-from-sanity";
 import { WORK_DEFAULTS } from "./work";
 import camera from "./static/camera.json";
 import { slugify } from "@/lib/slug";
+import { QUOTE_UI_DEFAULTS, UI_DEFAULTS, textsFrom } from "./ui";
 
 type SanityPhoto = { _id: string; url: string | null; w?: number | null; h?: number | null; alt?: string | null } | null | undefined;
 
@@ -33,6 +34,20 @@ export function contactFrom(b: CORPORATE_QUERY_RESULT["business"] | null | undef
   };
 }
 
+const FOOTER_DEFAULT = { name: "Milo Weiler", vat: "VAT BE 0791 549 197", address: "Hof Savelkoul 40, 2640 Mortsel", instagram: { url: "https://www.instagram.com/miloweiler", handle: "Instagram" } };
+
+/** Bedrijfsgegevens (Op elke pagina) → footer, ticket. Empty = the design's values. */
+export function businessFrom(b: CORPORATE_QUERY_RESULT["business"] | null | undefined): CorporateContent["business"] {
+  const D = FOOTER_DEFAULT;
+  const street = [b?.streetAddress, [b?.postalCode, b?.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  return {
+    name: b?.siteName || D.name,
+    vat: b?.vatNumber ? `VAT ${b.vatNumber.replace(/^(BE)?\s*/i, "BE ")}` : D.vat,
+    address: street || D.address,
+    instagram: { url: b?.instagramUrl || D.instagram.url, handle: D.instagram.handle },
+  };
+}
+
 export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined, lang: Locale, links: CorporateLinks): CorporateContent {
   const images: Record<ImgId, Photo> = {};
   const add = (p: SanityPhoto): ImgId => {
@@ -45,7 +60,9 @@ export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined
   const D = PAGE_DEFAULTS;
 
   const hero = page?.hero;
-  const heroImg = add(hero?.photo);
+  // The hero can point at a project: its cover / client · title / city fill the empty fields.
+  const heroCase = hero?.project;
+  const heroImg = add(hero?.photo) || add(heroCase?.cover);
   const headings = { ...D.headings };
   for (const [k, v] of Object.entries(page?.headings ?? {})) if (v?.trim()) headings[k as HeadingKey] = parseHeading(v);
 
@@ -89,13 +106,23 @@ export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined
       lines: [pick(hero?.line1, D.hero.lines[0]), pick(hero?.line2, D.hero.lines[1]), pick(hero?.line3, D.hero.lines[2])],
       lead: pick(hero?.lead, D.hero.lead),
       img: heroImg || D.hero.img,
-      alt: heroImg ? pick(hero?.photo?.alt, D.hero.alt) : D.hero.alt,
-      caption: [pick(hero?.caption1, D.hero.caption[0]), pick(hero?.caption2, D.hero.caption[1])],
+      alt: heroImg ? pick(hero?.photo?.alt || heroCase?.cover?.alt, D.hero.alt) : D.hero.alt,
+      caption: [
+        pick(hero?.caption1, heroCase ? `${heroCase.client} · ${heroCase.title}` : D.hero.caption[0]),
+        pick(hero?.caption2, heroCase?.city || D.hero.caption[1]),
+      ],
     },
     headings,
     services,
     clients: (page?.clients ?? []).filter((c) => c.s).map((c) => ({ name: c.n, logo: c.s as string, shape: c.c })),
-    reviews: (page?.reviews ?? []).map((r) => ({ quote: r.q, short: r.short, tag: r.tag, name: r.name, role: r.role })),
+    // A review can point at its project: "Event · Berlin" then follows the project.
+    reviews: (page?.reviews ?? []).map((r) => ({
+      quote: r.q,
+      short: r.short,
+      tag: r.tag || (r.project ? [r.project.disc, r.project.city].filter(Boolean).join(" · ") : ""),
+      name: r.name,
+      role: r.role,
+    })),
     faq: (page?.faq ?? []).map((g) => ({ category: g.c, items: g.q.map((i) => ({ q: i.q, a: i.a })) })),
     about: {
       p1: pick(about?.p1, D.about.p1),
@@ -116,6 +143,9 @@ export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined
     menu,
     approach: approachFrom(page?.approach),
     quote: quoteFromSanity(res?.quote, lang),
+    ui: textsFrom(UI_DEFAULTS, page?.texts, lang),
+    quoteUi: textsFrom(QUOTE_UI_DEFAULTS, res?.quote?.texts, lang),
+    business: businessFrom(res?.business),
     images,
     camera: camera as CorporateContent["camera"],
   };

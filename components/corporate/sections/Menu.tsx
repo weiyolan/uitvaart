@@ -13,11 +13,6 @@ import { SwipeButton } from "./MobileBar";
 import { scramble, scrambleText } from "../lib/text";
 import { pad } from "../lib/util";
 
-const T = {
-  reach: "Reach me directly · I reply within one working day",
-  quote: "Build your quote",
-};
-
 type Sub = { label: string; act: string };
 
 const iv = (i: number) => ({ "--i": i }) as React.CSSProperties;
@@ -114,6 +109,7 @@ function useGlass(mn: React.RefObject<HTMLDivElement | null>, bg: React.RefObjec
 
 export function Menu() {
   const { content, menuOpen, setMenu, act, scrollTo, img, rootEl } = useCorp();
+  const T = { reach: content.ui.common.reply, quote: content.ui.common.quote };
   const ct = content.contact;
   const items = content.menu.items;
   const mn = useRef<HTMLDivElement>(null);

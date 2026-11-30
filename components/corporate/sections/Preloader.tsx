@@ -5,13 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { useCorp } from "../state/CorpProvider";
 import { prefersReducedMotion } from "../lib/util";
 
-const T = { line: "Milo Weiler · Corporate & event photography", region: "Brussels · Antwerp · Europe", loading: "Loading the portfolio" };
 
 const DURATION = 1500;
 const ease = (t: number) => 1 - Math.pow(1 - t, 2.2);
 
 export function Preloader() {
-  const { start } = useCorp();
+  const { start, content } = useCorp();
+  const T = content.ui.preloader;
   const [gone, setGone] = useState(false);
   const pl = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLSpanElement>(null);

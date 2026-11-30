@@ -585,7 +585,13 @@ export const CORPORATE_QUERY = defineQuery(`{
       "lead": coalesce(lead[language == $lang][0].value, lead[language == "en"][0].value, ""),
       "caption1": coalesce(caption1[language == $lang][0].value, caption1[language == "en"][0].value, ""),
       "caption2": coalesce(caption2[language == $lang][0].value, caption2[language == "en"][0].value, ""),
-      "photo": photo->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height, "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, "") }
+      "photo": photo->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height, "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, "") },
+      "project": project->{
+        "client": coalesce(client, ""),
+        "title": coalesce(title[language == $lang][0].value, title[language == "en"][0].value, ""),
+        "city": coalesce(city, ""),
+        "cover": cover->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height, "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, "") }
+      }
     },
     "services": services[]{
       "t": coalesce(title[language == $lang][0].value, title[language == "en"][0].value, ""),
@@ -603,7 +609,8 @@ export const CORPORATE_QUERY = defineQuery(`{
       "short": coalesce(short[language == $lang][0].value, short[language == "en"][0].value, ""),
       "tag": coalesce(tag[language == $lang][0].value, tag[language == "en"][0].value, ""),
       "name": coalesce(name, ""),
-      "role": coalesce(role[language == $lang][0].value, role[language == "en"][0].value, "")
+      "role": coalesce(role[language == $lang][0].value, role[language == "en"][0].value, ""),
+      "project": project->{ "disc": coalesce(discipline, "Event"), "city": coalesce(city, "") }
     },
     "faq": faq[]{
       "c": coalesce(category[language == $lang][0].value, category[language == "en"][0].value, ""),
@@ -622,14 +629,14 @@ export const CORPORATE_QUERY = defineQuery(`{
     },
     "contactLead": coalesce(contact.lead[language == $lang][0].value, contact.lead[language == "en"][0].value, ""),
     "headings": {
-      "services": coalesce(headings.services[language == $lang][0].value, headings.services[language == "en"][0].value, ""),
-      "clients": coalesce(headings.clients[language == $lang][0].value, headings.clients[language == "en"][0].value, ""),
-      "work": coalesce(headings.work[language == $lang][0].value, headings.work[language == "en"][0].value, ""),
-      "quote": coalesce(headings.quote[language == $lang][0].value, headings.quote[language == "en"][0].value, ""),
-      "voices": coalesce(headings.voices[language == $lang][0].value, headings.voices[language == "en"][0].value, ""),
-      "about": coalesce(headings.about[language == $lang][0].value, headings.about[language == "en"][0].value, ""),
-      "faq": coalesce(headings.faq[language == $lang][0].value, headings.faq[language == "en"][0].value, ""),
-      "contact": coalesce(headings.contact[language == $lang][0].value, headings.contact[language == "en"][0].value, "")
+      "services": coalesce(servicesHeading[language == $lang][0].value, servicesHeading[language == "en"][0].value, headings.services[language == $lang][0].value, headings.services[language == "en"][0].value, ""),
+      "clients": coalesce(clientsHeading[language == $lang][0].value, clientsHeading[language == "en"][0].value, headings.clients[language == $lang][0].value, headings.clients[language == "en"][0].value, ""),
+      "work": coalesce(workHeading[language == $lang][0].value, workHeading[language == "en"][0].value, headings.work[language == $lang][0].value, headings.work[language == "en"][0].value, ""),
+      "quote": coalesce(quoteHeading[language == $lang][0].value, quoteHeading[language == "en"][0].value, headings.quote[language == $lang][0].value, headings.quote[language == "en"][0].value, ""),
+      "voices": coalesce(voicesHeading[language == $lang][0].value, voicesHeading[language == "en"][0].value, headings.voices[language == $lang][0].value, headings.voices[language == "en"][0].value, ""),
+      "about": coalesce(aboutHeading[language == $lang][0].value, aboutHeading[language == "en"][0].value, headings.about[language == $lang][0].value, headings.about[language == "en"][0].value, ""),
+      "faq": coalesce(faqHeading[language == $lang][0].value, faqHeading[language == "en"][0].value, headings.faq[language == $lang][0].value, headings.faq[language == "en"][0].value, ""),
+      "contact": coalesce(contactHeading[language == $lang][0].value, contactHeading[language == "en"][0].value, headings.contact[language == $lang][0].value, headings.contact[language == "en"][0].value, "")
     },
     "work": {
       "label": coalesce(work.label[language == $lang][0].value, work.label[language == "en"][0].value, ""),
@@ -658,6 +665,8 @@ export const CORPORATE_QUERY = defineQuery(`{
       "faq": menu.faq{ "label": coalesce(label[language == $lang][0].value, label[language == "en"][0].value, ""), "blurb": coalesce(blurb[language == $lang][0].value, blurb[language == "en"][0].value, ""), "photo": photo->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height } },
       "contact": menu.contact{ "label": coalesce(label[language == $lang][0].value, label[language == "en"][0].value, ""), "blurb": coalesce(blurb[language == $lang][0].value, blurb[language == "en"][0].value, ""), "photo": photo->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height } }
     },
+    // Small texts per area: localized in components/corporate/content/ui.ts (textsFrom).
+    "texts": { "common": commonTexts, "preloader": preloaderTexts, "header": headerTexts, "hero": heroTexts, "services": servicesTexts, "work": workTexts, "caseView": caseViewTexts, "lightbox": lightboxTexts, "approach": approachTexts, "voices": voicesTexts, "about": aboutTexts, "contact": contactTexts, "sheet": sheetTexts, "mobile": mobileTexts, "footer": footerTexts },
     "seo": {
       "title": coalesce(seo.metaTitle[language == $lang][0].value, seo.metaTitle[language == "en"][0].value, ""),
       "description": coalesce(seo.metaDescription[language == $lang][0].value, seo.metaDescription[language == "en"][0].value, ""),
@@ -678,11 +687,15 @@ export const CORPORATE_QUERY = defineQuery(`{
     "cover": cover->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height },
     "photos": coalesce(photos[]->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height }, [])
   },
-  "business": *[_type == "siteSettings"][0].business{ phone, phoneDisplay, email, streetAddress, postalCode, city, countryCode, vatNumber },
+  "business": *[_type == "siteSettings"][0].business{ siteName, phone, phoneDisplay, email, streetAddress, postalCode, city, countryCode, vatNumber, instagramUrl },
   // Offerte-instellingen: localized in components/corporate/content/quote-from-sanity.ts
-  "quote": *[_type == "corporateQuote" && _id == "corporateQuote"][0]{ prices, licences, budgets, events, teaser, alwaysIncluded, knowledge },
-  // Design photos used by id (menu, quote builder, approach) until those fields reference photos themselves.
-  "library": *[_type == "photo" && _id match "corp-i-*"]{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height, "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, "") }
+  "quote": *[_type == "corporateQuote" && _id == "corporateQuote"][0]{
+    prices, licences, budgets, events, teaser, alwaysIncluded, knowledge, infoPhotos,
+    "options": { medium, extras, info, rush, speed, lic, licInfo, credit, creditInfo, waiverInfo, doneSteps },
+    "texts": { "teaser": teaserTexts, "builder": builderTexts, "ticket": ticketTexts }
+  },
+  // Design photos used by id (menu defaults, approach, hero highlight) + the photos the Offerte-instellingen pick.
+  "library": *[_type == "photo" && (_id match "corp-i-*" || count(*[_type == "corporateQuote" && references(^._id)]) > 0)]{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height, "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, "") }
 }`);
 
 /* Case pages (/[lang]/corporate/work/[slug]): every slug. */

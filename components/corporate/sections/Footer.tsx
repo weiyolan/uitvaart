@@ -5,25 +5,9 @@ import { Fragment, useEffect, useRef } from "react";
 import { useCorp } from "../state/CorpProvider";
 import { Tools } from "./Header";
 
-const T = {
-  contact: "Contact",
-  region: "Region",
-  regionA: "Brussels · Antwerp",
-  regionB: "Belgium · Europe",
-  company: "Company",
-  name: "Milo Weiler",
-  vat: "VAT BE 0791 549 197",
-  elsewhere: "Elsewhere",
-  private: "Private photography",
-  entry: "All websites",
-  instagram: "Instagram",
-  copy: "© 2026 Milo Weiler",
-  address: "Hof Savelkoul 40, 2640 Mortsel",
-  tagline: "Corporate & event photographer in Brussels",
-  legal: "Privacy · Terms",
-};
-
 const WORDMARK = "Milo Weiler";
+/** Copyright year (the page is rendered at build / revalidate time). */
+const YEAR = new Date().getFullYear();
 
 /** The wordmark with every "i" in its own span (the dot is masked off in CSS). */
 function Wordmark() {
@@ -153,6 +137,8 @@ function useWordmark(ref: React.RefObject<HTMLDivElement | null>) {
 export function Footer() {
   const { content } = useCorp();
   const ct = content.contact;
+  const b = content.business;
+  const T = content.ui.footer;
   const fw = useRef<HTMLDivElement>(null);
   useWordmark(fw);
   return (
@@ -176,8 +162,8 @@ export function Footer() {
         </div>{" "}
         <div>
           <span className="mono">{T.company}</span>
-          <span>{T.name}</span>
-          <span>{T.vat}</span>
+          <span>{b.name}</span>
+          <span>{b.vat}</span>
         </div>{" "}
         <div>
           <span className="mono">{T.elsewhere}</span>
@@ -187,7 +173,7 @@ export function Footer() {
           <a className="ul" href={content.links.entry}>
             {T.entry}
           </a>
-          <a className="ul" href="https://instagram.com/miloweiler" target="_blank" rel="noopener">
+          <a className="ul" href={b.instagram.url} target="_blank" rel="noopener">
             {T.instagram}
           </a>
         </div>{" "}
@@ -196,8 +182,8 @@ export function Footer() {
         <Wordmark />
       </div>{" "}
       <div className="flg mono">
-        <span>{T.copy}</span>
-        <span className="fad">{T.address}</span>
+        <span>{`© ${YEAR} ${b.name}`}</span>
+        <span className="fad">{b.address}</span>
         <span>{T.tagline}</span>
         <Tools />
         <span>{T.legal}</span>

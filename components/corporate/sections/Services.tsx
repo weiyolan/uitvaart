@@ -13,12 +13,6 @@ import { clamp, eio, isMob, pad } from "../lib/util";
 import { scrambleText } from "../lib/text";
 import { useOffView } from "./Hero";
 
-const T = {
-  num: "(01)",
-  label: " Services, up close",
-  quote: "Start a quote for this ",
-};
-
 /* Active (shown) service, shared with the zoom frame rendered before <main>. */
 const active = (() => {
   let a = 0;
@@ -54,6 +48,7 @@ type Frame = { l: number; t: number; w: number; h: number };
 
 export function Services() {
   const { content, img, act, resize, scrollTo, rootEl } = useCorp();
+  const T = content.ui.services;
   const list = content.services;
   const n = list.length;
   const svx = useRef<HTMLElement>(null);

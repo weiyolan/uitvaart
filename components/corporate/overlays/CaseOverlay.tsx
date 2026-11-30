@@ -14,35 +14,7 @@ import { useCorp, useCorpAction, useCorpResize } from "../state/CorpProvider";
 import { useQuoteSnapshot } from "../state/quote-bridge";
 import { clamp, isMob, p4, pad, prefersReducedMotion, store } from "../lib/util";
 import type { Case, ImgId } from "../content/types";
-
-const T = {
-  all: "← All projects",
-  work: "Work",
-  prev: "Prev",
-  next: "Next",
-  close: "Close ×",
-  views: [
-    ["drift", "Drift"],
-    ["stack", "Stack"],
-    ["sheet", "Sheet"],
-  ] as const,
-  bar: { drift: "scroll and move your mouse", stack: "scroll to stack them", sheet: "contact sheet" },
-  frames: (n: number) => `${n} frames`,
-  cols2: "2 columns",
-  cols3: "3",
-  hint: "Click any frame to view it large · ← → to browse",
-  empty: "The images for this project are still to be added",
-  more: "More projects",
-  allShort: "All projects",
-  left: "Scroll left",
-  right: "Scroll right",
-  top: "Top ↑",
-  here: "You are here",
-  open: "Open",
-  view: "View",
-  image: (title: string, k: number) => `${title}, image ${k}`,
-  meta: { client: "Client", location: "Location", discipline: "Discipline", year: "Year", frames: "Frames", camera: "Camera" },
-};
+import { fill } from "../content/ui";
 
 type View = "drift" | "stack" | "sheet";
 
@@ -70,6 +42,8 @@ function driftCols(ratios: number[], C: number, stg: number, cw: number, gap: nu
 
 export function CaseOverlay() {
   const { content, img, act, lenis, scrollTo, mouse, initialCase } = useCorp();
+  const T = { ...content.ui.caseView, close: content.ui.common.close };
+  const views = (["drift", "stack", "sheet"] as const).map((v) => [v, T.views[v]] as const);
   const cases = content.cases;
   const n = cases.length;
   const base = content.links.lang[content.lang];
@@ -514,7 +488,7 @@ export function CaseOverlay() {
           </button>
         </div>{" "}
         <div className="cvw" id="cvw">
-          {T.views.map(([v, label]) => (
+          {views.map(([v, label]) => (
             <button
               key={v}
               data-cv={v}
@@ -567,7 +541,7 @@ export function CaseOverlay() {
               <>
                 <div className="cvbar mono">
                   <span>
-                    {T.frames(N)} · {T.bar[barView]}
+                    {fill(content.ui.work.frames, { n: N })} · {T.bar[barView]}
                   </span>
                   <span className="cvmc">
                     {([2, 3] as const).map((c) => (
@@ -600,7 +574,7 @@ export function CaseOverlay() {
                         return (
                           <figure className="di" data-k={k} data-c={T.view} key={k} style={style} onClick={() => lb(k)}>
                             <div className="fr" style={{ aspectRatio: `1/${r.toFixed(4)}` }}>
-                              <img src={img.src(id) || undefined} alt={T.image(p.title, k + 1)} loading="lazy" data-m={img.meta(id) || undefined} />
+                              <img src={img.src(id) || undefined} alt={fill(T.image, { title: p.title, n: k + 1 })} loading="lazy" data-m={img.meta(id) || undefined} />
                             </div>
                             <figcaption className="mono">{cap(id, k)}</figcaption>
                           </figure>
@@ -696,19 +670,11 @@ export function CaseOverlay() {
 
 /* ---------- #csh: contact sheet (header Contact button, hero "Plan a call") ---------- */
 
-const TS = {
-  lead: "Reach me directly · I reply within one working day",
-  call: "Call",
-  mail: "E-mail",
-  quote: "Build your quote",
-  quoteSub: "About 2 minutes, so I come to our call prepared",
-  wa: "Prefer WhatsApp? Send a message →",
-  subject: "Event photography",
-};
-
 /** #csh — call / e-mail / quote sheet. Opened with act.contactSheet(); closes on an outside click, 120px of scroll or after a choice. */
 export function CaseSheet() {
   const { content, act, flag, sound, quote } = useCorp();
+  const c = content.ui.common;
+  const TS = { ...content.ui.sheet, lead: c.reply, call: c.call, mail: c.mail, quote: c.quote };
   const ct = content.contact;
   const q = useQuoteSnapshot(quote);
   const [open, setOpen] = useState(false);

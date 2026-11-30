@@ -5,6 +5,7 @@
    with a short fade (.swp) and its arrow points at the shown label (--cx). */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { pad } from "../../lib/util";
+import { useCorp } from "../../state/CorpProvider";
 
 export type PopBody = { ti: string; ds?: string; ft?: string; tg?: string };
 export type PopOption = { key: string; value: string; id?: string; disabled?: boolean; o: ReactNode; body: PopBody };
@@ -23,10 +24,10 @@ type Props = {
   resetKey?: number;
 };
 
-const T = { selected: "Selected", notSelected: "Not selected" };
 const ucf = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export function ChoicePop({ k, cls, type, name, opts, checked, onChange, note, resetKey }: Props) {
+  const T = useCorp().content.quoteUi.builder;
   const ch = useRef<HTMLDivElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState<string[]>([]);

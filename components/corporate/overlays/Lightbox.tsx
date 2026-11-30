@@ -8,7 +8,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useCorp, useCorpAction } from "../state/CorpProvider";
 import { clamp, p4 } from "../lib/util";
 
-const T = { close: "Close ×", prev: "Previous", next: "Next" };
 
 type Zoom = { s: number; x: number; y: number };
 type Touch2 = { clientX: number; clientY: number };
@@ -22,6 +21,7 @@ const mid = (a: Touch2, b: Touch2): [number, number] => [(a.clientX + b.clientX)
 
 export function Lightbox() {
   const { content, img } = useCorp();
+  const T = { close: content.ui.common.close, ...content.ui.lightbox };
   const lbRef = useRef<HTMLDivElement>(null);
   const figRef = useRef<HTMLElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);

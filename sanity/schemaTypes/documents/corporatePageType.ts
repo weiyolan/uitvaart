@@ -1,6 +1,9 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { CaseIcon, CommentIcon, EnvelopeIcon, HelpCircleIcon, ImagesIcon, ListIcon, MenuIcon, SearchIcon, StarIcon, TextIcon, UserIcon, UsersIcon } from "@sanity/icons";
+import { BillIcon, CaseIcon, CommentIcon, EnvelopeIcon, HelpCircleIcon, ImagesIcon, ListIcon, MenuIcon, ProjectsIcon, SearchIcon, StarIcon, ThListIcon, UserIcon, UsersIcon } from "@sanity/icons";
 import { MENU_DEFAULTS } from "../../../components/corporate/content/menu";
+import { UI_DEFAULTS } from "../../../components/corporate/content/ui";
+import { PAGE_DEFAULTS } from "../../../components/corporate/content/defaults";
+import { textsField } from "../corporate-texts";
 import { enValue, requireEn } from "../utils";
 import { CorporateOverviewInput } from "../../components/overviews";
 
@@ -21,6 +24,23 @@ const txt = (name: string, title: string, description: string, required = false)
     validation: (rule) => (required ? rule.custom(requireEn) : rule),
   });
 
+type Area = keyof typeof UI_DEFAULTS;
+/** "Kleine teksten" of one area of the page (content/ui.ts). */
+const texts = (area: Area, group: string, description: string, title?: string) =>
+  textsField(`${area}Texts`, { title, description, group, defaults: UI_DEFAULTS[area] });
+
+const H = PAGE_DEFAULTS.headings;
+const accent = (h: readonly string[]) => `${h[0]}*${h[1]}*${h[2]}`;
+/** The big title of a block; the word between *asterisks* gets the accent. */
+const heading = (name: string, group: string, d: readonly string[]) =>
+  defineField({
+    name,
+    title: "Titel van het blok",
+    description: `De grote titel. Zet het accentwoord tussen *sterretjes*. Leeg = “${accent(d)}”.`,
+    type: "internationalizedArrayString",
+    group,
+  });
+
 /* Singleton (_id: "corporatePage") — the corporate website at /[lang]/corporate.
    English is the source language; an empty NL/FR field shows the English text.
    Leeg = the text of the original design (components/corporate/content/*),
@@ -32,18 +52,22 @@ export const corporatePageType = defineType({
   icon: CaseIcon,
   components: { input: CorporateOverviewInput },
   groups: [
+    // In page order, top to bottom (see SANITY.md → Studio UX).
     { name: "hero", title: "1. Bovenaan", icon: StarIcon, default: true },
     { name: "services", title: "2. Diensten", icon: ImagesIcon },
     { name: "clients", title: "3. Klanten", icon: UsersIcon },
-    { name: "voices", title: "4. Reviews", icon: CommentIcon },
-    { name: "about", title: "5. Over mij", icon: UserIcon },
-    { name: "faq", title: "6. FAQ", icon: HelpCircleIcon },
-    { name: "contact", title: "7. Contact", icon: EnvelopeIcon },
-    { name: "headings", title: "Titels per blok", icon: TextIcon },
-    { name: "approach", title: "Werkwijze", icon: ListIcon },
-    { name: "menu", title: "Menu", icon: MenuIcon },
+    { name: "work", title: "4. Projecten", icon: ProjectsIcon },
+    { name: "approach", title: "5. Werkwijze", icon: ListIcon },
+    { name: "quote", title: "6. Offerte", icon: BillIcon },
+    { name: "voices", title: "7. Reviews", icon: CommentIcon },
+    { name: "about", title: "8. Over mij", icon: UserIcon },
+    { name: "faq", title: "9. FAQ", icon: HelpCircleIcon },
+    { name: "contact", title: "10. Contact", icon: EnvelopeIcon },
+    { name: "footer", title: "Footer", icon: ThListIcon },
+    { name: "global", title: "Menu & overal", icon: MenuIcon },
     { name: "seo", title: "Google & delen", icon: SearchIcon },
   ],
+
   fields: [
     defineField({
       name: "hero",
@@ -57,16 +81,25 @@ export const corporatePageType = defineType({
         str("line3", "Titel — regel 3", "bv. “in Brussels”.", true),
         txt("lead", "Tekst onder de titel", "Twee zinnen: wat je doet en voor wie.", true),
         defineField({
+          name: "project",
+          title: "Project van de foto",
+          description: "Optioneel: het project waar de grote foto bij hoort. Lege foto / onderschriften nemen dan de hoofdfoto, “klant · titel” en de plaats van dat project over.",
+          type: "reference",
+          to: [{ type: "corporateCase" }],
+        }),
+        defineField({
           name: "photo",
           title: "Grote foto",
-          description: "Naast de titel. Liggend. Leeg = de keynote-foto uit het ontwerp.",
+          description: "Naast de titel. Liggend. Leeg = de hoofdfoto van het project hierboven, anders de keynote-foto uit het ontwerp.",
           type: "reference",
           to: [{ type: "photo" }],
         }),
-        str("caption1", "Onderschrift — links", "Klein onder de foto. bv. “Mastercard · Personalization Pioneers”."),
-        str("caption2", "Onderschrift — rechts", "bv. “Berlin”."),
+        str("caption1", "Onderschrift — links", "Klein onder de foto. bv. “Mastercard · Personalization Pioneers”. Leeg = “klant · titel” van het project."),
+        str("caption2", "Onderschrift — rechts", "bv. “Berlin”. Leeg = de plaats van het project."),
       ],
     }),
+    texts("hero", "hero", "De vier feiten bovenaan (Discipline, Based in …), de knop “Plan a call” en de zin onder de knoppen."),
+    heading("servicesHeading", "services", H.services),
     defineField({
       name: "services",
       title: "Diensten",
@@ -93,6 +126,8 @@ export const corporatePageType = defineType({
         }),
       ],
     }),
+    texts("services", "services", "Het kleine label boven de diensten en de knop “Start a quote for this …”."),
+    heading("clientsHeading", "clients", H.clients),
     defineField({
       name: "clients",
       title: "Klantenlogo's",
@@ -119,6 +154,7 @@ export const corporatePageType = defineType({
         }),
       ],
     }),
+    heading("voicesHeading", "voices", H.voices),
     defineField({
       name: "reviews",
       title: "Reviews",
@@ -132,7 +168,14 @@ export const corporatePageType = defineType({
           fields: [
             txt("quote", "Citaat", "Het volledige citaat.", true),
             str("short", "Korte versie", "Eén zin, voor in de lijst.", true),
-            str("tag", "Soort & plaats", "bv. “Event · Berlin”."),
+            defineField({
+              name: "project",
+              title: "Project",
+              description: "Optioneel: over welk project gaat de review? Leeg “Soort & plaats” = soort opdracht · plaats van dat project.",
+              type: "reference",
+              to: [{ type: "corporateCase" }],
+            }),
+            str("tag", "Soort & plaats", "bv. “Event · Berlin”. Leeg = uit het project hierboven."),
             defineField({ name: "name", title: "Naam", type: "string" }),
             str("role", "Functie, bedrijf", "bv. “Head of Events, Mastercard”."),
           ],
@@ -140,6 +183,8 @@ export const corporatePageType = defineType({
         }),
       ],
     }),
+    texts("voices", "voices", "Het kleine label, “Verified client” en de tekst die de speler toont vóór de eerste review."),
+    heading("faqHeading", "faq", H.faq),
     defineField({
       name: "faq",
       title: "Veelgestelde vragen",
@@ -170,6 +215,7 @@ export const corporatePageType = defineType({
         }),
       ],
     }),
+    heading("aboutHeading", "about", H.about),
     defineField({
       name: "about",
       title: "Over mij",
@@ -185,6 +231,8 @@ export const corporatePageType = defineType({
         str("languages", "Talen", "bv. “English, Dutch, French”."),
       ],
     }),
+    texts("about", "about", "Het kleine label, de namen van de drie feiten en de regel “Also …”."),
+    heading("contactHeading", "contact", H.contact),
     defineField({
       name: "contact",
       title: "Contact",
@@ -193,12 +241,19 @@ export const corporatePageType = defineType({
       group: "contact",
       fields: [txt("lead", "Tekst", "Twee à drie zinnen onder de titel.")],
     }),
+    texts("contact", "contact", "Labels in het contactblok en de kop/voet van het live ticket."),
+    texts("sheet", "contact", "Het venster dat opent met de knop “Contact” rechtsboven of “Plan a call”.", "Kleine teksten — contactvenster"),
+    texts("mobile", "contact", "De balk onderaan op de gsm.", "Kleine teksten — gsm-balk"),
+    texts("footer", "footer", "De kolommen van de footer. Naam, BTW-nummer, adres en Instagram komen uit Op elke pagina → Bedrijfsgegevens (gedeeld met de privé website).", "Footer"),
     defineField({
       name: "headings",
-      title: "Titels per blok",
+      // Old place of the block titles: moved to “Titel van het blok” in each tab
+      // (scripts/import-corporate.ts --patch moves the data). Still read as fallback.
+      hidden: true,
+      deprecated: { reason: "Verhuisd naar de tab van elk blok." },
+      title: "Titels per blok (oud)",
       description: "De grote titel van elk blok. Het woord tussen *sterretjes* krijgt het accent (cursief). Leeg = de titel uit het ontwerp.",
       type: "object",
-      group: "headings",
       fields: [
         str("services", "Diensten", "bv. “The *four* services”. Zet het accentwoord tussen *sterretjes*."),
         str("clients", "Klanten", "bv. “*Trusted by* brands, broadcasters & agencies”. Zet het accentwoord tussen *sterretjes*."),
@@ -210,12 +265,13 @@ export const corporatePageType = defineType({
         str("contact", "Contact", "bv. “Tell me about *your event*”. Zet het accentwoord tussen *sterretjes*."),
       ],
     }),
+    heading("workHeading", "work", H.work),
     defineField({
       name: "work",
-      title: "Selected work",
-      description: "Het blok met de projecten. De projecten zelf staan onder Corporate website → Cases. Leeg = de tekst uit het ontwerp.",
+      title: "Label en filters",
+      description: "Het blok met de projecten. De projecten zelf (foto's, tekst, volgorde) staan onder Corporate website → Projecten. Leeg = de tekst uit het ontwerp.",
       type: "object",
-      group: "headings",
+      group: "work",
       fields: [
         str("label", "Kleine label boven de titel", "bv. “Selected work”."),
         defineField({
@@ -231,6 +287,9 @@ export const corporatePageType = defineType({
         }),
       ],
     }),
+    texts("work", "work", "De teksten op de projectkaarten (Client, Location …, “View case”)."),
+    texts("caseView", "work", "De projectpagina: weergaven, knoppen, de lijst “More projects”.", "Kleine teksten — projectpagina"),
+    texts("lightbox", "work", "Een foto in het groot (knoppen vorige/volgende).", "Kleine teksten — foto in het groot"),
     defineField({
       name: "approach",
       title: "Werkwijze (“Let’s talk”)",
@@ -277,12 +336,20 @@ export const corporatePageType = defineType({
         }),
       ],
     }),
+    texts("approach", "approach", "Het woordje “Step” bij elke stap."),
+    defineField({
+      name: "quoteHeading",
+      title: "Titel van het blok",
+      description: `De grote titel. Zet het accentwoord tussen *sterretjes*. Leeg = “${accent(H.quote)}”. Al de rest van de offerte (kaartjes, stappen, prijzen) staat in Corporate website → Offerte-instellingen.`,
+      type: "internationalizedArrayString",
+      group: "quote",
+    }),
     defineField({
       name: "menu",
       title: "Menu",
       description: "Het volledige-schermmenu: per blok de naam, de korte tekst en de foto die verschijnt als je over de naam gaat. Leeg = de tekst en foto uit het ontwerp.",
       type: "object",
-      group: "menu",
+      group: "global",
       fields: MENU_DEFAULTS.items.map((m) =>
         defineField({
           name: m.id,
@@ -297,6 +364,9 @@ export const corporatePageType = defineType({
         }),
       ),
     }),
+    texts("common", "global", "Knoppen en zinnen die op meerdere plaatsen staan (“Build your quote”, “Call”, “Close ×” …): één keer invullen, overal aangepast.", "Knoppen & zinnen (overal)"),
+    texts("header", "global", "De bovenbalk: knoppen Contact, Menu, taal en licht/donker.", "Kleine teksten — bovenbalk"),
+    texts("preloader", "global", "Het laadscherm bij het openen van de site.", "Kleine teksten — laadscherm"),
     defineField({ name: "seo", title: "Google & delen", type: "seo", group: "seo" }),
   ],
   preview: { prepare: () => ({ title: "Corporate homepagina" }) },

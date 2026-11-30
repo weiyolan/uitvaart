@@ -174,17 +174,36 @@ async function patch() {
     knowledge: Q.knowledge.map((k, i) => ({ _key: key(i), _type: "corporateQuoteFaq", q: enS(k.q), a: enT(k.a) })),
   };
 
+  // Block titles moved from "Titels per blok" (headings.x) into each tab (xHeading).
+  const page = await client.fetch<{ headings?: Record<string, unknown>; moved: Record<string, unknown>; heroProject?: string } | null>(
+    `*[_id == "corporatePage"][0]{ headings, "moved": { servicesHeading, clientsHeading, workHeading, quoteHeading, voicesHeading, aboutHeading, faqHeading, contactHeading }, "heroProject": hero.project._ref }`,
+  );
+  const moveHeadings = Object.fromEntries(
+    Object.entries(page?.headings ?? {})
+      .filter(([k, v]) => !k.startsWith("_") && Array.isArray(v) && !page?.moved[`${k}Heading`])
+      .map(([k, v]) => [`${k}Heading`, v]),
+  );
+  // The hero photo belongs to a project: link it, so caption + photo follow that project.
+  const heroCase = page?.heroProject
+    ? null
+    : cases.find((c) => c.client === "Mastercard" && /personali[sz]ation pioneers/i.test(c.title));
+
   const tx = client.transaction();
   for (const d of photos) tx.createIfNotExists(d);
   tx.createIfNotExists(quote);
-  tx.patch("corporatePage", (p) => p.setIfMissing({ menu, approach }));
+  tx.patch("corporatePage", (p) => p.setIfMissing({ menu, approach, ...moveHeadings }));
+  if (page?.headings) tx.patch("corporatePage", (p) => p.unset(["headings"]));
+  if (heroCase) tx.patch("corporatePage", (p) => p.set({ "hero.project": { _type: "reference", _ref: heroCase._id } }));
   let slugs = 0;
   for (const c of cases)
     if (!c.slug) {
       slugs++;
       tx.patch(c._id, (p) => p.setIfMissing({ slug: { _type: "slug", current: caseSlug(c.client, c.title) } }));
     }
-  console.log(`Would patch: ${photos.length} photos, corporatePage.menu + approach (if empty), ${slugs} case slugs, corporateQuote (if missing)`);
+  console.log(
+    `Would patch: ${photos.length} photos, corporatePage.menu + approach (if empty), ${slugs} case slugs, corporateQuote (if missing), ` +
+      `${Object.keys(moveHeadings).length} block titles moved into their tab, hero project: ${heroCase ? heroCase._id : "unchanged"}`,
+  );
   if (DRY) return;
   await tx.commit();
   console.log("Patched.");

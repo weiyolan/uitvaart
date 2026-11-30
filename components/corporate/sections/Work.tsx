@@ -14,20 +14,8 @@ import { isMob, p4, pad, prefersReducedMotion } from "../lib/util";
 import { scramble } from "../lib/text";
 import { workContent } from "../content/work";
 import type { Case } from "../content/types";
+import { fill } from "../content/ui";
 import { useOffView } from "./Hero";
-
-const T = {
-  hudFolders: (n: number) => `PLAYBACK // ${n} FOLDERS`,
-  hudFilter: (l: string) => `FILTER: ${l.toUpperCase()}`,
-  client: "Client",
-  location: "Location",
-  year: "Year",
-  discipline: "Discipline",
-  visit: "Visit project ",
-  toAdd: "Images to add",
-  frames: (n: number) => `${n} frames`,
-  viewCase: "View case",
-};
 
 /* OSD fallbacks for projects without camera data (the design's values). */
 const SS = ["1/250", "1/200", "1/160", "1/320", "1/125", "1/400"];
@@ -39,6 +27,7 @@ const coverOf = (p: Case) => p.cover || p.imgs[0];
 
 export function Work() {
   const { content, img, act, resize } = useCorp();
+  const T = content.ui.work;
   const W = workContent(content);
   const cases = content.cases;
   const workRef = useRef<HTMLElement>(null);
@@ -226,9 +215,9 @@ export function Work() {
         </div>{" "}
       </div>{" "}
       <div className="hud mono">
-        <span id="hudn">{T.hudFolders(cases.length)}</span>
+        <span id="hudn">{fill(T.hudFolders, { n: cases.length })}</span>
         <span id="hudf" key={filter}>
-          {T.hudFilter(fLabel)}
+          {fill(T.hudFilter, { l: fLabel.toUpperCase() })}
         </span>
         <span>{W.hudRoute}</span>
       </div>{" "}
@@ -345,7 +334,7 @@ export function Work() {
               <p id="pxd">{sp?.desc}</p>
               <div className="pvxf">
                 <span className="mono" id="pxm">
-                  {sp ? sp.city + (sp.imgs.length ? " · " + T.frames(sp.imgs.length) : "") : null}
+                  {sp ? sp.city + (sp.imgs.length ? " · " + fill(T.frames, { n: sp.imgs.length }) : "") : null}
                 </span>
                 <button
                   className="btn"
@@ -378,7 +367,7 @@ export function Work() {
               </div>
               <div>
                 <dt>{T.discipline}</dt>
-                <dd id="pvt">{p ? p.disc + (N ? ` · ${T.frames(N)}` : "") : "—"}</dd>
+                <dd id="pvt">{p ? p.disc + (N ? ` · ${fill(T.frames, { n: N })}` : "") : "—"}</dd>
               </div>
             </dl>
           </div>{" "}
