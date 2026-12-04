@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { en } from "./en";
+import { UI_STRINGS, uiStrings } from "./index";
+
+/** Every leaf path of an object ("form.nextLabel", "corporate.ui.hero.tabs.0" …). */
+function leaves(o: unknown, p = ""): [string, unknown][] {
+  if (o && typeof o === "object") return Object.entries(o).flatMap(([k, v]) => leaves(v, p ? `${p}.${k}` : k));
+  return [[p, o]];
+}
+
+describe("ui-strings", () => {
+  const enKeys = leaves(en).map(([k]) => k).sort();
+
+  for (const lang of ["nl", "en", "fr"] as const) {
+    it(`${lang}: same keys as EN, every text non-empty`, () => {
+      const all = leaves(uiStrings(lang));
+      expect(all.map(([k]) => k).sort()).toEqual(enKeys);
+      for (const [k, v] of all) {
+        expect(typeof v, k).toBe("string");
+        if (/\p{L}/u.test(en_at(k))) expect((v as string).trim(), k).not.toBe("");
+      }
+    });
+  }
+
+  it("nl/fr translate the private-site labels (not just copies of EN)", () => {
+    expect(UI_STRINGS.nl.form.nextLabel).toBe("Volgende");
+    expect(UI_STRINGS.fr.footer.vat).toBe("TVA");
+  });
+
+  it("unknown language → EN; corporate falls back to EN", () => {
+    expect(uiStrings("de")).toBe(en);
+    expect(uiStrings("nl").corporate.menu.about).toBe(en.corporate.menu.about);
+  });
+});
+
+function en_at(path: string): string {
+  return String(path.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], en) ?? "");
+}

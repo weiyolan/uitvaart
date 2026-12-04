@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSiteLabels } from "@/lib/ui-strings/site";
 import { notFound } from "next/navigation";
 import { client } from "@/sanity/lib/client";
 import { sanityFetch } from "@/sanity/lib/live";
@@ -80,7 +81,7 @@ export default async function DienstPage({ params }: PageProps) {
           { name: serviceName, url: pageUrl },
         ])}
       />
-      <ServicePageApp lang={lang} settings={data.settings} page={data.page} others={data.others} />
+      <ServicePageApp lang={lang} settings={withSiteLabels(data.settings, lang)} page={data.page} others={data.others} />
     </>
   );
 }

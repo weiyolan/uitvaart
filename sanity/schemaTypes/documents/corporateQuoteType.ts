@@ -3,7 +3,6 @@ import { BillIcon, CheckmarkCircleIcon, CommentIcon, ControlsIcon, DocumentTextI
 import { enValue } from "../utils";
 import { QUOTE_DEFAULTS, budgetField } from "../../../components/corporate/content/quote";
 import { OPTION_LABELS, optionTextDefaults } from "../../../components/corporate/content/quote-from-sanity";
-import { QUOTE_UI_DEFAULTS } from "../../../components/corporate/content/ui";
 import { textsField } from "../corporate-texts";
 import { CorporateQuoteOverviewInput } from "../../components/overviews";
 
@@ -152,18 +151,6 @@ export const corporateQuoteType = defineType({
         }),
       ],
     }),
-    textsField("teaserTexts", {
-      title: "Kleine teksten — blok op de pagina",
-      description: "De tekst onder de titel, de vragen (event, gasten, budget), “Your preferences” en het bonnetje “saved draft”. De titel zelf staat bij Corporate homepagina → 6. Offerte.",
-      group: "teaser",
-      defaults: QUOTE_UI_DEFAULTS.teaser,
-    }),
-    textsField("builderTexts", {
-      title: "Teksten van de offertemaker",
-      description: "Titels en uitleg van stap 1–4, de vragen en hun foutmeldingen, de knoppen onderaan en de tekst na het versturen.",
-      group: "events",
-      defaults: QUOTE_UI_DEFAULTS.builder,
-    }),
     options("medium", "Medium", "Foto / Video / Foto & video bovenaan stap 2.", "scope"),
     options("extras", "Wat je zoekt & extra’s", "De keuzes in stap 2. “In ticket & mail” is het antwoord zoals het in het ticket en in je mail staat.", "scope"),
     options("info", "Voorbeeldkaartjes (ⓘ)", "Het kaartje dat opent met de ⓘ naast een keuze: titel en tekst. De foto kies je hieronder.", "scope"),
@@ -184,12 +171,6 @@ export const corporateQuoteType = defineType({
     options("creditInfo", "Naamsvermelding — kaartje “met”", "Het kaartje als de foto’s met naamsvermelding verschijnen.", "faq"),
     options("waiverInfo", "Naamsvermelding — kaartje “zonder”", "Het kaartje als de klant zonder naamsvermelding publiceert.", "faq"),
     options("doneSteps", "Na het versturen — de drie stappen", "De lijst “wat gebeurt er nu” na het versturen.", "ticket"),
-    textsField("ticketTexts", {
-      title: "Het ticket",
-      description: "De vaste regels op het ticket (kop, legende, budgetcheck). BTW-nummer en telefoon komen uit Op elke pagina → Bedrijfsgegevens; de prijs van hero rushes uit Prijzen.",
-      group: "ticket",
-      defaults: QUOTE_UI_DEFAULTS.ticket,
-    }),
   ],
   preview: { prepare: () => ({ title: "Offerte-instellingen" }) },
 });

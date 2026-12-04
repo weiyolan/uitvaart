@@ -32,7 +32,6 @@ const footer: Section = {
   where: "Helemaal onderaan elke pagina: naam + zin, links, contact, BTW/bank, copyright.",
   spots: [
     there("Zin onder de naam", SETTINGS, "footer.tagline"),
-    there("Links", SETTINGS, "nav.uitvaart"),
     there("Contact & BTW", SETTINGS, "business.phoneDisplay"),
     there("Copyright", SETTINGS, "footer.rights"),
   ],
@@ -49,18 +48,6 @@ const seo = (fallback: string): Section => ({
 /* ---------- Homepagina (/nl/prive) ---------- */
 
 const HOME_SECTIONS: Section[] = [
-  {
-    title: "Bovenbalk & zijmenu",
-    icon: MenuIcon,
-    where: "Logo, talen en licht/donker bovenaan; het zijmenu dat meescrolt. Labels gelden voor de hele site.",
-    spots: [
-      there("Zijmenu: Werk", SETTINGS, "ui.railWork"),
-      there("Filosofie", SETTINGS, "nav.filosofie"),
-      there("Diensten", SETTINGS, "ui.railServices"),
-      there("Traject", SETTINGS, "ui.railProcess"),
-      there("Contact", SETTINGS, "nav.contact"),
-    ],
-  },
   {
     title: "1. Eerste scherm",
     icon: StarIcon,
@@ -103,7 +90,6 @@ const HOME_SECTIONS: Section[] = [
     spots: [
       ...SERVICES.map((s) => there(`Tekst ${s.title}`, s, "landing.title")),
       list("Foto's", "showcase"),
-      there("Knop", SETTINGS, "ui.serviceCta"),
     ],
   },
   {
@@ -150,12 +136,6 @@ const serviceSections = (doc: Record<string, unknown>): Section[] => {
   const id = String(doc._id ?? "").replace(/^drafts\./, "");
   const others = SERVICES.filter((s) => s.id !== id);
   return [
-    {
-      title: "Bovenbalk",
-      icon: MenuIcon,
-      where: "Terug-link linksboven, talen en licht/donker. Geldt voor alle diensten.",
-      spots: [there("Terug-link", SETTINGS, "ui.spBack")],
-    },
     {
       title: "1. Eerste scherm",
       icon: StarIcon,
@@ -208,7 +188,6 @@ const serviceSections = (doc: Record<string, unknown>): Section[] => {
       spots: [
         there("Titel & tekst", SETTINGS, "ui.spGalleryTitle"),
         photo("Kader D", "page.galleryImage"),
-        there("Onderschriften", SETTINGS, "ui.navWhy"),
       ],
     },
     {
@@ -221,7 +200,6 @@ const serviceSections = (doc: Record<string, unknown>): Section[] => {
         text("Tekst", "page.packages.note"),
         list("Formules", "page.packages.items"),
         text("Prijs", "page.packages.priceNote"),
-        there("Badge & knop", SETTINGS, "ui.spPopular"),
       ],
     },
     {
@@ -240,7 +218,6 @@ const serviceSections = (doc: Record<string, unknown>): Section[] => {
         text("Titel", "contactForm.title"),
         text("Tekst", "contactForm.intro"),
         list("Vragen", "contactForm.steps"),
-        text("Knoppen in het formulier", "contactForm.nextLabel"),
         there("Bel / Mail", SETTINGS, "contactSection.callBtn"),
       ],
     },
@@ -248,7 +225,7 @@ const serviceSections = (doc: Record<string, unknown>): Section[] => {
       title: "9. Andere diensten",
       icon: LinkIcon,
       where: "Twee kaartjes naar de andere diensten. Elk kaartje komt uit het document van die dienst (tab “Kaartje bij andere diensten”).",
-      spots: [there("Kleine regel", SETTINGS, "ui.spCross"), ...others.map((s) => there(`Kaartje ${s.title}`, s, "note"))],
+      spots: [...others.map((s) => there(`Kaartje ${s.title}`, s, "note"))],
     },
     footer,
     {
@@ -278,28 +255,10 @@ const serviceSections = (doc: Record<string, unknown>): Section[] => {
 
 const SETTINGS_SECTIONS: Section[] = [
   {
-    title: "Bovenbalk",
-    icon: MenuIcon,
-    where: "Bovenaan elke pagina.",
-    spots: [text("Knop licht/donker", "ui.themeLabel"), text("Dienstpagina: terug-link", "ui.spBack")],
-  },
-  {
-    title: "Homepagina: zijmenu",
-    icon: MenuIcon,
-    where: "Het zijmenu op de homepagina, van boven naar onder.",
-    spots: [
-      text("Werk", "ui.railWork"),
-      text("Filosofie", "nav.filosofie"),
-      text("Diensten", "ui.railServices"),
-      text("Traject", "ui.railProcess"),
-      text("Contact", "nav.contact"),
-    ],
-  },
-  {
     title: "Homepagina: galerij & dienst-rijen",
     icon: HomeIcon,
     where: "Kleine regel boven de fotogalerij (deel 2) en de knop in elke dienst-rij (deel 4).",
-    spots: [text("Kleine regel galerij", "ui.showcaseHeading"), text("Knop dienst-rij", "ui.serviceCta")],
+    spots: [text("Kleine regel galerij", "ui.showcaseHeading")],
   },
   {
     title: "Homepagina: contact",
@@ -331,11 +290,6 @@ const SETTINGS_SECTIONS: Section[] = [
     spots: [
       text("Galerij: titel", "ui.spGalleryTitle"),
       text("Galerij: tekst", "ui.spGalleryNote"),
-      text("Onderschrift A", "ui.navWhy"),
-      text("Onderschrift C", "ui.navPiece"),
-      text("Badge formule", "ui.spPopular"),
-      text("Knop formule", "ui.spAsk"),
-      text("Andere diensten", "ui.spCross"),
     ],
   },
   {
@@ -344,13 +298,6 @@ const SETTINGS_SECTIONS: Section[] = [
     where: "Onderaan elke pagina.",
     spots: [
       text("Zin onder de naam", "footer.tagline"),
-      text("Kolomtitel pagina's", "footer.navTitle"),
-      text("Link Uitvaart", "nav.uitvaart"),
-      text("Link Portret", "nav.portret"),
-      text("Link Huwelijk", "nav.huwelijk"),
-      text("Link homepagina", "nav.werk"),
-      text("Kolomtitel contact", "footer.contactTitle"),
-      text("Kolomtitel administratief", "footer.legalTitle"),
       text("BTW-nummer", "business.vatNumber"),
       text("IBAN", "business.iban"),
       text("Copyright", "footer.rights"),
@@ -417,7 +364,6 @@ export const EntryOverviewInput = overviewInput({ label: "Keuzescherm", sections
 
 const QUOTE: DocRef = { id: "corporateQuote", type: "corporateQuote", title: "Offerte-instellingen" };
 const CORP: DocRef = { id: "corporatePage", type: "corporatePage", title: "Corporate homepagina" };
-const small = (path: string) => text("Kleine teksten", path);
 
 /* Same order as the page (components/corporate/CorporateSite.tsx) and as the tabs. */
 const CORPORATE_SECTIONS: Section[] = [
@@ -434,14 +380,13 @@ const CORPORATE_SECTIONS: Section[] = [
       photo("Foto", "hero.photo"),
       text("Onderschrift links", "hero.caption1"),
       text("Onderschrift rechts", "hero.caption2"),
-      small("heroTexts"),
     ],
   },
   {
     title: "2. Diensten",
     icon: ImagesIcon,
     where: "De vier diensten met uitleg, trefwoorden en foto (verschijnt als je over een dienst gaat).",
-    spots: [text("Titel", "servicesHeading"), list("Diensten", "services"), small("servicesTexts")],
+    spots: [text("Titel", "servicesHeading"), list("Diensten", "services")],
   },
   {
     title: "3. Klanten",
@@ -457,15 +402,13 @@ const CORPORATE_SECTIONS: Section[] = [
       text("Titel", "workHeading"),
       text("Label", "work.label"),
       text("Filters", "work.filters.all"),
-      small("workTexts"),
-      text("Projectpagina", "caseViewTexts"),
     ],
   },
   {
     title: "5. Werkwijze (Let’s talk)",
     icon: OlistIcon,
     where: "Het blok met de vijf stappen en de tekeningen.",
-    spots: [text("Titel", "approach.heading"), text("Tekst", "approach.lead"), list("Stappen", "approach.steps"), small("approachTexts")],
+    spots: [text("Titel", "approach.heading"), text("Tekst", "approach.lead"), list("Stappen", "approach.steps")],
   },
   {
     title: "6. Offerte",
@@ -477,7 +420,7 @@ const CORPORATE_SECTIONS: Section[] = [
     title: "7. Reviews",
     icon: CommentIcon,
     where: "Wat klanten zeggen: één groot citaat, de andere in een lijst. Een review kan naar zijn project wijzen.",
-    spots: [text("Titel", "voicesHeading"), list("Reviews", "reviews"), small("voicesTexts")],
+    spots: [text("Titel", "voicesHeading"), list("Reviews", "reviews")],
   },
   {
     title: "8. Over mij",
@@ -491,7 +434,6 @@ const CORPORATE_SECTIONS: Section[] = [
       text("Gevestigd in", "about.based"),
       text("Werkgebied", "about.across"),
       text("Talen", "about.languages"),
-      small("aboutTexts"),
     ],
   },
   {
@@ -507,9 +449,6 @@ const CORPORATE_SECTIONS: Section[] = [
     spots: [
       text("Titel", "contactHeading"),
       text("Tekst", "contact.lead"),
-      small("contactTexts"),
-      text("Contactvenster", "sheetTexts"),
-      text("Gsm-balk", "mobileTexts"),
       there("Telefoon & e-mail", SETTINGS, "business.phoneDisplay"),
     ],
   },
@@ -517,20 +456,17 @@ const CORPORATE_SECTIONS: Section[] = [
     title: "Footer",
     icon: ThListIcon,
     where: "Helemaal onderaan: kolommen, de grote naam. Naam, BTW, adres en Instagram komen uit Bedrijfsgegevens.",
-    spots: [small("footerTexts"), there("Naam, BTW & adres", SETTINGS, "business.vatNumber")],
+    spots: [there("Naam, BTW & adres", SETTINGS, "business.vatNumber")],
   },
   {
-    title: "Menu & overal",
+    title: "Menu",
     icon: MenuIcon,
     optional: true,
-    where: "Het volledige-schermmenu (knop rechtsboven), de bovenbalk, het laadscherm en de knoppen die op meerdere plaatsen staan (“Build your quote”, “Call” …).",
+    where: "Het volledige-schermmenu (knop rechtsboven): korte tekst en foto per item. Namen en knoppen liggen vast in de code.",
     spots: [
-      text("Menu: Diensten", "menu.services.label"),
-      text("Menu: Work", "menu.work.label"),
-      text("Menu: Contact", "menu.contact.label"),
-      text("Knoppen (overal)", "commonTexts"),
-      text("Bovenbalk", "headerTexts"),
-      text("Laadscherm", "preloaderTexts"),
+      text("Menu: Diensten", "menu.services"),
+      text("Menu: Work", "menu.work"),
+      text("Menu: Contact", "menu.contact"),
     ],
   },
   seo("de standaard uit Op elke pagina"),
@@ -545,13 +481,13 @@ const QUOTE_SECTIONS: Section[] = [
     title: "1. Blok op de pagina",
     icon: BasketIcon,
     where: "Het blok “Build your quote” op de homepagina: de tekst, de drie tabbladen met kaartjes, “Always included” en het bonnetje “saved draft”.",
-    spots: [there("Titel", CORP, "quoteHeading"), text("Tabbladen & kaartjes", "teaser"), list("Altijd inbegrepen", "alwaysIncluded"), small("teaserTexts")],
+    spots: [there("Titel", CORP, "quoteHeading"), text("Tabbladen & kaartjes", "teaser"), list("Altijd inbegrepen", "alwaysIncluded")],
   },
   {
     title: "2. Stap 1 · jij & het event",
     icon: UserIcon,
     where: "De offertemaker (opent met “Build your quote”): naam, bedrijf, event, datum, budget, soort event. Hier ook de titels van alle stappen en de tekst na het versturen.",
-    spots: [text("Soorten event", "events"), text("Teksten van de offertemaker", "builderTexts")],
+    spots: [text("Soorten event", "events")],
   },
   {
     title: "3. Stap 2 · wat",
@@ -575,7 +511,7 @@ const QUOTE_SECTIONS: Section[] = [
     title: "6. Ticket & verzonden",
     icon: DocumentIcon,
     where: "Het ticket rechts dat meegroeit, en wat de klant ziet na het versturen.",
-    spots: [small("ticketTexts"), text("De drie stappen", "doneSteps")],
+    spots: [text("De drie stappen", "doneSteps")],
   },
   {
     title: "Prijzen",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSiteLabels } from "@/lib/ui-strings/site";
 import { notFound } from "next/navigation";
 import { sanityFetch } from "@/sanity/lib/live";
 import { HOME_QUERY, HOME_SEO_QUERY } from "@/sanity/lib/queries";
@@ -47,7 +48,7 @@ export default async function Home({ params }: PageProps) {
   return (
     <>
       <JsonLd data={professionalService(b, b.jobTitle)} />
-      <LandingApp lang={lang} settings={data.settings} home={data.home} services={data.services} />
+      <LandingApp lang={lang} settings={withSiteLabels(data.settings, lang)} home={data.home} services={data.services} />
     </>
   );
 }

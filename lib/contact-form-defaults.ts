@@ -3,6 +3,7 @@
    data + a pure merge helper, safe to import on client and server. */
 
 import type { Locale } from "./i18n";
+import { uiStrings, type UiStrings } from "./ui-strings";
 import type { StepType } from "@/components/form/contact-schema";
 import type { ServiceFormConfig } from "./site-types";
 
@@ -18,13 +19,11 @@ export type DefaultStep = {
   required: boolean;
   options?: DefaultOption[];
 };
+/* Only the texts that stay editable in the Studio; buttons, counter and error
+   messages are fixed in lib/ui-strings (form). */
 export type DefaultChrome = {
   overline: L; title: L; intro: L;
-  submitLabel: L; submittingLabel: L;
-  backLabel: L; nextLabel: L; reviewLabel: L; reviewTitle: L;
-  progressLabel: L;
-  successTitle: L; successBody: L; errorBody: L;
-  consentLabel: L; requiredError: L; emailError: L;
+  successTitle: L; successBody: L;
 };
 export type DefaultForm = { chrome: DefaultChrome; steps: DefaultStep[] };
 
@@ -39,7 +38,7 @@ export type ResolvedStep = {
   required: boolean;
   options: ResolvedOption[];
 };
-export type ResolvedChrome = Record<keyof DefaultChrome, string>;
+export type ResolvedChrome = Record<keyof DefaultChrome | keyof UiStrings["form"], string>;
 export type ResolvedForm = { chrome: ResolvedChrome; steps: ResolvedStep[] };
 
 /* ---- shared chrome (ported from the previous CONTACT_FORM copy) -------- */
@@ -51,31 +50,12 @@ const CHROME: DefaultChrome = {
     en: "A few short questions — I'll then get in touch with you personally.",
     fr: "Quelques questions — je vous recontacte ensuite personnellement.",
   },
-  submitLabel: { nl: "Verstuur aanvraag", en: "Send request", fr: "Envoyer la demande" },
-  submittingLabel: { nl: "Versturen…", en: "Sending…", fr: "Envoi…" },
-  backLabel: { nl: "Vorige", en: "Back", fr: "Précédent" },
-  nextLabel: { nl: "Volgende", en: "Next", fr: "Suivant" },
-  reviewLabel: { nl: "Nakijken", en: "Review", fr: "Vérifier" },
-  reviewTitle: { nl: "Even nakijken", en: "Quick review", fr: "Vérification" },
-  progressLabel: { nl: "Vraag {current} van {total}", en: "Question {current} of {total}", fr: "Question {current} sur {total}" },
   successTitle: { nl: "Dankjewel.", en: "Thank you.", fr: "Merci." },
   successBody: {
     nl: "Je aanvraag is verstuurd en je ontvangt een bevestiging per e-mail. Ik neem snel persoonlijk contact met je op.",
     en: "Your request has been sent and a confirmation is on its way to your inbox. I'll be in touch with you personally soon.",
     fr: "Votre demande a été envoyée et une confirmation arrive dans votre boîte mail. Je vous recontacte personnellement très vite.",
   },
-  errorBody: {
-    nl: "Er ging iets mis bij het versturen. Probeer opnieuw, of bel/mail me gerust rechtstreeks.",
-    en: "Something went wrong while sending. Please try again, or call/email me directly.",
-    fr: "Une erreur est survenue lors de l'envoi. Réessayez, ou contactez-moi directement.",
-  },
-  consentLabel: {
-    nl: "Ik ga akkoord dat mijn gegevens gebruikt worden om mijn aanvraag te beantwoorden.",
-    en: "I agree that my details may be used to answer my request.",
-    fr: "J'accepte que mes données soient utilisées pour répondre à ma demande.",
-  },
-  requiredError: { nl: "Dit veld is verplicht.", en: "This field is required.", fr: "Ce champ est obligatoire." },
-  emailError: { nl: "Vul een geldig e-mailadres in.", en: "Enter a valid email address.", fr: "Entrez une adresse e-mail valide." },
 };
 
 /* ---- reusable step builders ------------------------------------------- */
@@ -204,23 +184,25 @@ export function resolveForm(svc: string, lang: Locale, sanity: ServiceFormConfig
   const pick = (key: keyof DefaultChrome, sanityValue: string | undefined): string =>
     (sanityValue && sanityValue.trim()) || c[key][lang] || c[key].nl;
 
+  // Buttons, counter and error messages: fixed in code (lib/ui-strings).
+  const F = uiStrings(lang).form;
   const chrome: ResolvedChrome = {
     overline: pick("overline", sanity?.overline),
     title: pick("title", sanity?.title),
     intro: pick("intro", sanity?.intro),
-    submitLabel: pick("submitLabel", sanity?.submitLabel),
-    submittingLabel: pick("submittingLabel", sanity?.submittingLabel),
-    backLabel: pick("backLabel", sanity?.backLabel),
-    nextLabel: pick("nextLabel", sanity?.nextLabel),
-    reviewLabel: pick("reviewLabel", sanity?.reviewLabel),
-    reviewTitle: pick("reviewTitle", sanity?.reviewTitle),
-    progressLabel: pick("progressLabel", sanity?.progressLabel),
+    submitLabel: F.submitLabel,
+    submittingLabel: F.submittingLabel,
+    backLabel: F.backLabel,
+    nextLabel: F.nextLabel,
+    reviewLabel: F.reviewLabel,
+    reviewTitle: F.reviewTitle,
+    progressLabel: F.progressLabel,
     successTitle: pick("successTitle", sanity?.successTitle),
     successBody: pick("successBody", sanity?.successBody),
-    errorBody: pick("errorBody", sanity?.errorBody),
-    consentLabel: pick("consentLabel", sanity?.consentLabel),
-    requiredError: pick("requiredError", sanity?.requiredError),
-    emailError: pick("emailError", sanity?.emailError),
+    errorBody: F.errorBody,
+    consentLabel: F.consentLabel,
+    requiredError: F.requiredError,
+    emailError: F.emailError,
   };
 
   const sanitySteps = sanity?.steps ?? [];

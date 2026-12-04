@@ -11,7 +11,7 @@ import { quoteFromSanity } from "./quote-from-sanity";
 import { WORK_DEFAULTS } from "./work";
 import camera from "./static/camera.json";
 import { slugify } from "@/lib/slug";
-import { QUOTE_UI_DEFAULTS, UI_DEFAULTS, textsFrom } from "./ui";
+import { uiStrings } from "@/lib/ui-strings";
 
 type SanityPhoto = { _id: string; url: string | null; w?: number | null; h?: number | null; alt?: string | null } | null | undefined;
 
@@ -49,6 +49,7 @@ export function businessFrom(b: CORPORATE_QUERY_RESULT["business"] | null | unde
 }
 
 export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined, lang: Locale, links: CorporateLinks): CorporateContent {
+  const L = uiStrings(lang).corporate;
   const images: Record<ImgId, Photo> = {};
   const add = (p: SanityPhoto): ImgId => {
     if (!p?.url) return "";
@@ -91,7 +92,7 @@ export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined
       const e = page?.menu?.[m.id];
       return {
         ...m,
-        label: pick(e?.label, m.label),
+        label: L.menu[m.id],
         blurb: pick(e?.blurb, m.blurb),
         img: add(e?.photo) || (m.id === "work" ? firstCase : m.img),
       };
@@ -143,8 +144,8 @@ export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined
     menu,
     approach: approachFrom(page?.approach),
     quote: quoteFromSanity(res?.quote, lang),
-    ui: textsFrom(UI_DEFAULTS, page?.texts, lang),
-    quoteUi: textsFrom(QUOTE_UI_DEFAULTS, res?.quote?.texts, lang),
+    ui: L.ui,
+    quoteUi: L.quote,
     business: businessFrom(res?.business),
     images,
     camera: camera as CorporateContent["camera"],

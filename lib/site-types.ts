@@ -4,13 +4,15 @@
 
 import type { HOME_QUERY_RESULT, SERVICE_QUERY_RESULT } from "@/sanity/types";
 import type { Locale } from "./i18n";
+import type { WithSiteLabels } from "./ui-strings/site";
 
 export type { Locale };
 
 /* ---- landing page ----------------------------------------------------- */
 
 export type HomeData = NonNullable<HOME_QUERY_RESULT>;
-export type SiteSettings = NonNullable<HomeData["settings"]>;
+/* + the fixed labels from lib/ui-strings (added by withSiteLabels in the route). */
+export type SiteSettings = WithSiteLabels<NonNullable<HomeData["settings"]>>;
 export type HomeDoc = NonNullable<HomeData["home"]>;
 export type ServiceItem = HomeData["services"][number];
 export type SiteUi = SiteSettings["ui"];
@@ -43,7 +45,7 @@ export type SiteContent = {
 /* ---- service pages ----------------------------------------------------- */
 
 export type ServiceData = NonNullable<SERVICE_QUERY_RESULT>;
-export type ServiceSettings = NonNullable<ServiceData["settings"]>;
+export type ServiceSettings = WithSiteLabels<NonNullable<ServiceData["settings"]>>;
 export type ServicePageDoc = NonNullable<ServiceData["page"]>;
 export type ServiceCrossLink = ServiceData["others"][number];
 export type ServiceUi = ServiceSettings["ui"];

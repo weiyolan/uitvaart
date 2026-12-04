@@ -119,7 +119,7 @@ async function patch() {
   const menu = Object.fromEntries(
     MENU_DEFAULTS.items.map((m) => [
       m.id,
-      { _type: "object", label: enS(m.label), blurb: enT(m.blurb), ...(m.img ? { photo: ref(m.img) } : {}) },
+      { _type: "object", blurb: enT(m.blurb), ...(m.img ? { photo: ref(m.img) } : {}) },
     ]),
   );
 

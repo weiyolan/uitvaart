@@ -284,10 +284,10 @@ export const serviceType = defineType({
       type: "object",
       group: "contactForm",
       description:
-        "Deel 8, onderaan de dienstpagina: titel + tekst, het formulier (één vraag per scherm) en de knoppen Bel/Mail (die staan in Op elke pagina → Contact). Leeg = de ingebouwde standaardvragen en -teksten.",
+        "Deel 8, onderaan de dienstpagina: titel + tekst, het formulier (één vraag per scherm) en de knoppen Bel/Mail (die staan in Op elke pagina → Contact). Leeg = de ingebouwde standaardvragen en -teksten. Knoppen en foutmeldingen liggen vast in de code (lib/ui-strings).",
       fieldsets: [
         { name: "intro", title: "Titel en tekst boven het formulier", options: { collapsible: true, collapsed: false } },
-        { name: "chrome", title: "Knoppen & meldingen in het formulier", options: { collapsible: true, collapsed: true } },
+        { name: "chrome", title: "Na het versturen", options: { collapsible: true, collapsed: true } },
       ],
       fields: [
         defineField({ name: "overline", title: "Kleine regel", description: "Boven de titel van het aanvraagblok.", type: "internationalizedArrayString", fieldset: "intro" }),
@@ -301,25 +301,8 @@ export const serviceType = defineType({
           type: "array",
           of: [defineArrayMember({ type: "formStep" })],
         }),
-        defineField({ name: "nextLabel", title: "Knop: volgende", type: "internationalizedArrayString", fieldset: "chrome" }),
-        defineField({ name: "backLabel", title: "Knop: vorige", type: "internationalizedArrayString", fieldset: "chrome" }),
-        defineField({
-          name: "progressLabel",
-          title: "Teller",
-          description: "Boven elke vraag. Gebruik {current} en {total}, bv. “Vraag {current} van {total}”.",
-          type: "internationalizedArrayString",
-          fieldset: "chrome",
-        }),
-        defineField({ name: "reviewLabel", title: "Knop: nakijken", description: "Na de laatste vraag.", type: "internationalizedArrayString", fieldset: "chrome" }),
-        defineField({ name: "reviewTitle", title: "Nakijken: titel", description: "Titel van het overzicht vóór verzenden.", type: "internationalizedArrayString", fieldset: "chrome" }),
-        defineField({ name: "consentLabel", title: "Toestemming (privacy)", description: "Vinkje bij het nakijken.", type: "internationalizedArrayString", fieldset: "chrome" }),
-        defineField({ name: "submitLabel", title: "Knop: verzenden", type: "internationalizedArrayString", fieldset: "chrome" }),
-        defineField({ name: "submittingLabel", title: "Knop: verzenden (bezig)", description: "Terwijl het verstuurd wordt, bv. “Bezig…”.", type: "internationalizedArrayString", fieldset: "chrome" }),
         defineField({ name: "successTitle", title: "Gelukt: titel", description: "Na verzenden.", type: "internationalizedArrayString", fieldset: "chrome" }),
         defineField({ name: "successBody", title: "Gelukt: tekst", type: "internationalizedArrayText", fieldset: "chrome" }),
-        defineField({ name: "errorBody", title: "Mislukt: tekst", description: "Als verzenden niet lukt.", type: "internationalizedArrayText", fieldset: "chrome" }),
-        defineField({ name: "requiredError", title: "Melding: verplicht veld", type: "internationalizedArrayString", fieldset: "chrome" }),
-        defineField({ name: "emailError", title: "Melding: ongeldig e-mailadres", type: "internationalizedArrayString", fieldset: "chrome" }),
       ],
     }),
 
