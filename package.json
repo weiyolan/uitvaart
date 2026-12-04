@@ -10,6 +10,8 @@
     "typegen": "sanity schema extract --path=schema.json && sanity typegen generate",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "seed:corporate": "tsx --env-file=.env.local scripts/import-corporate.ts",
+    "sanity:usage": "tsx scripts/sanity-usage.ts",
+    "sanity:attrs": "tsx scripts/attribute-report.ts",
     "test": "vitest run"
   },
   "overrides": {
