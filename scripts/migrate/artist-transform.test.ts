@@ -85,6 +85,11 @@ describe("projectDoc", () => {
     expect((d.location as unknown[]).length).toBe(2);
     expect(d.seo).toEqual({ _type: "seo", metaTitle: [{ _key: "en", _type: "internationalizedArrayStringValue", language: "en", value: "T" }] });
   });
+  it("normalizes non-ASCII slugs", () => {
+    const n = projectDoc({ ...base, slug: { current: "talvez-Ão" } });
+    expect(n._id).toBe("artist-talvez-ao");
+    expect(n.slug).toEqual({ _type: "slug", current: "talvez-ao" });
+  });
   it("throws without a slug", () => {
     expect(() => projectDoc({ ...base, slug: undefined })).toThrow(/no slug/);
   });

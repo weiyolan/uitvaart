@@ -1,0 +1,89 @@
+Source erjr84ua (read only) → target daxfkv44/production
+Categories: bts, art · + corporate SEO
+
+Projects: 21 (bts 18, art 3)
+Photos: 480 · assets 480 (0.84 GB) · without NL alt: 0
+Categories: artistCategory-bts bg #4B0E07 · artistCategory-art bg #070b22
+
+Corporate SEO (setIfMissing):
+  → 20km through Brussels (20km-through-brussels)                          corporateCase-16 vrt-20-km-through-brussels
+  → 70 jaar TV (70-years-of-tv-vrt)                                        corporateCase-20 vrt-70-years-of-television
+  ✗ Allemaal Amerikaans (allemaal-amerikaans)                              (no case: not ported)
+  ✗ Blendclub XL (blendclub-xl-2024)                                       (no case: not ported)
+  → Blendclub XL (blendclub-xl-2026)                                       corporateCase-3 vrt-blendclub-xl
+  → Come Back at Film Festival Oostende (come-back-at-film-festival-oostende) corporateCase-19 eyeworks-come-back-film-festival-oostende
+  → Fungtional Autumn Event (fungtional-autumn-event)                      corporateCase-12 fungtional-autumn-event
+  → Fungtional Product Launch (fungtional-product-launch)                  corporateCase-11 fungtional-product-launch
+  ✗ KRAAK KRAAK KRAAK (kraak-kraak-kraak)                                  (no case: not ported)
+  → KU Leuven 600 Years - Wetenschap is Overal (kuleuven-600-years)        corporateCase-7 ku-leuven-600-years-wetenschap-is-overal
+  → MNM - Back to the 90's (mnm-back-to-the-90s)                           corporateCase-15 mnm-back-to-the-90-s
+  → Mastercard & Excellence in Consumer Engagement Summit (ECES) (mastercard-and-eces) corporateCase-4 mastercard-uk-excellence-in-consumer-engagement-summit
+  → Mastercard & Smart City Expo World Congress (SCEWC) (mastercard-and-scewc) corporateCase-9 mastercard-global-smart-city-expo-world-congress
+  → Mastercard at Money20/20 Europe 2026 (mastercard-money2020)            corporateCase-2 mastercard-global-money20-20-europe
+  → Miko Coffee Roaster (miko-coffee-roaster)                              corporateCase-14 miko-coffee-miko-coffee-roaster
+  → Padelfinale in Bar August (bar-auguste-vrt-zomerbar)                   corporateCase-18 vrt-padel-final-at-bar-august
+  → Plan VRT - Foodmaker Keynote (foodmaker-keynote-vrt)                   corporateCase-10 foodmaker-vrt-plan-vrt-foodmaker-keynote
+  → Teamday VRT Studio's (teambuilding-vrt-studios)                        corporateCase-17 vrt-studio-team-day
+  → The Brand ReFitCo (branding-refitco)                                   corporateCase-13 refitco-the-brand-refitco
+  → VRT Retiree Reunion (pensioenfeest-vrt)                                corporateCase-22 vrt-retiree-reunion
+  → Vlaanderen Feest 2024 (vlaanderen-feest-2024)                          corporateCase-21 vrt-vlaanderen-feest
+
+Uploading 480 of 480 assets (0 already there)
+  10/480
+  20/480
+  30/480
+  40/480
+  50/480
+  60/480
+  70/480
+  80/480
+  90/480
+  100/480
+  110/480
+  120/480
+  130/480
+  140/480
+  150/480
+  160/480
+  170/480
+  180/480
+  190/480
+  200/480
+  210/480
+  220/480
+  230/480
+  240/480
+  250/480
+  260/480
+  270/480
+  280/480
+  290/480
+  300/480
+  310/480
+  320/480
+  330/480
+  340/480
+  350/480
+  360/480
+  370/480
+  380/480
+  390/480
+  400/480
+  410/480
+  420/480
+  430/480
+  440/480
+  450/480
+  460/480
+  470/480
+  480/480
+
+Writing documents
+  ✓ photos: 480
+  ✓ categories: 2
+Error: createOrReplace(): "artist-talvez-Ão" is not a valid document ID
+    at validateDocumentId (/home/user/uitvaart/node_modules/@sanity/client/src/validators.ts:34:11)
+    at Object.requireDocumentId (/home/user/uitvaart/node_modules/@sanity/client/src/validators.ts:43:3)
+    at Transaction.createOrReplace (/home/user/uitvaart/node_modules/@sanity/client/dist/index.cjs:570:51)
+    at writeAll (/home/user/uitvaart/scripts/migrate/artist-import.ts:233:17)
+    at main (/home/user/uitvaart/scripts/migrate/artist-import.ts:246:9)

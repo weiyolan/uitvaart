@@ -1,6 +1,7 @@
 /* Pure transforms: old studio (erjr84ua, `project` & co.) → new studio (daxfkv44).
  * No I/O here; see artist-import.ts. Tested in artist-transform.test.ts. */
 import { CREDIT_ROLES } from "../../lib/artist/categories";
+import { slugify } from "../../lib/slug";
 
 export const LANGS = ["nl", "en", "fr"] as const;
 type Lang = (typeof LANGS)[number];
@@ -127,7 +128,8 @@ export function seoObj(s: OldSeo | undefined, photoFor?: (img: OldImage) => stri
 }
 
 export function projectDoc(p: OldProject): Doc {
-  const slug = p.slug?.current;
+  // Old slugs are kept, but normalized to lowercase ASCII ("talvez-Ão" → "talvez-ao"): valid ids, clean URLs.
+  const slug = p.slug?.current ? slugify(p.slug.current) : undefined;
   if (!slug) throw new Error(`project ${p._id} (${p.title}) has no slug`);
   const cover = assetId(p.mainImage?.image);
   if (!cover) throw new Error(`project ${slug} has no mainImage`);
