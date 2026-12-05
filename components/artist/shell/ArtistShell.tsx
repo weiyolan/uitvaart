@@ -2,7 +2,7 @@
 /* The old _app.js: app context → skip link → Lenis → nav → page → cursor.
    The footer is NOT rendered here: like in the old site every page renders its own <Footer/> (./Footer). */
 import { useEffect } from "react";
-import { ArtistAppProvider, useAppContext, type ArtistCategoryNav, type BusinessInfo } from "../context/ArtistApp";
+import { ArtistAppProvider, useAppContext, type BusinessInfo } from "../context/ArtistApp";
 import type { Locale } from "@/lib/i18n";
 import ArtistLenis from "./ArtistLenis";
 import Navigation from "./Navigation";
@@ -11,9 +11,9 @@ import SkipLink from "./SkipLink";
 import Cursor from "../Cursor";
 import { MODE_KEY } from "./ThemeToggle";
 
-export function ArtistShell({ locale, categories, businessInfo, children }: { locale: Locale; categories: ArtistCategoryNav[]; businessInfo: BusinessInfo; children: React.ReactNode }) {
+export function ArtistShell({ locale, businessInfo, children }: { locale: Locale; businessInfo: BusinessInfo; children: React.ReactNode }) {
   return (
-    <ArtistAppProvider locale={locale} categories={categories} businessInfo={businessInfo}>
+    <ArtistAppProvider locale={locale} businessInfo={businessInfo}>
       <ThemeInit />
       <SkipLink />
       <ArtistLenis>

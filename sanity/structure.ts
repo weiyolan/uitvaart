@@ -1,7 +1,6 @@
 import type { StructureResolver } from "sanity/structure";
-import { CaseIcon, CogIcon, FolderIcon, CommentIcon, DocumentIcon, EnvelopeIcon, HomeIcon, ImagesIcon, InboxIcon, ProjectsIcon, SplitVerticalIcon, BillIcon } from "@sanity/icons";
+import { CaseIcon, CogIcon, CommentIcon, DocumentIcon, EnvelopeIcon, HomeIcon, ImagesIcon, InboxIcon, ProjectsIcon, SplitVerticalIcon, BillIcon } from "@sanity/icons";
 import { PhotoLibraryPane } from "./components/PhotoLibraryPane";
-import { ARTIST_CATEGORIES } from "../lib/artist/categories";
 
 /* Follows the website, most-used first (see SANITY.md → "Studio UX"):
    1. Berichten — what came in (inbox), newest first; corporate requests apart
@@ -75,52 +74,10 @@ export const structure: StructureResolver = (S) =>
         .icon(ImagesIcon)
         .child(S.document().schemaType("artistPage").documentId("artistPage").title("Artist website — overzicht")),
       S.listItem()
-        .id("artistCategories")
-        .title("Categorieën")
-        .icon(FolderIcon)
-        .child(
-          S.list()
-            .title("Categorieën")
-            .items(
-              ARTIST_CATEGORIES.map((c) =>
-                S.listItem()
-                  .id(`artistCategory-${c.key}`)
-                  .title(c.title)
-                  .icon(FolderIcon)
-                  .child(S.document().schemaType("artistCategory").documentId(`artistCategory-${c.key}`).title(c.title)),
-              ),
-            ),
-        ),
-      S.listItem()
         .id("artistProjects")
         .title("Projecten")
         .icon(ProjectsIcon)
-        .child(
-          S.list()
-            .title("Projecten (artist)")
-            .items([
-              ...ARTIST_CATEGORIES.map((c) =>
-                S.listItem()
-                  .id(`artistProjects-${c.key}`)
-                  .title(c.title)
-                  .icon(ProjectsIcon)
-                  .child(
-                    S.documentList()
-                      .title(c.title)
-                      .schemaType("artistProject")
-                      .filter(`_type == "artistProject" && $cat in categories`)
-                      .params({ cat: c.key })
-                      .initialValueTemplates([S.initialValueTemplateItem("artistProject-cat", { cat: c.key })])
-                      .defaultOrdering([{ field: "date", direction: "desc" }]),
-                  ),
-              ),
-              S.divider(),
-              S.listItem()
-                .id("artistProjects-all")
-                .title("Alle projecten")
-                .child(S.documentTypeList("artistProject").title("Alle projecten").defaultOrdering([{ field: "date", direction: "desc" }])),
-            ]),
-        ),
+        .child(S.documentTypeList("artistProject").title("Projecten").defaultOrdering([{ field: "date", direction: "desc" }])),
       S.divider().title("Corporate website"),
       S.listItem()
         .id("corporatePage")

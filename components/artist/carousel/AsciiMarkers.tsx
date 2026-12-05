@@ -3,7 +3,7 @@ export default function AsciiMarkers({ activeIndex, total, visible }: { activeIn
     <div className="w-full pl-4 pr-10 md:px-0 md:pr-[10vw]">
       <div className="relative flex items-center justify-between">
         {Array.from({ length: total }, (_, i) => (
-          <span key={i} className={`font-mono text-xs leading-none text-foreground/25 ${activeIndex == i ? "opacity-0" : ""}`}>
+          <span key={i} className={`font-mono text-xs leading-none text-foreground/25 ${activeIndex == i ? "opacity-0" : ""} ${total > 12 ? "max-[400px]:invisible" : ""}`}>
             *
           </span>
         ))}

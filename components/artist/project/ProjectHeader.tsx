@@ -10,7 +10,7 @@ export default function ProjectHeader({
   subTitle,
   by,
   partnerLink,
-  category,
+  slug,
   prevSlug,
   nextSlug,
 }: {
@@ -18,7 +18,7 @@ export default function ProjectHeader({
   subTitle?: string | null;
   by?: string | null;
   partnerLink?: string | null;
-  category: string;
+  slug: string;
   prevSlug: string;
   nextSlug: string;
 }) {
@@ -27,18 +27,18 @@ export default function ProjectHeader({
     <>
       <nav className="flex mt-16 md:mt-20 lg:gap-12 justify-between text-sm">
         {/* =======================BACK TO GALLERY======================= */}
-        <Link title={t.projectBack} className="group relative flex gap-1 items-center w-fit h-fit font-mono font-normal transition-all " href={href(`/${category}`)}>
+        <Link title={t.projectBack} className="group relative flex gap-1 items-center w-fit h-fit font-mono font-normal transition-all " href={href(`/?p=${encodeURIComponent(slug)}`)}>
           <Arrow />
           <div>{t.projectBack}</div>
         </Link>
         <div className="flex font-mono font-normal gap-4 mr-auto">
           {/* =======================PREVIOUS======================= */}
-          <Link title={t.projectPrevTitle} className="hidden group transition-all md:flex items-center gap-1 w-fit h-fit" href={href(`/${category}/${prevSlug}`)}>
+          <Link title={t.projectPrevTitle} className="hidden group transition-all md:flex items-center gap-1 w-fit h-fit" href={href(`/${prevSlug}`)}>
             <AiFillCaretLeft className="fill-foreground opacity-100 w-3 h-3 transition-all group-hover:-translate-x-1 group-hover:scale-105" />
             <div>{t.projectPrev}</div>
           </Link>
           {/* =======================NEXT======================= */}
-          <Link title={t.projectNextTitle} className="hidden group transition-all md:flex items-center gap-1 w-fit h-fit" href={href(`/${category}/${nextSlug}`)}>
+          <Link title={t.projectNextTitle} className="hidden group transition-all md:flex items-center gap-1 w-fit h-fit" href={href(`/${nextSlug}`)}>
             <div>{t.projectNext}</div>
             <AiFillCaretRight className="fill-foreground opacity-100 w-3 h-3 transition-all group-hover:translate-x-1 group-hover:scale-105" />
           </Link>

@@ -11,7 +11,7 @@ import ThemeToggle from "./ThemeToggle";
 import { navTargets } from "./nav-links";
 
 export default function NavigationMobile() {
-  const { locale, categories, categoryShortLabels, categoryLabels, t } = useAppContext();
+  const { locale, t } = useAppContext();
   const pathname = usePathname();
   const targets = navTargets(locale);
   // The menu is open "at" a path: navigating anywhere closes it (old: routeChangeStart).
@@ -86,7 +86,6 @@ export default function NavigationMobile() {
     { dependencies: [menuOpen] },
   );
 
-  const cats = categories.filter((c) => c.slug);
   const underline = (on: boolean) => (on ? "underline underline-offset-4" : "");
 
   return (
@@ -108,18 +107,6 @@ export default function NavigationMobile() {
           <Link data-menu-item="" href={targets.home} className={`text-xl font-normal opacity-0 invisible text-foreground ${underline(pathname === targets.home)}`}>
             {t.navHome}
           </Link>
-
-          {/* Subcategories — always visible, indented */}
-          {cats.map((c) => (
-            <Link
-              key={c.slug}
-              data-menu-item=""
-              href={`${targets.home}/${c.slug}`}
-              className={`text-base pr-2 opacity-0 invisible text-foreground/80 ${pathname.startsWith(`${targets.home}/${c.slug}`) ? "font-bold" : "font-normal"}`}
-            >
-              {categoryShortLabels?.[c.slug!] || categoryLabels?.[c.slug!] || c.slug}
-            </Link>
-          ))}
 
           {/* Privé */}
           <a data-menu-item="" href={targets.prive} className="text-xl font-normal opacity-0 invisible text-foreground">

@@ -14,7 +14,7 @@ export default async function ArtistLayout({ children, params }: { children: Rea
   return (
     <div className={`artist ${artistFonts}`} data-mode="light" suppressHydrationWarning>
       <SiteArrived site="artist" />
-      <ArtistShell locale={lang} categories={shell?.categories ?? []} businessInfo={shell?.business ?? {}}>
+      <ArtistShell locale={lang} businessInfo={shell?.business ?? {}}>
         {children}
       </ArtistShell>
     </div>

@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { client } from "@/sanity/lib/client";
 import { ARTIST_SITEMAP_QUERY, CORPORATE_CASE_SLUGS_QUERY, SITEMAP_SERVICE_SLUGS_QUERY } from "@/sanity/lib/queries";
-import { artistCategoryByKey } from "@/lib/artist/categories";
 import { LOCALE_IDS } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/jsonld";
 
@@ -19,15 +18,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .withConfig({ useCdn: false, stega: false, perspective: "published" })
     .fetch(ARTIST_SITEMAP_QUERY)
     .catch(() => null);
-  /* Artist chapter: start page, categories (not noIndex), projects with their photos (Google Images). */
+  /* Artist chapter: start page + every project (flat /artist/<slug>) with their photos (Google Images). */
   const artistPaths: { path: string; images?: string[]; lastModified?: string }[] = [
     { path: "/artist" },
-    ...(artist?.categories ?? []).flatMap((c) => (c.slug && !c.noIndex ? [{ path: `/artist/${c.slug}`, lastModified: c._updatedAt }] : [])),
     ...(artist?.projects ?? []).flatMap((p) => {
-      const cat = artistCategoryByKey(p.cat ?? "");
-      if (!cat || !p.slug) return [];
+      if (!p.slug) return [];
       const images = (p.images ?? []).filter((u): u is string => !!u).map((u) => `${u}?w=1600` /* single param: Next does not escape & in image:loc */);
-      return [{ path: `/artist/${cat.slug}/${p.slug}`, images, lastModified: p._updatedAt }];
+      return [{ path: `/artist/${p.slug}`, images, lastModified: p._updatedAt }];
     }),
   ];
 
@@ -48,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...entry(path),
     lastModified: lastModified ? new Date(lastModified) : new Date(),
     changeFrequency: "monthly",
-    priority: path === "/artist" ? 1 : path.split("/").length <= 3 ? 0.8 : 0.6,
+    priority: path === "/artist" ? 1 : 0.7,
     ...(images?.length ? { images } : {}),
   }));
   return [...paths.map((path) => ({

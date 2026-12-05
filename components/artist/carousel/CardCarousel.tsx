@@ -1,25 +1,26 @@
 "use client";
 import { useRef, useState, useMemo, useCallback, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { gsap, Observer, useGSAP } from "../lib/gsap";
-import { useAppContext } from "../context/ArtistApp";
+import { useAppContext, useRouter } from "../context/ArtistApp";
 import type { ArtistImage } from "../SanityImage";
 import CarouselCard from "./CarouselCard";
 import ScrollHint from "./ScrollHint";
-import CategoryList, { M as STRIP_M, MOBILE_CARD_UP_SHIFT_VH } from "./CategoryList";
+import CarouselRail, { M as STRIP_M, MOBILE_CARD_UP_SHIFT_VH } from "./CarouselRail";
 import AsciiMarkers from "./AsciiMarkers";
 
-/** What the carousel needs per card (old getStaticProps shape + localized label/description). */
-export type CarouselCategory = {
+/** One project card (localized). */
+export type CarouselItem = {
   slug: string;
   label: string;
+  kicker: string;
   description: string;
   image: ArtistImage;
   alt: string;
-  projectCount: number;
+  count: number;
   year: string;
   href: string;
   bgColor: string;
-  customBgColor: boolean;
 };
 
 const Z_DISTANCE = 150 //150
@@ -30,9 +31,14 @@ const WHEEL_BREAKPOINT = 1024
 const STAGGER_FRACTION = 0.09
 const STAGGER_MIN = 12
 const STAGGER_MAX = 120
-// Category-rail label fit (desktop): show full labels only when the left gutter can hold the longest one
-const RAIL_GAP = 24 // keep in sync with CategoryList's RAIL_GAP
-const DESKTOP_LABEL_CHAR_PX = 8.6 // ≈ Space Mono advance width at md:text-sm (14px)
+// Fewer real cards than this → repeat them so the wrap-around loop has depth (2 → 6 …).
+const MIN_LOOP = 6
+// Cards behind the front that stay visible; deeper cards fade to 0 (was: fade over half the loop).
+const BACK_VISIBLE = 6
+// Cards within this ring distance of the front mount their full image; the rest show the lqip only.
+const IMAGE_WINDOW = 3
+// Rail jumps farther than this teleport to one card before the target, then animate one step.
+const FAR_JUMP = 3
 
 function easeOutQuint(t: number) {
   return 1-Math.pow(1-t,5)
@@ -73,36 +79,80 @@ function wrap(value: number, total: number) {
   return ((value % total) + total) % total
 }
 
-export default function CardCarousel({ categories }: { categories: CarouselCategory[] }) {
-  const { width, height, categoryShortLabels, t } = useAppContext()
-  const TOTAL_REAL = categories.length
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [frontCardIndex, setFrontCardIndex] = useState(0)
+/** Opacity of a card at wrapped depth z (z > 0 = in front of the focal card). Shared by the ticker + the intro. */
+function cardOpacity(wrappedZ: number, halfTotal: number) {
+  if (wrappedZ > 0) {
+    const frontDepth = Math.min(wrappedZ / Z_DISTANCE, 1)
+    return Math.max(0, 1 - easeOutQuint(frontDepth))
+  }
+  const span = Math.min(halfTotal, BACK_VISIBLE * Z_DISTANCE)
+  const back = Math.abs(wrappedZ) / span
+  // Short loops (span = halfTotal): the old look. Long loops: also fade the last card to 0 before the cut-off.
+  const tail = span < halfTotal ? Math.min(1, Math.max(0, (1 - back) / 0.15)) : 1
+  return Math.max(0, 1 - Math.min(back, 1) * 0.8) * tail
+}
+
+/** Shortest distance between two indices on a ring of n. */
+function ringDist(a: number, b: number, n: number) {
+  const d = Math.abs(a - b) % n
+  return Math.min(d, n - d)
+}
+
+/** Index of ?p=<slug> (back link from a project page), else 0. */
+function initialIndex(items: CarouselItem[], p: string | null) {
+  const i = p ? items.findIndex((it) => it.slug === p) : -1
+  return i > 0 ? i : 0
+}
+
+export default function CardCarousel({ items }: { items: CarouselItem[] }) {
+  const { width, height, t } = useAppContext()
+  const router = useRouter()
+  const TOTAL_REAL = items.length
+  // ?p= seeds the first render (no flash of card 1). useSearchParams, not window.location: on a
+  // client-side navigation the address bar is not updated yet when this first renders.
+  const searchParams = useSearchParams()
+  const [startIndex] = useState(() => initialIndex(items, searchParams.get('p')))
+  const [activeIndex, setActiveIndex] = useState(startIndex)
+  const [frontCardIndex, setFrontCardIndex] = useState(startIndex)
   const [scrollHintVisible, setScrollHintVisible] = useState(true)
   const [titleVisible, setTitleVisible] = useState(true)
 
-  const bgColor = useMemo(() => {
-    const cat = categories[activeIndex]
-    const color = cat?.bgColor || '#1a1a1a'
-    if (cat?.customBgColor) return color
-    return darkenColor(color)
-  }, [activeIndex, categories])
+  const bgColor = useMemo(() => darkenColor(items[activeIndex]?.bgColor || '#1a1a1a'), [activeIndex, items])
 
   const wrapperRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
-  const scrollValue = useRef(0)
-  const currentValue = useRef(0)
+  const scrollValue = useRef(startIndex * Z_DISTANCE)
+  const currentValue = useRef(startIndex * Z_DISTANCE)
   const hasScrolled = useRef(false)
-  const cardIndex = useRef(0)
+  const cardIndex = useRef(startIndex)
   const isAnimating = useRef(false)
   const timeouts = useRef<number[]>([])
 
   const isMobileWheel = !!width && width < WHEEL_BREAKPOINT
 
-  // Duplicate categories for infinite loop
-  const duplicated = useMemo(() => [...categories, ...categories], [categories])
+  // Strip ?p= once used, so a reload starts fresh and the URL stays canonical
+  // (native replaceState is synced with the App Router).
+  const hasP = searchParams.has('p')
+  useEffect(() => {
+    if (hasP) window.history.replaceState(null, '', window.location.pathname)
+  }, [hasP])
+
+  // Cards whose full image was mounted once stay mounted (no re-download / flicker when scrolling back).
+  // Updated during render when the front card changes (React's "adjust state on prop change" pattern).
+  const [seen, setSeen] = useState<{ front: number; set: Set<number> }>(() => ({ front: -1, set: new Set() }))
+
+  // Repeat the cards only when there are too few for the infinite loop.
+  const duplicated = useMemo(() => {
+    if (!items.length || items.length >= MIN_LOOP) return items
+    return Array.from({ length: Math.ceil(MIN_LOOP / items.length) }, () => items).flat()
+  }, [items])
   const totalCards = duplicated.length
   const totalZDistance = totalCards * Z_DISTANCE
+  if (seen.front !== frontCardIndex) {
+    const set = new Set(seen.set)
+    for (let i = 0; i < totalCards; i++) if (ringDist(i, frontCardIndex, totalCards) <= IMAGE_WINDOW) set.add(i)
+    setSeen({ front: frontCardIndex, set })
+  }
 
   // Responsive card dimensions (16:9, centered)
   const cardWidth = useMemo(() => {
@@ -116,7 +166,7 @@ export default function CardCarousel({ categories }: { categories: CarouselCateg
   // Vertical stagger between stacked cards, proportional to card size
   const yStep = Math.max(STAGGER_MIN, Math.min(STAGGER_MAX, cardHeight * STAGGER_FRACTION))
 
-  // Left edge of the centered card — keep the category rail beside it on big screens
+  // Left edge of the centered card — keep the project rail beside it on big screens
   const cardLeft = width ? Math.max(0, (width - cardWidth) / 2) : 0
 
   // Mobile only: shift the card + strip up by cardUpShiftPx (px) to open room for the description below the strip.
@@ -128,22 +178,10 @@ export default function CardCarousel({ categories }: { categories: CarouselCateg
   const gapMul = (width ?? 0) > 400 ? 1.6 : 1.2
   const mobileDescriptionTop = isMobileWheel ? cardHeight + 2 * STRIP_M.GAP_BELOW * gapMul + STRIP_M.VIEW_H : null
 
-  // Category labels: short on the mobile strip, and on desktop until the left gutter can fit the
-  // longest full label — so full labels never clip (no fade needed). FR labels are longer, so the
-  // threshold rises automatically with label length.
-  const longestFullPx = useMemo(
-    () => categories.reduce((m, c) => Math.max(m, c.label?.length || 0), 0) * DESKTOP_LABEL_CHAR_PX,
-    [categories]
-  )
-  const useShortLabels = isMobileWheel || cardLeft - RAIL_GAP < longestFullPx
-  const wheelLabels = useMemo(
-    () => categories.map((c, i) => {
-      const base = useShortLabels ? (categoryShortLabels?.[c.slug] || c.label) : c.label
-      // Append (after the name, since the rail is right-aligned) a zero-padded index ("01.", "02.") + an extra (en-space) gap;   doesn't collapse like ASCII spaces
-      return (width ?? 0) > 1180 ? `${base} | ${String(i + 1).padStart(2, '0')}` : base //\u2002
-    }),
-    [categories, useShortLabels, categoryShortLabels, width]
-  )
+  // Rail labels = project titles (desktop: ellipsis in the gutter + " | 01" index on wide screens).
+  const railLabels = useMemo(() => items.map((it) => it.label), [items])
+  // The " | 01" index only when the gutter also fits ~20 title characters (≈ 8.6px each at 14px Space Mono).
+  const showRailIndex = (width ?? 0) > 1180 && cardLeft - 30 >= 25 * 8.6
 
   // Shared scroll-by-delta logic
   const scrollBy = useCallback((delta: number) => {
@@ -177,14 +215,37 @@ export default function CardCarousel({ categories }: { categories: CarouselCateg
     }
   }, [])
 
-  // Jump to a specific category index (shortest path)
+  // Jump to a specific project index (shortest path). Far jumps teleport to one card before the
+  // target first, so the lerp animates a single step instead of flying through every card.
   const goToIndex = useCallback((targetIndex: number) => {
+    if (isAnimating.current) return
     const current = ((cardIndex.current % TOTAL_REAL) + TOTAL_REAL) % TOTAL_REAL
     let delta = targetIndex - current
     if (delta > TOTAL_REAL / 2) delta -= TOTAL_REAL
     else if (delta < -TOTAL_REAL / 2) delta += TOTAL_REAL
+    if (Math.abs(delta) > FAR_JUMP) {
+      const step = Math.sign(delta)
+      cardIndex.current += delta - step
+      scrollValue.current = currentValue.current = cardIndex.current * Z_DISTANCE
+      delta = step
+    }
     scrollBy(delta)
   }, [scrollBy, TOTAL_REAL])
+
+  // Keyboard: arrows / PageUp / PageDown step, Enter opens the front card (unless a control has focus).
+  const frontHref = items[activeIndex]?.href
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
+      const el = e.target as HTMLElement | null
+      if (el?.closest('input, textarea, select, [contenteditable="true"]')) return
+      if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); scrollBy(1) }
+      else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); scrollBy(-1) }
+      else if (e.key === 'Enter' && frontHref && (!el || el === document.body || el === wrapperRef.current)) { e.preventDefault(); router.push(frontHref) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [scrollBy, frontHref, router])
 
   // Wheel/touch input via separate Observers — touch direction is inverted
   useGSAP(() => {
@@ -214,7 +275,7 @@ export default function CardCarousel({ categories }: { categories: CarouselCateg
   }, { dependencies: [scrollBy] })
 
   // GSAP ticker render loop
-  const lastIdx = useRef({ active: 0, front: 0 })
+  const lastIdx = useRef({ active: startIndex, front: startIndex })
   useGSAP(() => {
     function onTick() {
       // Lerp toward target
@@ -237,15 +298,8 @@ export default function CardCarousel({ categories }: { categories: CarouselCateg
         const cardDepth = wrappedZ / Z_DISTANCE
         const yOffset = cardDepth * yStep * perspectiveScale
 
-        // Opacity — asymmetric: cards in front fade fast, cards behind fade gently
-        let opacity
-        if (wrappedZ > 0) {
-          const frontDepth = Math.min(wrappedZ / Z_DISTANCE, 1)
-          opacity = Math.max(0, 1 - easeOutQuint(frontDepth))
-        } else {
-          const backDepth = Math.abs(wrappedZ) / halfTotal
-          opacity = Math.max(0, 1 - backDepth * 0.8)
-        }
+        // Opacity — asymmetric: cards in front fade fast, cards behind fade gently (BACK_VISIBLE deep)
+        const opacity = cardOpacity(wrappedZ, halfTotal)
 
         // z-index — front cards on top
         const zIndex = totalCards - Math.abs(Math.round(wrappedZ / Z_DISTANCE))
@@ -265,7 +319,7 @@ export default function CardCarousel({ categories }: { categories: CarouselCateg
         lastIdx.current.active = normalized
         setActiveIndex(normalized)
       }
-      // Exactly one duplicated card is the visual front, so the same-category duplicate at the
+      // Exactly one duplicated card is the visual front, so the same-project duplicate at the
       // back of the loop never renders a faint duplicate title/description.
       const front = ((rawIndex % totalCards) + totalCards) % totalCards
       if (lastIdx.current.front !== front) {
@@ -285,12 +339,12 @@ export default function CardCarousel({ categories }: { categories: CarouselCateg
     if (!wrapper) return
     const root: ParentNode = wrapper.closest('.artist') ?? document
     const q = (name: string) => Array.from(root.querySelectorAll(`[data-transition="${name}"]`))
-    const nav = q('nav'), heroTitle = q('hero-title'), categoryList = q('category-list'), bottomBar = q('bottom-bar')
+    const nav = q('nav'), heroTitle = q('hero-title'), rail = q('rail'), bottomBar = q('bottom-bar')
 
     gsap.set(wrapper, { autoAlpha: 1 })
     gsap.set(nav, { autoAlpha: 0, y: -20 })
     gsap.set(heroTitle, { autoAlpha: 0, y: -20 })
-    gsap.set(categoryList, { autoAlpha: 0, x: -30 })
+    gsap.set(rail, { autoAlpha: 0, x: -30 })
     gsap.set(bottomBar, { autoAlpha: 0, y: 20 })
 
     const cv = cardIndex.current * Z_DISTANCE
@@ -303,14 +357,7 @@ export default function CardCarousel({ categories }: { categories: CarouselCateg
       const rawZ = i * Z_DISTANCE - cv
       const wrappedZ = wrap(rawZ + halfTotal, totalZDistance) - halfTotal
 
-      let opacity
-      if (wrappedZ > 0) {
-        const frontDepth = Math.min(wrappedZ / Z_DISTANCE, 1)
-        opacity = Math.max(0, 1 - easeOutQuint(frontDepth))
-      } else {
-        const backDepth = Math.abs(wrappedZ) / halfTotal
-        opacity = Math.max(0, 1 - backDepth * 0.8)
-      }
+      const opacity = cardOpacity(wrappedZ, halfTotal)
 
       if (opacity >= 0.01) {
         visibleCards.push({ el, wrappedZ, opacity })
@@ -335,7 +382,7 @@ export default function CardCarousel({ categories }: { categories: CarouselCateg
     // UI chrome comes alive alongside the stagger
     tl.to(nav, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out' }, 0)
     tl.to(heroTitle, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out' }, 0)
-    tl.to(categoryList, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out' }, 0)
+    tl.to(rail, { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out' }, 0)
     tl.to(bottomBar, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out' }, 0)
 
     return () => { tl.kill() }
@@ -359,30 +406,37 @@ export default function CardCarousel({ categories }: { categories: CarouselCateg
       >
         {/* Card stack */}
         <div className="relative w-full h-full">
-          {duplicated.map((cat, i) => (
+          {duplicated.map((item, i) => {
+            const near = ringDist(i, frontCardIndex, totalCards) <= IMAGE_WINDOW
+            return (
             <CarouselCard
-              key={`${cat.slug}-${i}`}
+              key={`${item.slug}-${i}`}
               ref={(el) => { cardRefs.current[i] = el }}
-              label={cat.label}
-              description={cat.description}
-              image={cat.image}
-              alt={cat.alt}
-              projectCount={cat.projectCount}
-              year={cat.year}
+              label={item.label}
+              kicker={item.kicker}
+              description={item.description}
+              image={item.image}
+              alt={item.alt}
+              count={item.count}
+              mountImage={near || seen.set.has(i)}
+              eager={i === startIndex}
+              year={item.year}
               index={(i % TOTAL_REAL) + 1}
-              href={cat.href}
+              href={item.href}
               isFront={i === frontCardIndex}
               titleVisible={titleVisible}
               mobileDescriptionTop={mobileDescriptionTop}
             />
-          ))}
+            )
+          })}
         </div>
       </div>
 
-      <CategoryList
-        categories={wheelLabels}
+      <CarouselRail
+        labels={railLabels}
+        showIndex={showRailIndex}
         activeIndex={activeIndex}
-        onCategoryClick={goToIndex}
+        onSelect={goToIndex}
         scrollRef={currentValue}
         zDistance={Z_DISTANCE}
         isMobile={isMobileWheel}

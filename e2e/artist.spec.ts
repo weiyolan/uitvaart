@@ -1,44 +1,258 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/* Artist chapter (/[lang]/artist): the old miloweiler.com portfolio. Run after `npm run build`. */
+/* Artist chapter (/[lang]/artist): flat structure — carousel home + /artist/<slug> project pages. */
 const errorsOf = (page: Page) => {
   const errs: string[] = [];
   page.on("pageerror", (e) => errs.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errs.push(m.text()));
   return errs;
 };
+const CATEGORIES = ["set-photography", "personal-work", "portraits", "products"];
+const counter = (page: Page, n: number, total = 21) => page.getByText(`${String(n).padStart(2, "0")} / ${total}`, { exact: false }).first();
+
+/** slugs (date-desc) from the visually-hidden nav */
+async function homeSlugs(page: Page) {
+  await page.goto("/nl/artist");
+  const hrefs = await page.locator('nav[aria-label="Projecten"] a').evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
+  return hrefs.map((h) => h.split("/").pop()!);
+}
+const openHome = async (page: Page, url = "/nl/artist") => {
+  await page.goto(url);
+  await expect(page.locator('[data-transition="front-card"]').first()).toBeVisible();
+  await page.waitForTimeout(1500); // intro animation + input lock
+};
 
 for (const lang of ["nl", "en", "fr"] as const) {
-  test(`${lang}: home carousel → category → project, no console errors`, async ({ page }) => {
+  test(`${lang}: home → project, no console errors`, async ({ page }) => {
     const errs = errorsOf(page);
     await page.goto(`/${lang}/artist`);
     await expect(page.locator(".artist")).toBeVisible();
     await expect(page.locator("h1")).toHaveCount(1);
-    await page.goto(`/${lang}/artist/set-photography`);
-    const first = page.locator(`a[href^="/${lang}/artist/set-photography/"]`).first();
-    await expect(first).toBeVisible();
-    await first.click();
-    await expect(page).toHaveURL(new RegExp(`/${lang}/artist/set-photography/[a-z0-9-]+$`));
-    await expect(page.locator('[role="button"][aria-label]').first()).toBeVisible();
+    const first = page.locator(`a[href^="/${lang}/artist/"]`).first();
+    await expect(first).toBeAttached();
+    await page.goto((await first.getAttribute("href"))!);
+    await expect(page).toHaveURL(new RegExp(`/${lang}/artist/[a-z0-9-]+$`));
+    await expect(page.locator("h1")).toHaveCount(1);
     expect(errs).toEqual([]);
   });
 }
 
-test("carousel: one wheel tick = one card", async ({ page, isMobile }) => {
+test("home: 21 sr-only project links, no category links", async ({ page }) => {
+  const slugs = await homeSlugs(page);
+  expect(slugs).toHaveLength(21);
+  expect(new Set(slugs).size).toBe(21);
+  expect(slugs.slice(0, 2)).toEqual(["alive", "morning-star"]);
+  for (const c of CATEGORIES) expect(slugs).not.toContain(c);
+});
+
+test("front card click opens the project", async ({ page }) => {
+  const errs = errorsOf(page);
+  await openHome(page);
+  const front = page.locator('[data-transition="front-card"]').first();
+  await front.click();
+  await expect(page).toHaveURL(/\/nl\/artist\/alive$/);
+  await expect(page.locator("h1")).toContainText(/alive/i);
+  expect(errs).toEqual([]);
+});
+
+test("keyboard: ArrowDown → 02 / 21, Enter opens 2nd project", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard navigation is desktop only");
+  const slugs = await homeSlugs(page);
+  await openHome(page);
+  await expect(counter(page, 1)).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await expect(counter(page, 2)).toBeVisible();
+  await page.waitForTimeout(1000);
+  await page.keyboard.press("ArrowUp");
+  await expect(counter(page, 1)).toBeVisible();
+  await page.waitForTimeout(1000);
+  await page.keyboard.press("ArrowDown");
+  await expect(counter(page, 2)).toBeVisible();
+  await page.waitForTimeout(1000);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`/nl/artist/${slugs[1]}$`));
+  await expect(page.locator("h1")).toBeVisible();
+});
+
+test("wheel: one gesture = one step", async ({ page, isMobile }) => {
   test.skip(isMobile, "wheel is desktop only");
-  await page.goto("/en/artist");
-  await page.waitForTimeout(1500);
-  const shot = async () => (await page.screenshot()).toString("base64");
-  const before = await shot();
-  await page.mouse.move(700, 450);
+  await openHome(page);
+  await page.mouse.move(720, 450);
   await page.mouse.wheel(0, 120);
-  await page.waitForTimeout(1600);
-  expect(await shot()).not.toBe(before);
+  await expect(counter(page, 2)).toBeVisible();
+  await page.waitForTimeout(1000);
+  await page.mouse.wheel(0, 120);
+  await expect(counter(page, 3)).toBeVisible();
+  await page.waitForTimeout(1000);
+  await page.mouse.wheel(0, -120);
+  await expect(counter(page, 2)).toBeVisible();
+  // a burst of ticks within the lock counts once
+  await page.waitForTimeout(1000);
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 40);
+  await page.waitForTimeout(1200);
+  await expect(counter(page, 3)).toBeVisible();
+});
+
+test("touch: swipe up moves to next card", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "touch is phone only");
+  await openHome(page);
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", y: number) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: 200, y }] });
+  await touch("touchStart", 600);
+  for (let y = 600; y >= 250; y -= 50) await touch("touchMove", y);
+  await touch("touchEnd", 250);
+  await expect(counter(page, 2)).toBeVisible();
+});
+
+test("rail: click neighbours (incl. wrap-around) jumps to that project", async ({ page, isMobile }) => {
+  test.skip(isMobile, "rail is desktop only");
+  const slugs = await homeSlugs(page);
+  const rail = page.locator('[data-transition="rail"] button');
+  await openHome(page);
+  expect(await rail.count()).toBe(21);
+  // the rail only shows a window of ~±3 projects around the active one (far ones are visibility:hidden)
+  await expect(rail.nth(14)).toBeHidden();
+  await rail.nth(20).click(); // wraps backwards (active 1 → 21)
+  await expect(counter(page, 21)).toBeVisible();
+  await expect(rail.nth(20)).toHaveAttribute("aria-current", "true");
+  await page.waitForTimeout(1200);
+  await rail.nth(18).click(); // two before
+  await expect(counter(page, 19)).toBeVisible();
+  await page.waitForTimeout(1200);
+  await rail.nth(20).click();
+  await expect(counter(page, 21)).toBeVisible();
+  await page.waitForTimeout(1500);
+  await page.locator('[data-transition="front-card"]').first().click();
+  await expect(page).toHaveURL(new RegExp(`/nl/artist/${slugs[20]}$`));
+});
+
+test("?p=<slug> opens on that project and strips the query", async ({ page }) => {
+  await openHome(page, "/nl/artist?p=sunflower");
+  await expect(counter(page, 16)).toBeVisible();
+  await expect(page).not.toHaveURL(/\?p=/);
+  expect(new URL(page.url()).pathname).toBe("/nl/artist");
+  await page.locator('[data-transition="front-card"]').first().click();
+  await expect(page).toHaveURL(/\/nl\/artist\/sunflower$/);
+});
+
+test("back link: href carries ?p=<slug>, hard load of it opens on that card", async ({ page }) => {
+  await page.goto("/nl/artist/talvez-ao");
+  await expect(page.locator("h1")).toContainText(/talvez/i);
+  const back = page.getByRole("link", { name: "Alle projecten" }).first();
+  await expect(back).toHaveAttribute("href", "/nl/artist?p=talvez-ao");
+  await page.goto((await back.getAttribute("href"))!);
+  await expect(counter(page, 9)).toBeVisible(); // talvez-ao is 9th
+  await expect(page).not.toHaveURL(/\?p=/);
+});
+
+test("back link round trip (client-side nav) returns to the same card", async ({ page }) => {
+  await page.goto("/nl/artist/talvez-ao");
+  await page.waitForTimeout(1000);
+  await page.getByRole("link", { name: "Alle projecten" }).first().click();
+  await expect(page).toHaveURL(/\/nl\/artist(\?p=talvez-ao)?$/);
+  await expect(counter(page, 9)).toBeVisible({ timeout: 4000 });
+  await expect(page).not.toHaveURL(/\?p=/);
+});
+
+test("prev/next cross the old category boundary and wrap", async ({ page, isMobile }) => {
+  test.skip(isMobile, "prev/next links are hidden on phone (md:flex)");
+  const slugs = await homeSlugs(page);
+  const prev = page.getByRole("link", { name: "Vorige" });
+  const next = page.getByRole("link", { name: "Volgende" });
+  const hrefOf = (s: string) => `/nl/artist/${s}`;
+  // middle: neighbours in date-desc order
+  await page.goto(hrefOf(slugs[3]));
+  await expect(prev).toHaveAttribute("href", hrefOf(slugs[2]));
+  await expect(next).toHaveAttribute("href", hrefOf(slugs[4]));
+  // wrap
+  await page.goto(hrefOf(slugs[0]));
+  await expect(prev).toHaveAttribute("href", hrefOf(slugs[20]));
+  await page.goto(hrefOf(slugs[20]));
+  await expect(next).toHaveAttribute("href", hrefOf(slugs[0]));
+  // walk by clicking: next from first lands on second, prev goes back
+  await page.goto(hrefOf(slugs[0]));
+  await next.click();
+  await expect(page).toHaveURL(new RegExp(`${slugs[1]}$`));
+  await page.getByRole("link", { name: "Vorige" }).click();
+  await expect(page).toHaveURL(new RegExp(`${slugs[0]}$`));
+});
+
+test.describe("redirects (308)", () => {
+  const cases: [string, string][] = [
+    ["/nl/artist/set-photography", "/nl/artist"],
+    ["/nl/artist/personal-work", "/nl/artist"],
+    ["/nl/artist/portraits", "/nl/artist"],
+    ["/nl/artist/products", "/nl/artist"],
+    ["/nl/artist/set-photography/talvez-ao", "/nl/artist/talvez-ao"],
+    ["/en/artist/personal-work/platonic-twins", "/en/artist/platonic-twins"],
+    ["/nl/artist/set-photography/talvez-ao?photo=3", "/nl/artist/talvez-ao?photo=3"],
+    ["/fr/artist/products/alive?x=1&y=2", "/fr/artist/alive?x=1&y=2"],
+  ];
+  for (const [from, to] of cases) {
+    test(`${from} → ${to}`, async ({ request }) => {
+      const res = await request.get(from, { maxRedirects: 0 });
+      expect(res.status()).toBe(308);
+      const loc = res.headers()["location"];
+      expect(loc.replace(/^https?:\/\/[^/]+/, "")).toBe(to);
+    });
+  }
+});
+
+test("sitemap: artist urls only, all 200, no categories", async ({ request }) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+  const artist = paths.filter((p) => /^\/nl\/artist(\/|$)/.test(p));
+  expect(artist).toContain("/nl/artist");
+  expect(artist.filter((p) => p !== "/nl/artist")).toHaveLength(21);
+  for (const p of paths) for (const c of CATEGORIES) expect(p).not.toContain(`/artist/${c}`);
+  for (const p of paths.filter((p) => /\/artist(\/|$)/.test(p))) {
+    const res = await request.get(p);
+    expect(res.status(), p).toBe(200);
+  }
+});
+
+test("project page: BreadcrumbList has 3 items", async ({ page }) => {
+  await page.goto("/nl/artist/talvez-ao");
+  const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const nodes = blocks.flatMap((b) => {
+    const j = JSON.parse(b);
+    return j["@graph"] ?? [j];
+  });
+  const crumb = nodes.find((n) => n["@type"] === "BreadcrumbList");
+  expect(crumb).toBeTruthy();
+  expect(crumb.itemListElement).toHaveLength(3);
+  expect(crumb.itemListElement.map((i: { position: number }) => i.position)).toEqual([1, 2, 3]);
+});
+
+test("home JSON-LD: CollectionPage with 21 ListItems", async ({ page }) => {
+  await page.goto("/nl/artist");
+  const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const nodes = blocks.flatMap((b) => {
+    const j = JSON.parse(b);
+    return j["@graph"] ?? [j];
+  });
+  const col = nodes.find((n) => n["@type"] === "CollectionPage");
+  expect(col).toBeTruthy();
+  expect(col.mainEntity["@type"]).toBe("ItemList");
+  expect(col.mainEntity.itemListElement).toHaveLength(21);
+  expect(col.mainEntity.itemListElement[0]["@type"]).toBe("ListItem");
+});
+
+test("perf: first load of /nl/artist requests ≤ 7 large sanity images", async ({ page }) => {
+  const big: string[] = [];
+  page.on("request", (r) => {
+    const u = new URL(r.url());
+    if (u.hostname === "cdn.sanity.io" && u.pathname.includes("/images/") && Number(u.searchParams.get("w") ?? 0) >= 1000) big.push(r.url());
+  });
+  await page.goto("/nl/artist");
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(2500);
+  expect(big.length, big.join("\n")).toBeLessThanOrEqual(7);
 });
 
 test("lightbox: deep link, Escape, Back closes, arrows move one photo", async ({ page, isMobile }) => {
   const errs = errorsOf(page);
-  await page.goto("/en/artist/set-photography/talvez-ao?photo=3");
+  await page.goto("/en/artist/talvez-ao?photo=3");
   const dialog = page.locator('[role="dialog"]');
   await expect(dialog).toBeVisible();
   await expect(page.locator(".artist")).toHaveAttribute("data-lightbox", /.*/);
@@ -49,7 +263,6 @@ test("lightbox: deep link, Escape, Back closes, arrows move one photo", async ({
     await expect(dialog).toBeHidden();
     await expect(page).not.toHaveURL(/photo=/);
   }
-  // open by click, close with Back
   const photo = page.getByRole("button", { name: /^Open photo 4/ });
   await photo.scrollIntoViewIfNeeded();
   await photo.click({ force: true });
@@ -61,7 +274,7 @@ test("lightbox: deep link, Escape, Back closes, arrows move one photo", async ({
 });
 
 test("dark mode persists without flash", async ({ page }) => {
-  await page.goto("/en/artist/set-photography");
+  await page.goto("/en/artist/talvez-ao");
   await page.evaluate(() => localStorage.setItem("mw-artist-mode", "dark"));
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator(".artist")).toHaveAttribute("data-mode", "dark");
@@ -70,7 +283,7 @@ test("dark mode persists without flash", async ({ page }) => {
 test("no style leak: private → artist → corporate", async ({ page }) => {
   await page.goto("/en/prive");
   const privBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  await page.goto("/en/artist/set-photography");
+  await page.goto("/en/artist/talvez-ao");
   const a = await page.evaluate(() => {
     const el = document.querySelector(".artist")!;
     return { bg: getComputedStyle(el).backgroundColor, font: getComputedStyle(el).fontFamily };
@@ -83,9 +296,13 @@ test("no style leak: private → artist → corporate", async ({ page }) => {
 });
 
 test("metadata: canonical, hreflang, JSON-LD", async ({ page }) => {
-  await page.goto("/fr/artist/personal-work/platonic-twins");
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/artist\/personal-work\/platonic-twins$/);
-  await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute("href", /\/nl\/artist\/personal-work\/platonic-twins$/);
-  const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
-  expect(JSON.parse(ld!)["@graph"][0]["@type"]).toBe("CreativeWork");
+  await page.goto("/fr/artist/platonic-twins");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/artist\/platonic-twins$/);
+  await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute("href", /\/nl\/artist\/platonic-twins$/);
+  const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const types = blocks.flatMap((b) => {
+    const j = JSON.parse(b);
+    return (j["@graph"] ?? [j]).map((n: { "@type": string }) => n["@type"]);
+  });
+  expect(types).toContain("CreativeWork");
 });

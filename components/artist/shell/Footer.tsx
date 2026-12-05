@@ -35,7 +35,7 @@ export default function Footer({
   setFooterHeight?: (n: number) => void;
   setFooterNormalHeight?: (n: number) => void;
 }) {
-  const { isMobile: mobile, businessInfo, categories, categoryShortLabels, href, t } = useAppContext();
+  const { isMobile: mobile, businessInfo, href, t } = useAppContext();
 
   const phoneRaw = (businessInfo?.phone || "").replace(/\s/g, "");
   const contactItems: Item[] = [
@@ -47,9 +47,7 @@ export default function Footer({
 
   const socialItems: Item[] = [businessInfo?.socialInstagram && { text: "Instagram", ext: true, link: businessInfo.socialInstagram }].filter(Boolean) as Item[];
 
-  const portfolioItems: Item[] = categories
-    .filter((c) => c.slug)
-    .map((c) => ({ text: categoryShortLabels?.[c.slug!] || c.slug!, link: href(`/${c.slug}`) }));
+  const portfolioItems: Item[] = [{ text: t.projectBack, link: href("/") }];
 
   return (
     <Layout style={{ ...style }} className="relative bg-linear-to-b from-surface text-foreground pt-12 mt-12 md:mt-24 to-surface force-dark">

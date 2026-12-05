@@ -11,6 +11,9 @@ export const LATER_ARTIST_CATEGORIES = [
   { key: "studio", slug: "products", title: "Producten", order: 4 },
 ] as const;
 
+/* Old category URL segments (/artist/<slug> 308-redirects); a project slug must never equal one. */
+export const OLD_CATEGORY_SLUGS = ["set-photography", "personal-work", "portraits", "products"] as const;
+
 export type ArtistCategoryKey = (typeof ARTIST_CATEGORIES)[number]["key"];
 export type ArtistCategorySlug = (typeof ARTIST_CATEGORIES)[number]["slug"];
 

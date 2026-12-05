@@ -24,14 +24,9 @@ export function artistPath(lang: Locale): string {
   return `/${lang}/artist`;
 }
 
-/** /nl/artist/set-photography */
-export function artistCategoryPath(lang: Locale, category: string): string {
-  return `${artistPath(lang)}/${category}`;
-}
-
-/** /nl/artist/set-photography/come-back */
-export function artistProjectPath(lang: Locale, category: string, slug: string): string {
-  return `${artistCategoryPath(lang, category)}/${slug}`;
+/** /nl/artist/come-back */
+export function artistProjectPath(lang: Locale, slug: string): string {
+  return `${artistPath(lang)}/${slug}`;
 }
 
 export function siteHomePath(site: Site, lang: Locale): string {

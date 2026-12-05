@@ -9,6 +9,15 @@ export const artistPageType = defineType({
   type: "document",
   icon: ImagesIcon,
   components: { input: ArtistOverviewInput },
-  fields: [defineField({ name: "seo", title: "Google & delen", type: "seo" })],
+  fields: [
+    defineField({
+      name: "cover",
+      title: "Cover (keuzescherm)",
+      description: "Foto voor het Artist-paneel op het keuzescherm (/nl). Leeg = cover van het nieuwste project.",
+      type: "reference",
+      to: [{ type: "photo" }],
+    }),
+    defineField({ name: "seo", title: "Google & delen", type: "seo" }),
+  ],
   preview: { prepare: () => ({ title: "Artist website — overzicht" }) },
 });

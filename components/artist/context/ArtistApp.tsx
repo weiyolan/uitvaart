@@ -1,8 +1,8 @@
 "use client";
 /* Port of the old miloweiler.com AppWrapper (src/utils/appContext.js) + a small
    `next/router` shim, so the copied components keep their old API:
-     const { locale, isMobile, categoryLabels, businessInfo, … } = useAppContext();
-     const router = useRouter(); router.push("/set-photography/come-back")
+     const { locale, isMobile, businessInfo, … } = useAppContext();
+     const router = useRouter(); router.push("/come-back")
    Old paths are locale-less and relative to the portfolio root; `href()` maps
    them to /<lang>/artist/… . */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -21,7 +21,6 @@ export type BusinessInfo = {
   socialInstagram?: string | null;
   googleReviewUrl?: string | null;
 };
-export type ArtistCategoryNav = { key: string | null; slug: string | null; name: LocaleObj; shortName: LocaleObj; description: LocaleObj };
 
 type Ctx = {
   width?: number;
@@ -31,14 +30,9 @@ type Ctx = {
   isMobile: boolean;
   scrolled: React.MutableRefObject<number>;
   keepScroll: React.MutableRefObject<number>;
-  /** slug → label, like the old buildCategoryLabels() */
-  categoryLabels: Record<string, string>;
-  categoryShortLabels: Record<string, string>;
-  categoryDescriptions: Record<string, string>;
-  categories: ArtistCategoryNav[];
   businessInfo: BusinessInfo;
   t: ArtistStrings;
-  /** "/set-photography" → "/nl/artist/set-photography" */
+  /** "/come-back" → "/nl/artist/come-back"; "/?p=x" → "/nl/artist?p=x" */
   href: (oldPath: string) => string;
 };
 
@@ -70,12 +64,10 @@ function useWindowSize() {
 
 export function ArtistAppProvider({
   locale,
-  categories,
   businessInfo,
   children,
 }: {
   locale: Locale;
-  categories: ArtistCategoryNav[];
   businessInfo: BusinessInfo;
   children: ReactNode;
 }) {
@@ -92,8 +84,6 @@ export function ArtistAppProvider({
     return () => removeEventListener("scroll", onScroll);
   }, []);
   const value = useMemo<Ctx>(() => {
-    const pick = (o: LocaleObj) => o?.[locale] ?? o?.en ?? o?.nl ?? "";
-    const map = (f: (c: ArtistCategoryNav) => LocaleObj) => Object.fromEntries(categories.map((c) => [c.slug ?? "", pick(f(c))]));
     const base = artistPath(locale);
     return {
       width,
@@ -103,15 +93,11 @@ export function ArtistAppProvider({
       isMobile: (width ?? 1024) < 648,
       scrolled,
       keepScroll,
-      categoryLabels: map((c) => c.name),
-      categoryShortLabels: map((c) => c.shortName),
-      categoryDescriptions: map((c) => c.description),
-      categories,
       businessInfo,
       t: artistStrings(locale),
-      href: (p: string) => (p === "/" || p === "" ? base : p.startsWith("/") ? `${base}${p}` : p),
+      href: (p: string) => (p === "/" || p === "" ? base : p.startsWith("/?") ? `${base}${p.slice(1)}` : p.startsWith("/") ? `${base}${p}` : p),
     };
-  }, [width, height, mobileHeight, locale, categories, businessInfo]);
+  }, [width, height, mobileHeight, locale, businessInfo]);
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 
@@ -124,14 +110,14 @@ export function useAppContext(): Ctx {
 /** Minimal `next/router` shim for the copied components (Pages Router → App Router). */
 export function useRouter() {
   const next = useNextRouter();
-  const params = useParams<{ lang: Locale; category?: string; slug?: string }>();
+  const params = useParams<{ lang: Locale; slug?: string }>();
   const path = usePathname();
   const { href } = useAppContext();
-  const query = useMemo(() => ({ category: params.category, slug: params.slug }), [params.category, params.slug]);
+  const query = useMemo(() => ({ slug: params.slug }), [params.slug]);
   const push = useCallback((p: string, _as?: unknown, opts?: { scroll?: boolean }) => next.push(href(p), { scroll: opts?.scroll ?? true }), [next, href]);
   const replace = useCallback((p: string, _as?: unknown, opts?: { scroll?: boolean }) => next.replace(href(p), { scroll: opts?.scroll ?? true }), [next, href]);
   const base = artistPath(params.lang);
   const asPath = path.startsWith(base) ? path.slice(base.length) || "/" : path;
-  const pathname = params.slug ? "/[category]/[slug]" : params.category ? "/[category]" : "/";
+  const pathname = params.slug ? "/[slug]" : "/";
   return { locale: params.lang, query, asPath, pathname, push, replace, back: next.back, prefetch: next.prefetch };
 }

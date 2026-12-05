@@ -1,7 +1,7 @@
 /* Artist chapter labels — project page + lightbox (texts from the old miloweiler.com). */
 export const project = {
   en: {
-    projectBack: "Back to gallery",
+    projectBack: "All projects",
     projectPrevTitle: "Previous project",
     projectPrev: "Previous",
     projectNextTitle: "Next project",
@@ -31,7 +31,7 @@ export const project = {
     projectZoomExit: "Exit zoom",
   },
   nl: {
-    projectBack: "Terug naar galerij",
+    projectBack: "Alle projecten",
     projectPrevTitle: "Vorig project",
     projectPrev: "Vorige",
     projectNextTitle: "Volgend project",
@@ -61,7 +61,7 @@ export const project = {
     projectZoomExit: "Zoom sluiten",
   },
   fr: {
-    projectBack: "Retour à la galerie",
+    projectBack: "Tous les projets",
     projectPrevTitle: "Précédent projet",
     projectPrev: "Précédent",
     projectNextTitle: "Suivant projet",

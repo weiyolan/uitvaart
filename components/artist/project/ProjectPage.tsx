@@ -1,5 +1,5 @@
 "use client";
-/* Port of the old src/pages/[category]/[slug].js (SEO / static props live in the route). */
+/* Port of the old src/pages/[category]/[slug].js, now flat /[slug] (SEO / static props live in the route). */
 import { Suspense } from "react";
 import type { ARTIST_PROJECT_QUERY_RESULT } from "@/sanity/types";
 import { useAppContext } from "../context/ArtistApp";
@@ -12,12 +12,12 @@ import ProjectGallery, { type GalleryProject } from "./ProjectGallery";
 
 export type ArtistProject = NonNullable<NonNullable<ARTIST_PROJECT_QUERY_RESULT>["project"]>;
 
-export function ProjectPage({ project, slug, slugs, category }: { project: ArtistProject; slug: string; slugs: string[]; category: string }) {
+export function ProjectPage({ project, slug, slugs }: { project: ArtistProject; slug: string; slugs: string[] }) {
   // key: a different project always starts with a fresh lightbox / scroll-fades
-  return <ProjectBody key={slug} project={project} slug={slug} slugs={slugs} category={category} />;
+  return <ProjectBody key={slug} project={project} slug={slug} slugs={slugs} />;
 }
 
-function ProjectBody({ project, slug, slugs, category }: { project: ArtistProject; slug: string; slugs: string[]; category: string }) {
+function ProjectBody({ project, slug, slugs }: { project: ArtistProject; slug: string; slugs: string[] }) {
   const { locale } = useAppContext();
   const at = slugs.indexOf(slug);
   const prevSlug = slugs[at <= 0 ? slugs.length - 1 : at - 1] ?? slug;
@@ -29,7 +29,7 @@ function ProjectBody({ project, slug, slugs, category }: { project: ArtistProjec
     <main id="main" tabIndex={-1} className="focus:outline-hidden w-full relative transition-colors duration-700 min-h-screen flex flex-col  text-foreground bg-background">
       <Layout cardSection className="relative w-full h-full flex flex-col flex-1 gap-6 md:gap-8 px-6 mt-12">
         <div className="relative w-full flex flex-col flex-1 gap-6 md:gap-8 max-w-7xl mx-auto">
-          <ProjectHeader title={project.title ?? ""} subTitle={project.subTitle} by={project.by?.[0]} partnerLink={project.partnerLink} category={category} prevSlug={prevSlug} nextSlug={nextSlug} />
+          <ProjectHeader title={project.title ?? ""} subTitle={project.subTitle} by={project.by?.[0]} partnerLink={project.partnerLink} slug={slug} prevSlug={prevSlug} nextSlug={nextSlug} />
           <ProjectDetails
             credits={{
               date: project.date,

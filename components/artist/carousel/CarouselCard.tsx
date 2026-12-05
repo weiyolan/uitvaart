@@ -7,10 +7,17 @@ import { useAppContext, useRouter } from "../context/ArtistApp";
 
 type Props = {
   label: string;
+  /** Discipline line above the title ("music video"). */
+  kicker?: string;
   description?: string;
   image: ArtistImage;
   alt?: string;
-  projectCount: number;
+  /** Number of photos in the project. */
+  count: number;
+  /** Mount the full image (cards near the front); otherwise only the lqip placeholder. */
+  mountImage: boolean;
+  /** First front card on load: fetch the image with high priority. */
+  eager?: boolean;
   year?: string;
   index: number;
   href: string;
@@ -22,10 +29,13 @@ type Props = {
 
 const CarouselCard = forwardRef<HTMLDivElement, Props>(function CarouselCard({
   label,
+  kicker,
   description,
   image,
   alt,
-  projectCount,
+  count,
+  mountImage,
+  eager = false,
   year,
   index,
   href,
@@ -159,14 +169,24 @@ const CarouselCard = forwardRef<HTMLDivElement, Props>(function CarouselCard({
         className="block w-full h-full group"
       >
         <div className="absolute inset-0 rounded-xs md:rounded-md overflow-hidden brightness-100 transition-[filter] duration-500 ease-out group-hover:brightness-110">
-          <SanityImage
-            image={image}
-            fill
-            blur
-            sizes="(max-width: 768px) 90vw, 80vw"
-            alt={alt || label}
-            containerClass="rounded-none"
-          />
+          {mountImage ? (
+            <SanityImage
+              image={image}
+              fill
+              blur
+              priority={eager}
+              sizes="(max-width: 768px) 90vw, 80vw"
+              alt={alt || label}
+              containerClass="rounded-none"
+            />
+          ) : (
+            // Far from the front: only the tiny blurred placeholder (no full-size request).
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-cover bg-center"
+              style={{ backgroundImage: image.asset?.metadata?.lqip ? `url(${image.asset.metadata.lqip})` : undefined }}
+            />
+          )}
         </div>
 
         {/* Gradient overlay */}
@@ -222,13 +242,22 @@ const CarouselCard = forwardRef<HTMLDivElement, Props>(function CarouselCard({
               {String(index).padStart(2, '0')}
             </span>
             <span className="font-mono text-xs md:text-sm text-foreground">
-              {projectCount} {projectCount === 1 ? t.homeProjectOne : t.homeProjectOther}
+              {count} {count === 1 ? t.homePhotoOne : t.homePhotoOther}
             </span>
           </div>
-          <div className="flex justify-between items-end ">
-            <span className="font-mono text-xs md:text-sm text-foreground">
+          <div className="flex justify-between items-end gap-4">
+            <span className="font-mono text-xs md:text-sm text-foreground shrink-0">
               {year}
             </span>
+            <div className="flex flex-col items-end min-w-0">
+            {kicker ? (
+              <span
+                className="font-mono text-[11px] md:text-sm text-foreground/80 lowercase translate-y-4 mb-1"
+                style={{ opacity: showTitle ? 1 : 0, transition: showTitle ? 'opacity 0.5s ease-out 0.1s' : 'opacity 0.15s ease' }}
+              >
+                {kicker}
+              </span>
+            ) : null}
             <h2 className="font-serif text-[22px] md:text-4xl lg:text-5xl text-foreground font-bold text-right flex flex-wrap justify-end gap-x-[0.3em] translate-y-4">
               {label.split(' ').map((word, wi) => (
                 <span key={wi} className="overflow-hidden pb-2 md:pb-6 inline-flex">
@@ -247,6 +276,7 @@ const CarouselCard = forwardRef<HTMLDivElement, Props>(function CarouselCard({
                 </span>
               ))}
             </h2>
+            </div>
           </div>
         </div>
       </a>

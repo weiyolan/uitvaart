@@ -2,7 +2,7 @@
 import { useRef, useEffect } from "react";
 import { gsap, useGSAP } from "../lib/gsap";
 
-// Scroll-linked category picker: the active category is pinned to a fixed focal
+// Scroll-linked project rail (was the category picker): the active project is pinned to a fixed focal
 // line while the strip of labels slides under a fixed mask, with opacity falloff
 // only (no 3D, no scale — a clean straight slide). Driven by the carousel's
 // continuous scroll position (read each frame from scrollRef) — no per-frame React
@@ -20,7 +20,8 @@ const RAIL_GAP = 30 // px gap between the rail's right edge and the card's left 
 // Desktop (vertical) tunables
 const D = { STEP: 35, VIEW_W: 'min(70vw, 440px)', VIEW_H: 260 }
 // Mobile (horizontal) tunables
-export const M = { STEP: 90, SLOT_W: 'min(25vw, 280px)', VIEW_H: 20, GAP_BELOW: 30 }
+// SLOT_W < STEP so neighbouring project titles never touch (22vw ≈ 86px at 390px wide).
+export const M = { STEP: 90, SLOT_W: 'min(22vw, 280px)', VIEW_H: 20, GAP_BELOW: 30 }
 // Mobile-only: shift the card + strip up by this much (vh) to open room for the description below the strip
 export const MOBILE_CARD_UP_SHIFT_VH = 15
 
@@ -28,9 +29,11 @@ const MASK_V = 'linear-gradient(to bottom, transparent 0%, #000 28%, #000 72%, t
 const MASK_H = 'linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%)'
 
 type Props = {
-  categories: string[];
+  labels: string[];
+  /** Desktop: append " | 01" after each label (kept outside the ellipsis). */
+  showIndex?: boolean;
   activeIndex: number;
-  onCategoryClick?: (i: number) => void;
+  onSelect?: (i: number) => void;
   scrollRef: React.MutableRefObject<number>;
   zDistance?: number;
   isMobile?: boolean;
@@ -39,8 +42,8 @@ type Props = {
   cardUpShiftPx?: number;
 };
 
-export default function CategoryList({ categories, activeIndex, onCategoryClick, scrollRef, zDistance = 150, isMobile = false, cardLeft = 0, cardHeight = 0, cardUpShiftPx = 0 }: Props) {
-  const total = categories.length
+export default function CarouselRail({ labels, showIndex = false, activeIndex, onSelect, scrollRef, zDistance = 150, isMobile = false, cardLeft = 0, cardHeight = 0, cardUpShiftPx = 0 }: Props) {
+  const total = labels.length
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
   const prefersReduced = useRef(false)
 
@@ -100,7 +103,7 @@ export default function CategoryList({ categories, activeIndex, onCategoryClick,
 
   return (
     <div
-      data-transition="category-list"
+      data-transition="rail"
       className={
         isMobile
           ? 'fixed top-1/2 left-0 right-0 z-40 flex justify-center pointer-events-none'
@@ -115,30 +118,35 @@ export default function CategoryList({ categories, activeIndex, onCategoryClick,
             : { position: 'relative', width: '100%', height: D.VIEW_H, overflow: 'hidden', maskImage: MASK_V, WebkitMaskImage: MASK_V, transform: `translateY(${D_FOCAL_VH - 50}vh)` }
         }
       >
-        {categories.map((label, i) => (
+        {labels.map((label, i) => (
           <button
             key={i}
             type="button"
             ref={(el) => { itemRefs.current[i] = el; }}
-            onClick={() => onCategoryClick?.(i)}
+            onClick={() => onSelect?.(i)}
+            title={label}
             aria-current={i === activeIndex ? 'true' : undefined}
             className={
               isMobile
                 ? 'absolute left-1/2 top-1/2 m-0 p-0 border-0 bg-transparent cursor-pointer select-none text-center pointer-events-auto'
-                : 'absolute right-0 top-1/2 m-0 p-0 border-0 bg-transparent cursor-pointer select-none text-right pointer-events-auto'
+                : 'absolute right-0 top-1/2 max-w-full m-0 p-0 border-0 bg-transparent cursor-pointer select-none text-right pointer-events-auto'
             }
             style={{ opacity: 0, visibility: 'hidden', willChange: 'transform, opacity', transformOrigin: 'center center' }}
           >
-            <span
-              className={isMobile ? 'font-mono text-foreground' : 'font-mono text-foreground text-xs md:text-sm whitespace-nowrap'}
-              style={
-                isMobile
-                  ? { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', width: M.SLOT_W, fontSize: 'clamp(9px, 2.8vw, 14px)', lineHeight: 1.15, letterSpacing: '-0.01em' }
-                  : undefined
-              }
-            >
-              {label}
-            </span>
+            {isMobile ? (
+              <span
+                className="font-mono text-foreground"
+                style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', width: M.SLOT_W, fontSize: 'clamp(9px, 2.8vw, 14px)', lineHeight: 1.15, letterSpacing: '-0.01em' }}
+              >
+                {label}
+              </span>
+            ) : (
+              // Long titles end in an ellipsis inside the gutter; the index stays visible.
+              <span className="flex max-w-full font-mono text-foreground text-xs md:text-sm whitespace-nowrap">
+                <span className="min-w-0 truncate">{label}</span>
+                {showIndex ? <span className="shrink-0">{`\u00a0| ${String(i + 1).padStart(2, '0')}`}</span> : null}
+              </span>
+            )}
           </button>
         ))}
       </div>

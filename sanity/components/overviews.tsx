@@ -538,18 +538,22 @@ export const CorporateQuoteOverviewInput = overviewInput({ label: "Offerte-inste
 
 /* ---------- Artist website (/nl/artist) ---------- */
 
-const artistCat = (key: string, title: string): DocRef => ({ id: `artistCategory-${key}`, type: "artistCategory", title });
 const ARTIST_SECTIONS: Section[] = [
   {
-    title: "1. Kaarten per categorie",
+    title: "1. Kaarten per project",
     icon: ImagesIcon,
-    where: "De startpagina is een carrousel met één kaart per categorie: naam, beschrijving, foto en achtergrondkleur. De projecten zelf staan onder Artist website → Projecten.",
-    spots: [
-      there("Set-fotografie", artistCat("bts", "Set-fotografie"), "name"),
-      there("Persoonlijk werk", artistCat("art", "Persoonlijk werk"), "name"),
-    ],
+    optional: true,
+    where: "De startpagina is een carrousel met één kaart per project (nieuwste eerst): titel, discipline, korte beschrijving, aantal foto's en de cover. De achtergrondkleur komt uit de cover. Klik op een kaart = de projectpagina met alle foto's. De projecten zelf staan onder Artist website → Projecten.",
+    spots: [],
   },
-  seo("de naam en beschrijving van de eerste categorie"),
+  {
+    title: "2. Foto op het keuzescherm",
+    icon: ImagesIcon,
+    optional: true,
+    where: "De foto van het Artist-paneel op het keuzescherm (/nl). Leeg = de cover van het nieuwste project.",
+    spots: [photo("Cover", "cover")],
+  },
+  seo("de beschrijving van het nieuwste project"),
 ];
 
 export const ArtistOverviewInput = overviewInput({ label: "Artist website", sections: ARTIST_SECTIONS, storageKey: "overview-artist", baseLocale: "en" });

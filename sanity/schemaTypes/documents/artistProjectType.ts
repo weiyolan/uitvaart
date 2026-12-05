@@ -2,7 +2,7 @@ import { defineArrayMember, defineField, defineType } from "sanity";
 import { ImagesIcon, UsersIcon } from "@sanity/icons";
 import { nlValue } from "../utils";
 import { slugify } from "../../../lib/slug";
-import { ARTIST_CATEGORIES, CREDIT_ROLES } from "../../../lib/artist/categories";
+import { ARTIST_CATEGORIES, CREDIT_ROLES, OLD_CATEGORY_SLUGS } from "../../../lib/artist/categories";
 
 export const CREDIT_ROLE_TITLES: Record<(typeof CREDIT_ROLES)[number], string> = {
   by: "Gemaakt voor / door (productiehuis)",
@@ -49,7 +49,7 @@ export const artistShotType = defineType({
   },
 });
 
-/* One project on the artist website (/artist/<category>/<slug>). */
+/* One project on the artist website (/artist/<slug>). */
 export const artistProjectType = defineType({
   name: "artistProject",
   title: "Project (artist)",
@@ -62,18 +62,22 @@ export const artistProjectType = defineType({
     defineField({
       name: "slug",
       title: "Adres van de projectpagina",
-      description: "Komt in de link: /artist/<categorie>/<dit-stuk>.",
+      description: "Komt in de link: /artist/<dit-stuk>.",
       type: "slug",
       options: { source: "title", maxLength: 80, slugify: (input: string) => slugify(input) },
-      validation: (r) => r.required(),
+      validation: (r) =>
+        r.required().custom((value) =>
+          (OLD_CATEGORY_SLUGS as readonly string[]).includes(value?.current ?? "") ? "Deze slug is gereserveerd (oude categorie-URL)." : true,
+        ),
     }),
     defineField({
       name: "categories",
       title: "Categorie",
+      description: "Niet meer gebruikt voor de navigatie (alle projecten staan in de carousel).",
       type: "array",
       of: [defineArrayMember({ type: "string" })],
       options: { list: ARTIST_CATEGORIES.map((c) => ({ title: c.title, value: c.key })), layout: "grid" },
-      validation: (r) => r.required().length(1).error("Kies precies één categorie."),
+      validation: (r) => r.max(1).error("Kies hoogstens één categorie."),
     }),
     defineField({ name: "date", title: "Datum", type: "date" }),
     defineField({ name: "location", title: "Plaats", description: "bv. “Brussel, België”.", type: "internationalizedArrayString" }),

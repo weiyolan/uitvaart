@@ -10,7 +10,7 @@ import ThemeToggle from "./ThemeToggle";
 import { navTargets } from "./nav-links";
 
 export default function Navigation() {
-  const { locale, categories, categoryShortLabels, categoryLabels, t } = useAppContext();
+  const { locale, t } = useAppContext();
   const pathname = usePathname();
   const targets = navTargets(locale);
   const [hiding, setHiding] = useState(false);
@@ -53,8 +53,6 @@ export default function Navigation() {
     { dependencies: [hiding] },
   );
 
-  const cats = categories.filter((c) => c.slug);
-
   return (
     <nav ref={navRef} aria-label={t.navAria} data-transition="nav" className={`fixed w-full font-sans top-0 z-50 pointer-events-none ${forceDark ? "force-dark" : ""}`}>
       <div className="relative flex items-center justify-between mx-8 mt-2 px-4 py-2">
@@ -65,16 +63,7 @@ export default function Navigation() {
 
         {/* Center links */}
         <div className="absolute left-1/2 -translate-x-1/2 inline-flex items-center gap-10 pointer-events-auto">
-          <div className="relative group">
-            <NavButton text={t.navHome} to={targets.home} selected={pathname.startsWith(targets.home)} />
-            <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 z-50">
-              <div className="bg-background/50 backdrop-blur-sm rounded-lg py-3 px-5 flex flex-col gap-1 min-w-[200px] shadow-xl">
-                {cats.map((c) => (
-                  <DropdownItem key={c.slug} text={categoryShortLabels?.[c.slug!] || categoryLabels?.[c.slug!] || c.slug!} to={`${targets.home}/${c.slug}`} selected={pathname.startsWith(`${targets.home}/${c.slug}`)} />
-                ))}
-              </div>
-            </div>
-          </div>
+          <NavButton text={t.navHome} to={targets.home} selected={pathname.startsWith(targets.home)} />
           <NavButton text={t.navPrive} to={targets.prive} external />
           <NavButton text={t.navCorporate} to={targets.corporate} external />
         </div>
@@ -86,14 +75,6 @@ export default function Navigation() {
         </div>
       </div>
     </nav>
-  );
-}
-
-function DropdownItem({ text, to, selected }: { text: string; to: string; selected: boolean }) {
-  return (
-    <Link href={to} className={`block py-1.5 px-2 rounded-sm text-sm  transition-colors duration-150 ${selected ? "font-semibold" : "font-normal"} text-foreground hover:bg-foreground/10`}>
-      {text}
-    </Link>
   );
 }
 

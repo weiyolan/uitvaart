@@ -3,7 +3,7 @@
 import type { Graph, ImageObject, Thing } from "schema-dts";
 import type { Locale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/jsonld";
-import { artistCategoryPath, artistPath, artistProjectPath, entryPath } from "@/lib/routes";
+import { artistPath, artistProjectPath, entryPath } from "@/lib/routes";
 import { imageVanityName, withVanity } from "@/components/artist/lib/a11y";
 
 export const ARTIST_PERSON_ID = `${SITE_URL}/#milo`;
@@ -60,53 +60,30 @@ function imageObject(contentUrl: string, caption?: string): ImageObject {
   };
 }
 
-export function artistHomeJsonLd(lang: Locale, categories: { slug: string | null; name: L }[]) {
+export function artistHomeJsonLd(lang: Locale, projects: { slug: string | null; title: string | null }[]) {
   return graph(website(lang), person(lang), {
     "@type": "CollectionPage",
     url: url(artistPath(lang)),
     name: "Milo Weiler — Artist",
     inLanguage: lang,
     isPartOf: { "@id": WEBSITE_ID },
-    hasPart: categories.flatMap((c) => (c.slug ? [{ "@type": "CollectionPage" as const, name: pick(c.name, lang), url: url(artistCategoryPath(lang, c.slug)) }] : [])),
-  });
-}
-
-export function artistCollectionJsonLd(
-  lang: Locale,
-  category: string,
-  name: string,
-  description: string | undefined,
-  projects: { title: string | null; slug: { current?: string | null } | null }[],
-) {
-  return graph(
-    {
-      "@type": "CollectionPage",
-      url: url(artistCategoryPath(lang, category)),
-      name,
-      ...(description ? { description } : {}),
-      inLanguage: lang,
-      isPartOf: { "@id": WEBSITE_ID },
-      author: { "@id": ARTIST_PERSON_ID },
-      mainEntity: {
-        "@type": "ItemList",
-        itemListElement: projects.flatMap((p, i) =>
-          p.slug?.current ? [{ "@type": "ListItem" as const, position: i + 1, name: p.title ?? "", url: url(artistProjectPath(lang, category, p.slug.current)) }] : [],
-        ),
-      },
+    author: { "@id": ARTIST_PERSON_ID },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: projects
+        .filter((p) => p.slug)
+        .map((p, i) => ({ "@type": "ListItem" as const, position: i + 1, name: p.title ?? "", url: url(artistProjectPath(lang, p.slug!)) })),
     },
-    breadcrumb(lang, [{ name, path: artistCategoryPath(lang, category) }]),
-  );
+  });
 }
 
 type Img = { alt?: L; image?: { asset?: { url?: string | null } | null } | null } | null | undefined;
 export function artistProjectJsonLd(
   lang: Locale,
-  category: string,
-  categoryName: string,
   slug: string,
   p: { title: string | null; date?: string | null; description?: L; location?: L; by?: string[] | null; seo?: { title?: L } | null; mainImage?: Img; otherImages?: Img[] | null },
 ) {
-  const pageUrl = url(artistProjectPath(lang, category, slug));
+  const pageUrl = url(artistProjectPath(lang, slug));
   const title = p.title ?? "";
   const photos = [p.mainImage, ...(p.otherImages ?? [])]
     .filter((x) => x?.image?.asset?.url)
@@ -132,10 +109,7 @@ export function artistProjectJsonLd(
       ...(location ? { contentLocation: { "@type": "Place", name: location } } : {}),
       ...(by.length ? { contributor: by.map((name) => ({ "@type": "Organization" as const, name })) } : {}),
     },
-    breadcrumb(lang, [
-      { name: categoryName, path: artistCategoryPath(lang, category) },
-      { name: title, path: artistProjectPath(lang, category, slug) },
-    ]),
+    breadcrumb(lang, [{ name: title, path: artistProjectPath(lang, slug) }]),
   );
 }
 

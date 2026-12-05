@@ -1,33 +1,39 @@
-/* Artist chapter labels — home carousel + category list. Texts from the old miloweiler.com. */
+/* Artist chapter labels — home carousel + project rail. Texts from the old miloweiler.com. */
 export const home = {
   en: {
     homeTitle: "Milo Weiler Photography | Set, Portrait & Corporate Photographer",
-    homeGalleries: "Galleries",
+    homeGalleries: "Projects",
     homeScroll: "Scroll",
     homeLocation: "Brussels — Antwerp — Belgium",
     homeLocationShort: "Belgium",
     homeProjectOne: "project",
     homeProjectOther: "projects",
+    homePhotoOne: "photo",
+    homePhotoOther: "photos",
     listBy: "by",
   },
   nl: {
     homeTitle: "Milo Weiler Photography | Set, Portrait & Corporate Photographer",
-    homeGalleries: "Galerijen",
+    homeGalleries: "Projecten",
     homeScroll: "Scroll",
     homeLocation: "Brussels — Antwerp — Belgium",
     homeLocationShort: "Belgium",
     homeProjectOne: "project",
     homeProjectOther: "projecten",
+    homePhotoOne: "foto",
+    homePhotoOther: "foto's",
     listBy: "door",
   },
   fr: {
     homeTitle: "Milo Weiler Photography | Set, Portrait & Corporate Photographer",
-    homeGalleries: "Galeries",
+    homeGalleries: "Projets",
     homeScroll: "Scroll",
     homeLocation: "Brussels — Antwerp — Belgium",
     homeLocationShort: "Belgium",
     homeProjectOne: "projet",
     homeProjectOther: "projets",
+    homePhotoOne: "photo",
+    homePhotoOther: "photos",
     listBy: "par",
   },
 } satisfies Record<"en" | "nl" | "fr", Record<string, string>>;
