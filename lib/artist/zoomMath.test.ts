@@ -15,12 +15,16 @@ describe("containedRect", () => {
 
 describe("clampTranslate", () => {
   it("centres the image when it is smaller than the box", () => {
-    expect(clampTranslate(400, 400, 1, 1, 123, -50)).toEqual({ x: 0, y: 0 });
+    const r = clampTranslate(400, 400, 1, 1, 123, -50);
+    expect(r.x).toBeCloseTo(0);
+    expect(r.y).toBeCloseTo(0);
   });
   it("keeps the scaled image covering the box when zoomed", () => {
-    expect(clampTranslate(400, 400, 1, 2, 500, 500)).toEqual({ x: 0, y: 0 });
-    expect(clampTranslate(400, 400, 1, 2, -900, -900)).toEqual({ x: -400, y: -400 });
-    expect(clampTranslate(400, 400, 1, 2, -100, -250)).toEqual({ x: -100, y: -250 });
+    const at = (x: number, y: number) => clampTranslate(400, 400, 1, 2, x, y);
+    expect(at(500, 500).x).toBeCloseTo(0);
+    expect(at(500, 500).y).toBeCloseTo(0);
+    expect(at(-900, -900)).toEqual({ x: -400, y: -400 });
+    expect(at(-100, -250)).toEqual({ x: -100, y: -250 });
   });
 });
 

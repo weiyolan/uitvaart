@@ -12,7 +12,9 @@ export default function ProjectPictures({ images, handleVisibility, visibleItem 
   const { width } = useAppContext();
   const activeIndex = visibleItem ? visibleItem.indexOf(true) : 0;
   const activeRef = useRef(activeIndex);
-  activeRef.current = activeIndex;
+  useEffect(() => {
+    activeRef.current = activeIndex;
+  });
 
   // Seamless infinite loop, but only when the thumbnails actually overflow the
   // container — otherwise a static centered row reads better. Rebuilt on breakpoint

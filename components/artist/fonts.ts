@@ -5,6 +5,7 @@ import { Space_Mono } from "next/font/google";
    serif Fiona, sans Brandon Grotesque, mono Space Mono. Preloaded only under /artist. */
 const fiona = localFont({
   src: [{ path: "./fonts/Fiona-Regular.woff2", weight: "400", style: "normal" }],
+  declarations: [{ prop: "size-adjust", value: "150%" }], // as the old @font-face
   variable: "--font-serif-family",
   display: "swap",
   fallback: ["ui-serif", "Georgia", "serif"],

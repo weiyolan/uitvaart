@@ -70,8 +70,10 @@ export function useLightbox(total: number) {
   // (focus mode): pan gestures own the screen, so the swipe Observer must stand down.
   const dragActiveRef = useRef(false);
   const zoomActiveRef = useRef(false);
-  openRef.current = open;
-  currentRef.current = current;
+  useEffect(() => {
+    openRef.current = open;
+    currentRef.current = current;
+  });
 
   const visibleItem = useMemo(() => Array.from({ length: total }, (_, i) => i === current), [total, current]);
 
@@ -154,7 +156,9 @@ export function useLightbox(total: number) {
 
   // Swipe / horizontal scroll gesture = prev / next photo (one navigation per gesture).
   const navRef = useRef({ prev, next });
-  navRef.current = { prev, next };
+  useEffect(() => {
+    navRef.current = { prev, next };
+  });
   useEffect(() => {
     if (!open) return;
     let navLock = false;

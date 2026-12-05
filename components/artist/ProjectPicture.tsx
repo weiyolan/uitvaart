@@ -28,29 +28,18 @@ export default function ProjectPicture({
   const { width, t } = useAppContext();
   const projectPictureContainerRef = useRef<HTMLDivElement>(null);
   const { width: projectPictureContainerWidth } = useDimensions(projectPictureContainerRef);
-  const [loaded, setLoaded] = useState(1);
-  const [focus, setFocus] = useState(false); // zoom/focus mode is opt-in
+  // zoom/focus mode is opt-in; it belongs to one photo and ends when the photo changes or the carousel closes
+  const [focusIdx, setFocusIdx] = useState<number | null>(null);
   const [zoomed, setZoomed] = useState(false);
   const zoomApi = useRef<ZoomApi>(null);
   const activeIndex = visibleItem ? visibleItem.indexOf(true) : 0;
+  const focus = open && focusIdx === activeIndex;
+  const setFocus = (on: boolean) => setFocusIdx(on ? activeIndex : null);
 
   useEffect(() => {
     setMainPictureWidth(projectPictureContainerWidth);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded]);
-
-  useEffect(() => {
-    setLoaded(2);
-  }, []);
-
-  // Exit focus mode when moving to another photo OR when the carousel closes, so
-  // it never reopens still zoomed (and the suspended swipe-nav is released).
-  useEffect(() => {
-    setFocus(false);
-  }, [activeIndex]);
-  useEffect(() => {
-    if (!open) setFocus(false);
-  }, [open]);
+  }, [projectPictureContainerWidth]);
 
   // Tell the carousel/page to suspend swipe-to-navigate + drag-to-dismiss while
   // focusing, so the whole screen is dedicated to zoom/pan.

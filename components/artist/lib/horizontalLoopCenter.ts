@@ -98,7 +98,7 @@ export function horizontalLoop(itemsIn: Element[], config: { paused?: boolean; c
     };
 
     const toIndex = (index: number, vars: gsap.TweenVars = {}) => {
-      Math.abs(index - curIndex) > length / 2 && (index += index > curIndex ? -length : length);
+      if (Math.abs(index - curIndex) > length / 2) index += index > curIndex ? -length : length;
       const newIndex = gsap.utils.wrap(0, length, index);
       let time = times[newIndex];
       if (time > tl.time() !== index > curIndex && index !== curIndex) {

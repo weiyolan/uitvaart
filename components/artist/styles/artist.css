@@ -59,6 +59,17 @@
   }
 }
 
+/* ============== Fiona with the old size-adjust (next/font/local has no size-adjust option) ============== */
+@font-face {
+  font-family: "Fiona Artist";
+  src: url("../fonts/Fiona-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 150%;
+}
+.artist.artist { --font-serif-family: "Fiona Artist", ui-serif, Georgia, serif; }
+
 /* ============== Colour tokens (old _document.js + globals.css) ============== */
 .artist {
   --aw-background-light: #FCF9EE;
