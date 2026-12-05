@@ -46,7 +46,7 @@ function GridPhoto({ image, i, onClick, vanityBase, ...props }: { image: GridIma
   return (
     <div
       {...photoButtonProps({ onClick, locale, index: i + 2, alt })}
-      className={`relative opacity-0 cursor-pointer transition-transform duration-200  ${image?.border && `before:absolute before:bg-background before:-top-1 sm:before:-top-2 before:-left-1 sm:before:-left-2 before:-right-1 sm:before:-right-2 before:-bottom-1 sm:before:-bottom-2`}`}
+      className={`relative opacity-0 cursor-pointer transition-transform duration-200  ${image?.border ? `before:absolute before:bg-background before:-top-1 sm:before:-top-2 before:-left-1 sm:before:-left-2 before:-right-1 sm:before:-right-2 before:-bottom-1 sm:before:-bottom-2` : ""}`}
       ref={fotoThumb}
       style={{
         width: "auto",

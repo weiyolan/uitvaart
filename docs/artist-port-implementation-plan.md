@@ -419,3 +419,21 @@ StrictMode check: in `next dev`, every page opened twice should leave no duplica
 - The real metadata field-name cost (step 4 in §3.5 does one project first).
 - Tailwind 3→4 renames causing visual differences (caught by the visual 1:1 comparison).
 - globals.css leaking in after client navigation (scope guard + E2E).
+
+---
+
+## 9. Status (2026-12-05): implemented
+
+All phases are done on `ccr-2efd6b23-ev7csz`.
+
+- **Migration:** 21 projects, 480 photos, 2 categories and `artistPage` are in `daxfkv44`, and SEO is on 18 corporateCases. Field names are at 1,607 of 2,000. Logs are in `docs/runs/`.
+- **Images:** downloaded with `?q=100`. The public CDN only serves a compressed copy at the bare URL, and raw originals need an old-studio token, which was deliberately not used.
+- **Slugs:** normalized to ASCII (`talvez-Ão` → `talvez-ao`).
+- **Selection screen:** the `entryPage` document doesn't exist yet. The artist panel uses `ENTRY_DEFAULTS` and the cover of `artistCategory-bts`.
+- **Checks:** `npm run build` passes. `npx vitest run` passes 36 tests. `npm run e2e` (`e2e/artist.spec.ts`, `e2e/entry.spec.ts`) passes 20 tests on desktop and iPhone 13.
+- **Known differences from the old site:**
+  - Space Mono now really loads; the old site fell back to the system monospace.
+  - The nav has Privé and Corporate in place of About and Contact. The category dropdown works on hover (it was dead on the old site).
+  - The footer drops legal, contact, WhatsApp, Unsplash and LinkedIn.
+  - The Google review button only shows if a URL is added (`siteSettings.business` has no field for it).
+- **Content note:** the old `blendclub-xl-2026` SEO title says "2024". It was copied as-is onto `vrt-blendclub-xl`.
