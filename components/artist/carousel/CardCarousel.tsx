@@ -25,6 +25,20 @@ export type CarouselItem = {
 
 const Z_DISTANCE = 150 //150
 const LERP_FACTOR = 0.07
+// While a finger is down the stack follows it closely; after release the slower lerp is the momentum decay.
+const DRAG_LERP = 0.25
+// Finger travel (px) per card while dragging, and wheel delta (px) per card.
+const DRAG_PX_PER_CARD = 110
+const WHEEL_PX_PER_CARD = 120
+// Flick momentum: release velocity (px/s) × this (s) = extra travel; capped at MAX_FLING cards.
+const FLING_TIME = 0.3
+const MAX_FLING = 8
+// The wheel target may run at most this many cards ahead of the animation (no 30-card spins).
+const MAX_AHEAD = 4
+// Wheel idle time (ms) before snapping to the nearest card.
+const WHEEL_SNAP_MS = 140
+// A gesture that moved at least this fraction of a card always lands on the next card in that direction.
+const SNAP_BIAS = 0.2
 const PERSPECTIVE = 1200
 const WHEEL_BREAKPOINT = 1024
 // Card vertical stagger scales with card height (less on small phones, more on big screens)
@@ -124,9 +138,10 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
   const scrollValue = useRef(startIndex * Z_DISTANCE)
   const currentValue = useRef(startIndex * Z_DISTANCE)
   const hasScrolled = useRef(false)
-  const cardIndex = useRef(startIndex)
-  const isAnimating = useRef(false)
-  const timeouts = useRef<number[]>([])
+  // Card the last gesture settled on (snap origin) + live gesture state.
+  const settled = useRef(startIndex)
+  const dragging = useRef(false)
+  const wheelTimer = useRef<number | undefined>(undefined)
 
   const isMobileWheel = !!width && width < WHEEL_BREAKPOINT
 
@@ -183,50 +198,47 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
   // The " | 01" index only when the gutter also fits ~20 title characters (≈ 8.6px each at 14px Space Mono).
   const showRailIndex = (width ?? 0) > 1180 && cardLeft - 30 >= 25 * 8.6
 
-  // Shared scroll-by-delta logic
-  const scrollBy = useCallback((delta: number) => {
-    if (delta === 0) return
-    if (isAnimating.current) return
-    isAnimating.current = true
-
-    cardIndex.current += delta
-    scrollValue.current = cardIndex.current * Z_DISTANCE
-
-    setTitleVisible(false)
-
+  const markScrolled = useCallback(() => {
     if (!hasScrolled.current) {
       hasScrolled.current = true
       setScrollHintVisible(false)
     }
-
-    timeouts.current.push(window.setTimeout(() => {
-      isAnimating.current = false
-      setTitleVisible(true)
-    }, 800))
   }, [])
 
-  // Clear pending timeouts on unmount (also between StrictMode's double effect run)
-  useEffect(() => {
-    const pending = timeouts.current
-    return () => {
-      pending.forEach((id) => clearTimeout(id))
-      pending.length = 0
-      isAnimating.current = false
-    }
+  // Snap the target to a whole card. Any move ≥ SNAP_BIAS of a card from the last settled card
+  // lands at least one card further in that direction (short swipes / small wheel ticks still step).
+  const snap = useCallback(() => {
+    const pos = scrollValue.current / Z_DISTANCE
+    const off = pos - settled.current
+    const idx = Math.abs(off) >= SNAP_BIAS
+      ? settled.current + Math.sign(off) * Math.max(1, Math.round(Math.abs(off)))
+      : settled.current
+    settled.current = idx
+    scrollValue.current = idx * Z_DISTANCE
   }, [])
+
+  // Step a whole number of cards (keyboard, rail).
+  const scrollBy = useCallback((delta: number) => {
+    if (delta === 0) return
+    markScrolled()
+    settled.current += delta
+    scrollValue.current = settled.current * Z_DISTANCE
+  }, [markScrolled])
+
+  // Clear a pending wheel snap on unmount.
+  useEffect(() => () => window.clearTimeout(wheelTimer.current), [])
 
   // Jump to a specific project index (shortest path). Far jumps teleport to one card before the
   // target first, so the lerp animates a single step instead of flying through every card.
   const goToIndex = useCallback((targetIndex: number) => {
-    if (isAnimating.current) return
-    const current = ((cardIndex.current % TOTAL_REAL) + TOTAL_REAL) % TOTAL_REAL
+    const current = ((settled.current % TOTAL_REAL) + TOTAL_REAL) % TOTAL_REAL
     let delta = targetIndex - current
     if (delta > TOTAL_REAL / 2) delta -= TOTAL_REAL
     else if (delta < -TOTAL_REAL / 2) delta += TOTAL_REAL
     if (Math.abs(delta) > FAR_JUMP) {
       const step = Math.sign(delta)
-      cardIndex.current += delta - step
-      scrollValue.current = currentValue.current = cardIndex.current * Z_DISTANCE
+      settled.current += delta - step
+      scrollValue.current = currentValue.current = settled.current * Z_DISTANCE
       delta = step
     }
     scrollBy(delta)
@@ -247,40 +259,67 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [scrollBy, frontHref, router])
 
-  // Wheel/touch input via separate Observers — touch direction is inverted
+  // Wheel + touch drive the target continuously (the stack follows the gesture), then snap to a card.
   useGSAP(() => {
     const wheelObs = Observer.create({
       target: window,
       type: 'wheel',
       preventDefault: true,
-      onUp: () => scrollBy(-1),
-      onDown: () => scrollBy(1),
-      tolerance: 50,
+      onWheel: (self) => {
+        markScrolled()
+        const dz = (self.deltaY / WHEEL_PX_PER_CARD) * Z_DISTANCE
+        const max = MAX_AHEAD * Z_DISTANCE
+        scrollValue.current = gsap.utils.clamp(currentValue.current - max, currentValue.current + max, scrollValue.current + dz)
+        window.clearTimeout(wheelTimer.current)
+        wheelTimer.current = window.setTimeout(snap, WHEEL_SNAP_MS)
+      },
     })
     const touchObs = Observer.create({
       target: window,
       type: 'touch',
       preventDefault: true,
-      lockAxis: true, // lock to the gesture's dominant axis so a diagonal swipe fires once
-      onUp: () => scrollBy(1),
-      onDown: () => scrollBy(-1),
-      onLeft: () => scrollBy(1),
-      onRight: () => scrollBy(-1),
-      tolerance: 50,
+      lockAxis: true, // follow the gesture's dominant axis only
+      dragMinimum: 4, // taps stay clicks
+      onDragStart: () => {
+        markScrolled()
+        dragging.current = true
+        // Grab: stop any momentum where the stack is now, and measure the snap from the nearest card.
+        scrollValue.current = currentValue.current
+        settled.current = Math.round(currentValue.current / Z_DISTANCE)
+      },
+      // Finger up / left → next card (deltas are negative), down / right → previous.
+      onDrag: (self) => {
+        const d = self.axis === 'x' ? self.deltaX : self.deltaY
+        scrollValue.current -= (d / DRAG_PX_PER_CARD) * Z_DISTANCE
+      },
+      onDragEnd: (self) => {
+        dragging.current = false
+        const v = self.axis === 'x' ? self.velocityX : self.velocityY
+        const fling = gsap.utils.clamp(-MAX_FLING, MAX_FLING, (-v * FLING_TIME) / DRAG_PX_PER_CARD)
+        scrollValue.current += fling * Z_DISTANCE
+        snap()
+      },
     })
     return () => {
       wheelObs.kill()
       touchObs.kill()
     }
-  }, { dependencies: [scrollBy] })
+  }, { dependencies: [snap, markScrolled] })
 
   // GSAP ticker render loop
-  const lastIdx = useRef({ active: startIndex, front: startIndex })
+  const lastIdx = useRef({ active: startIndex, front: startIndex, resting: true })
   useGSAP(() => {
     function onTick() {
       // Lerp toward target
       const delta = scrollValue.current - currentValue.current
-      currentValue.current += delta * LERP_FACTOR
+      currentValue.current += delta * (dragging.current ? DRAG_LERP : LERP_FACTOR)
+
+      // Title/description only once the stack has come to rest.
+      const resting = !dragging.current && Math.abs(delta) < Z_DISTANCE * 0.02
+      if (resting !== lastIdx.current.resting) {
+        lastIdx.current.resting = resting
+        setTitleVisible(resting)
+      }
 
       const halfTotal = totalZDistance / 2
 
@@ -347,7 +386,7 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
     gsap.set(rail, { autoAlpha: 0, x: -30 })
     gsap.set(bottomBar, { autoAlpha: 0, y: 20 })
 
-    const cv = cardIndex.current * Z_DISTANCE
+    const cv = settled.current * Z_DISTANCE
     const halfTotal = totalZDistance / 2
 
     // Build sorted list of visible cards with their target opacities

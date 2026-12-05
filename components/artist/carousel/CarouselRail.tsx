@@ -21,7 +21,7 @@ const RAIL_GAP = 30 // px gap between the rail's right edge and the card's left 
 const D = { STEP: 35, VIEW_W: 'min(70vw, 440px)', VIEW_H: 260 }
 // Mobile (horizontal) tunables
 // SLOT_W < STEP so neighbouring project titles never touch (22vw ≈ 86px at 390px wide).
-export const M = { STEP: 90, SLOT_W: 'min(22vw, 280px)', VIEW_H: 20, GAP_BELOW: 30 }
+export const M = { STEP: 90, SLOT_W: 'min(22vw, 280px)', VIEW_H: 40, GAP_BELOW: 30 }
 // Mobile-only: shift the card + strip up by this much (vh) to open room for the description below the strip
 export const MOBILE_CARD_UP_SHIFT_VH = 15
 

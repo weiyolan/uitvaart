@@ -93,15 +93,25 @@ test("wheel: one gesture = one step", async ({ page, isMobile }) => {
   await expect(counter(page, 3)).toBeVisible();
 });
 
-test("touch: swipe up moves to next card", async ({ page, isMobile }) => {
+test("touch: short swipe = one card, long flick scrolls several (momentum)", async ({ page, isMobile }) => {
   test.skip(!isMobile, "touch is phone only");
   await openHome(page);
   const cdp = await page.context().newCDPSession(page);
   const touch = (type: "touchStart" | "touchMove" | "touchEnd", y: number) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: 200, y }] });
-  await touch("touchStart", 600);
-  for (let y = 600; y >= 250; y -= 50) await touch("touchMove", y);
-  await touch("touchEnd", 250);
+  const swipe = async (from: number, to: number, step: number, pause: number) => {
+    await touch("touchStart", from);
+    for (let y = from; y >= to; y -= step) { await touch("touchMove", y); await page.waitForTimeout(pause); }
+    await touch("touchEnd", to);
+  };
+  // slow, short drag (~0.5 card) → exactly the next card
+  await swipe(600, 540, 10, 40);
   await expect(counter(page, 2)).toBeVisible();
+  await page.waitForTimeout(1500);
+  // fast, long flick → lands several cards further
+  await swipe(700, 200, 50, 5);
+  await page.waitForTimeout(2500);
+  const n = Number((await page.locator('[data-transition="bottom-bar"]').innerText()).match(/(\d+)\s*\/\s*\d+/)?.[1]);
+  expect(n).toBeGreaterThan(4);
 });
 
 test("rail: click neighbours (incl. wrap-around) jumps to that project", async ({ page, isMobile }) => {
