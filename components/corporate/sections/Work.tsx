@@ -268,7 +268,7 @@ export function Work() {
             <i className="cn bl" />
             <i className="cn br" />
             <i className="af" />
-            <div className={"osd mono" + (m ? "" : " ph")}>
+            <div className={"osd mono" + (m ? "" : " nd")}>
               <div className="ot">
                 <span>
                   <b id="xcam">{osd.cam}</b>

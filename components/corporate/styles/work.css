@@ -451,7 +451,7 @@
 .corp .pvs {
   translate: calc(var(--mx, 0) * 6px) calc(var(--my, 0) * 4px);
 }
-.corp .osd.ph #xev {
+.corp .osd.nd #xev {
   color: var(--ac);
 }
 @media (max-width: 900px) {
