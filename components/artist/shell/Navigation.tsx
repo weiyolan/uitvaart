@@ -1,10 +1,9 @@
 "use client";
-/* Desktop navigation: wordmark (→ selection page) + language + Contact. No chapter links:
+/* Desktop navigation: wordmark (→ selection page) + Contact (which holds the language switch). No chapter links:
    inside a project the only way around is the "← All projects" link on the photo. */
 import { useEffect, useRef, useState } from "react";
 import { gsap, Observer, useGSAP } from "../lib/gsap";
 import { useAppContext } from "../context/ArtistApp";
-import LangSwitch from "./LangSwitch";
 import Contact from "./Contact";
 import { navTargets } from "./nav-links";
 
@@ -58,9 +57,8 @@ export default function Navigation() {
           Milo Weiler
         </a>
 
-        {/* Language + Contact */}
+        {/* Contact */}
         <div className="flex items-center gap-5 pointer-events-auto">
-          <LangSwitch className="text-xs md:text-sm" />
           <Contact />
         </div>
       </div>

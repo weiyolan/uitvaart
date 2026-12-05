@@ -5,7 +5,6 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap, Observer, useGSAP } from "../lib/gsap";
 import { useAppContext } from "../context/ArtistApp";
-import LangSwitch from "./LangSwitch";
 import Contact from "./Contact";
 import { navTargets } from "./nav-links";
 
@@ -49,7 +48,6 @@ export default function NavigationMobile() {
       <Contact
         icon
         className="pointer-events-auto [filter:drop-shadow(0_1px_6px_rgb(0_0_0/0.5))]"
-        footer={<LangSwitch className="justify-end text-[11px]" />}
       />
     </div>
   );

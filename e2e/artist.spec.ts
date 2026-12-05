@@ -386,7 +386,7 @@ test.describe("photo first", () => {
     for (const i of [0, 1]) expect(Math.round((await photos.nth(i).boundingBox())!.width)).toBe(w);
   });
 
-  test("phone: contact icon opens the card with the languages", async ({ page, isMobile }) => {
+  test("phone: contact icon opens the card", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phone only");
     await page.goto("/artist/sunflower");
     const icon = page.getByRole("button", { name: "Contact" });
@@ -429,4 +429,13 @@ test("no Home / Privé / Corporate links anywhere on /artist", async ({ page }) 
     for (const name of ["Home", "Privé", "Corporate"]) await expect(page.getByRole("link", { name, exact: true })).toHaveCount(0);
   }
   await expect(page.getByRole("link", { name: "Alle projecten" })).toHaveCount(1);
+});
+
+test("language switch only inside the contact card", async ({ page }) => {
+  await page.goto("/artist/sunflower");
+  await page.waitForTimeout(600);
+  const en = page.getByRole("link", { name: "EN", exact: true });
+  await expect(en).toBeHidden();
+  await page.getByRole("button", { name: "Contact" }).click();
+  await expect(page.locator("dialog.aw-contact").getByRole("link", { name: "EN", exact: true })).toHaveAttribute("href", "/en/artist/sunflower");
 });

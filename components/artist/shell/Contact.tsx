@@ -6,15 +6,16 @@
    A modal <dialog>: focus stays inside, Esc / a click beside it closes it and
    focus returns to the button. Portalled to .artist (the nav fades with
    visibility on scroll, which would hide a child dialog too). */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLenis } from "lenis/react";
 import { useAppContext } from "../context/ArtistApp";
 import { contactInfo, vatLine } from "@/lib/business";
+import LangSwitch from "./LangSwitch";
 
 /** `icon`: the phone variant — a contact-card glyph instead of the CONTACT pill.
-    `footer`: extra content at the bottom of the card (the phone puts Privé · Corporate · language there). */
-export default function Contact({ className = "", icon = false, footer }: { className?: string; icon?: boolean; footer?: ReactNode }) {
+    The language switch lives at the bottom of the card (the nav has none). */
+export default function Contact({ className = "", icon = false }: { className?: string; icon?: boolean }) {
   const { t, locale, businessInfo } = useAppContext();
   const lenis = useLenis();
   const [host, setHost] = useState<HTMLElement | null>(null);
@@ -121,7 +122,9 @@ export default function Contact({ className = "", icon = false, footer }: { clas
                   {vat && <span className="block">{vat}</span>}
                 </p>
               )}
-              {footer && <div className="mt-6 pt-4 border-t border-foreground/15">{footer}</div>}
+              <div className="mt-6 pt-4 border-t border-foreground/15">
+                <LangSwitch className="justify-end text-[11px]" />
+              </div>
             </div>
           </dialog>,
           host,
