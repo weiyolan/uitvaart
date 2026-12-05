@@ -8,13 +8,14 @@ _2026-12-05 · v2, decisions settled · builds on `docs/artist-port-plan.md` · 
 |---|---|
 | Scope artist | **bts (set-photography, 18) + art (personal-work, 3)** → `/[lang]/artist`. That is 21 projects and **478 images ≈ 0.84 GB**. |
 | docu + studio | Stay in the old studio for now and can be ported later. The script is built so that adding a category later is a flag. |
-| events + corp | → the corporate website's `corporateCase` (it fits, §3.3). 19 of the 21 **already exist** as a case and get filled in; 3 are new. |
+| events + corp | For now **only the SEO texts** go to the 18 existing `corporateCase`s (§3.3). No photos, no new cases. The 3 missing projects (Blendclub XL 2024, KRAAK KRAAK KRAAK, Allemaal Amerikaans) are passed on to Milo. |
 | Highlighted | **Not ported.** No flag, no `/highlighted`. |
 | Old studio `erjr84ua` | **Left untouched.** No backup, no changes. It is only read via the public API (GROQ + CDN downloads). |
 | Old repo / miloweiler.com | **Left alone for now.** No redirects, no domain move, no archiving. Only work on the new site. |
 | URL | `/[lang]/artist/<category>/<slug>` |
 | Language | NL default / x-default, plus EN and FR, like the rest |
 | Look | **1:1 the old site** ("copy-paste behind `/artist`"): same markup, Tailwind classes, fonts, colours, cursor and dark mode, scoped to `.artist` |
+| Migration script | Built for reuse: later content (docu/studio, corporate photos, the 3 missing cases) goes through the same script with a flag. |
 | Selection screen | Update the existing one to 3 panels: **Privé · Artist · Corporate** |
 | Credits | Port and show all of them (no `minimalText`/hide) |
 | Font licences | Out of scope |
@@ -136,7 +137,8 @@ Replaces `categoryNames` + `homepageConfig` + `categorySeo`. It reuses existing 
   - `--apply` (needs `SANITY_API_WRITE_TOKEN`, already saved)
   - `--only <slug>`
   - `--cats bts,art` (default; `docu,studio` later)
-  - `--corporate` (events+corp → corporateCase)
+  - `--corporate-seo` (events+corp: SEO → existing corporateCase)
+  - prepared for later, not run now: `--cats docu,studio`, `--corporate-photos`, `--corporate-new`
   - `--out <file>`
 - `package.json`: `"migrate:artist": "tsx --env-file-if-exists=.env.local scripts/migrate/artist-import.ts"`.
 - The old studio is read **without a token** via `createClient({projectId:"erjr84ua", dataset:"production", useCdn:false, apiVersion:"2024-01-01"})`: read-only, no mutations possible.
@@ -156,7 +158,7 @@ Replaces `categoryNames` + `homepageConfig` + `categorySeo`. It reuses existing 
     - credits in a fixed role order; `by` + `partnerLink` stay linked
     - gallery `_key` = the old `_key`
   - `categoryDoc(cat)`, `artistPageDoc()`
-  - `corporateMatch(p, cases)` + `corporatePatch(p, case)` / `corporateCaseDoc(p)` (§3.3)
+  - `corporateMatch(p, cases)` + `corporateSeoPatch(p, case)` (§3.3)
 
 ### 3.2 Images
 
@@ -167,47 +169,44 @@ Replaces `categoryNames` + `homepageConfig` + `categorySeo`. It reuses existing 
 - 4 at a time, retry with backoff on 429/5xx, progress log. **Safe to stop and restart.**
 - Volume:
   - artist: 478 assets / 0.84 GB
-  - corporate: 559 assets / 0.96 GB, minus what is already in the new studio (the corporate design import already uploaded some photos; checked by id)
+  - corporate: none for now (SEO only)
 
-### 3.3 events + corp → `corporateCase`
+### 3.3 events + corp → SEO of existing `corporateCase`s
 
-Field mapping:
-- `client` = by.join(" & ")
-- `title` = i18n title, with EN filled in
-- `slug` (the existing one is kept)
-- `year` = date.slice(0,4)
-- `city` = EN location
-- `discipline`: "Event" / "Brand"
-- `categories`: events → `ev`, corp → `br`
-- `description` (3 languages)
-- `cover`
-- `photos[]` (otherImages, deduplicated)
-- `seo` (§2.4)
+- Only `seo.metaTitle` / `seo.metaDescription` (NL/EN/FR) from the old `seoTitle` / `seoDescription`.
+- Written as a patch with `setIfMissing`, so SEO texts Milo has already written are never overwritten.
+- Fixed match map `oldSlug → corporateCase _id` in the script. The `--dry` output shows it for review.
 
-Not carried over, because the corporate design has no place for them: `partnerLink`, `commissioned`, credits, grid positions/borders.
-
-**Matching against the 22 existing cases**:
-
-| Status | Old projects |
+| Old project | Existing case |
 |---|---|
-| Match, **case without photos** (fill in photos + empty fields) | Teamday VRT Studio's, 20km through Brussels*, Fungtional Autumn Event, The Brand ReFitCo, 70 jaar TV, VRT Retiree Reunion, Vlaanderen Feest 2024, KU Leuven 600 Years, MNM Back to the 90's, Padelfinale Bar August, Plan VRT Foodmaker Keynote, Come Back Film Festival Oostende |
-| Match, **case already has photos** (only empty fields, photos kept) | Mastercard SCEWC (4), Blendclub XL 2026 (44), Mastercard ECES (37), Fungtional Product Launch (19), Miko Coffee Roaster (18), Mastercard Money20/20 (9), 20km through Brussels (34)* |
-| **New case** (order after the last one) | Blendclub XL 2024, KRAAK KRAAK KRAAK, Allemaal Amerikaans |
-| Only in new, not in old | Mastercard Personalization Pioneers, Sporza, Lidl, Sinterklaas: untouched |
+| Mastercard & SCEWC | mastercard-global-smart-city-expo-world-congress |
+| Teamday VRT Studio's | vrt-studio-team-day |
+| 20km through Brussels | vrt-20-km-through-brussels |
+| Blendclub XL (2026) | vrt-blendclub-xl |
+| Mastercard & ECES | mastercard-uk-excellence-in-consumer-engagement-summit |
+| Come Back at Film Festival Oostende | eyeworks-come-back-film-festival-oostende |
+| Fungtional Autumn Event | fungtional-autumn-event |
+| Fungtional Product Launch | fungtional-product-launch |
+| The Brand ReFitCo | refitco-the-brand-refitco |
+| 70 jaar TV | vrt-70-years-of-television |
+| VRT Retiree Reunion | vrt-retiree-reunion |
+| Vlaanderen Feest 2024 | vrt-vlaanderen-feest |
+| KU Leuven 600 Years | ku-leuven-600-years-wetenschap-is-overal |
+| Miko Coffee Roaster | miko-coffee-miko-coffee-roaster |
+| Mastercard at Money20/20 Europe 2026 | mastercard-global-money20-20-europe |
+| MNM - Back to the 90's | mnm-back-to-the-90-s |
+| Padelfinale in Bar August | vrt-padel-final-at-bar-august |
+| Plan VRT - Foodmaker Keynote | foodmaker-vrt-plan-vrt-foodmaker-keynote |
 
-\* 20km already has 34 photos and belongs in the second row.
-
-- The match table is in the script as a fixed map `oldSlug → corporateCase _id`. The `--dry` output shows it for review.
-- Fill rule:
-  - Patch only via `setIfMissing`. An empty `photos` array counts as missing.
-  - Existing texts and photos are **never overwritten**.
-- Option `--corporate-photos=append`: add the old photos to cases that already have photos (deduplicated). Off by default.
+- 18 of the 21 old projects have a case; Blendclub XL 2024 has none (the existing Blendclub case is the 2026 edition).
+- **Not ported, passed on to Milo:** Blendclub XL 2024, KRAAK KRAAK KRAAK, Allemaal Amerikaans.
+- Prepared in the script for later (not run now): `--corporate-photos` (fill photos into empty cases) and `--corporate-new` (create the missing cases).
 
 ### 3.4 Writing
 
 - Transactions of ≤ 50 docs / ≤ 3 MB, ≤ 10/s.
-- `createOrReplace` only for our own fixed ids (`photo-artist-*`, `artist-*`, `artistCategory-*`, `artistPage`). Patches for existing docs (`corporateCase-*`, `entryPage`).
-- Order: assets → photos → categories → projects → artistPage → corporate patches/new → `entryPage.artistSide` (`setIfMissing`, texts from `ENTRY_DEFAULTS` + the cover of set-photography).
+- `createOrReplace` only for our own fixed ids (`photo-artist-*`, `artist-*`, `artistCategory-*`, `artistPage`). Patches (`setIfMissing`) for existing docs (`corporateCase-*` seo, `entryPage`).
+- Order: assets → photos → categories → projects → artistPage → corporate SEO patches → `entryPage.artistSide` (`setIfMissing`, texts from `ENTRY_DEFAULTS` + the cover of set-photography).
 
 ### 3.5 Run order
 
@@ -215,9 +214,9 @@ Not carried over, because the corporate design has no place for them: `partnerLi
 2. Backup (Phase 0)
 3. `--dry --out` → field-name gate + review of counts and the corporate match table
 4. `--apply --only <small art project>` → `sanity:usage` (the real metadata cost) → Studio check
-5. `--apply --corporate` (everything) → `sanity:usage` → Studio spot check: 3 projects per category + 3 corporate cases (alt NL/EN/FR, hotspot, credits, gallery order, photos)
+5. `--apply --corporate-seo` (everything) → `sanity:usage` → Studio spot check: 3 projects per category + 3 corporate cases (SEO NL/EN/FR)
 
-**Commit:** `Phase 2: artist-import (artist + corporate fill-in), tests, run log in docs/`
+**Commit:** `Phase 2: artist-import (artist + corporate SEO), tests, run log in docs/`
 
 ---
 
@@ -398,7 +397,7 @@ StrictMode check: in `next dev`, every page opened twice should leave no duplica
 | Sanity | `sanity:usage` before/after, attrs gate | Phase 1–2 |
 | E2E Playwright (`e2e/artist.spec.ts`, `e2e/entry.spec.ts`) | desktop 1440×900 + iPhone 13, NL/EN/FR:<br>carousel: wheel + `expect.poll`, keys, touch swipe via CDP<br>list → project<br>lightbox: `?photo=N` deep link, Back closes, Escape, arrows<br>zoom: double-click / wheel / reset<br>thumbnail loop<br>cursor label "View"<br>dark mode without flash<br>curtain transition<br>3-panel switcher: hover, click → right chapter, "last visited" cookie<br>console without errors<br>private → artist → corporate without style leaks | Phase 3–5 |
 | Visual 1:1 | old site (`npm run build && start` of the old repo locally, read-only) vs new `/en/artist`: screenshots at the same viewports (carousel, list, project, lightbox, mobile) side by side | end of Phase 3 |
-| Regression private + corporate | text snapshot per page before/after + corporate case pages (photos filled in) | Phase 2, 4 |
+| Regression private + corporate | text snapshot per page before/after + corporate case pages (SEO in `<head>`) | Phase 2, 4 |
 
 ## 8. Order and estimate
 
@@ -406,7 +405,7 @@ StrictMode check: in `next dev`, every page opened twice should leave no duplica
 |---|---|---|---|
 | 0 | Preparation | ¼ | backup new studio committed |
 | 1 | Schema + measure | ¾ | field names ≤ 1,800 |
-| 2 | Migration (artist + corporate) | 1 | usage OK, Studio check, corporate match table approved |
+| 2 | Migration (artist + corporate SEO) | 1 | usage OK, Studio check, corporate match table approved |
 | 3 | Artist chapter (3a–3d) | 4–5 | build + E2E + visual 1:1 |
 | 4 | 3-panel selection screen | 1–1½ | E2E entry, private/corporate unchanged |
 | 5 | SEO | ½–1 | sitemap/JSON-LD validated |
@@ -416,7 +415,7 @@ StrictMode check: in `next dev`, every page opened twice should leave no duplica
 - `weiyolan/miloweiler` and `erjr84ua` are only read.
 
 **Risks:**
-- Upload time: ~1.8 GB in total, resumable.
+- Upload time: ~0.84 GB, resumable.
 - The real metadata field-name cost (step 4 in §3.5 does one project first).
 - Tailwind 3→4 renames causing visual differences (caught by the visual 1:1 comparison).
 - globals.css leaking in after client navigation (scope guard + E2E).
