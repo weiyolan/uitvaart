@@ -5,6 +5,7 @@ import { artistProjectPath } from "@/lib/routes";
 import { client } from "@/sanity/lib/client";
 import { ARTIST_PROJECT_PATHS_QUERY } from "@/sanity/lib/queries";
 import { ProjectPage } from "@/components/artist/project/ProjectPage";
+import type { ArtistImage } from "@/components/artist/SanityImage";
 import { loadProject } from "../load";
 import { artistProjectJsonLd, jsonLdHtml } from "@/lib/artist/jsonld";
 import { artistMetadata, pick } from "../meta";
@@ -43,7 +44,11 @@ export default async function ArtistProjectPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(ld) }} />
-      <ProjectPage project={data.project} slug={slug} slugs={(data.slugs ?? []).filter(Boolean) as string[]} />
+      <ProjectPage
+        project={data.project}
+        slug={slug}
+        neighbours={(data.neighbours ?? []).flatMap((n) => (n.slug ? [{ slug: n.slug, title: n.title ?? "", image: (n.image ?? null) as ArtistImage | null }] : []))}
+      />
     </>
   );
 }

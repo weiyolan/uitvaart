@@ -1,130 +1,68 @@
 "use client";
-/* Port of the old NavigationMobile.jsx. About/Contact are replaced by Privé/Corporate. */
-import Link from "next/link";
+/* Phone navigation: the wordmark + one contact-card icon. No hamburger: the links it used to
+   hold (Privé · Corporate · language) sit at the bottom of the contact sheet. Both fade out
+   while scrolling, so the photos get the whole screen. */
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
 import { gsap, Observer, useGSAP } from "../lib/gsap";
 import { useAppContext } from "../context/ArtistApp";
-import NavToggle from "./NavToggle";
 import LangSwitch from "./LangSwitch";
 import Contact from "./Contact";
 import { navTargets } from "./nav-links";
 
 export default function NavigationMobile() {
   const { locale, t } = useAppContext();
-  const pathname = usePathname();
   const targets = navTargets(locale);
-  // The menu is open "at" a path: navigating anywhere closes it (old: routeChangeStart).
-  const [openAt, setOpenAt] = useState<string | null>(null);
-  const menuOpen = openAt === pathname;
-  const [toggleVisible, setToggleVisible] = useState(true);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const toggleRef = useRef<HTMLDivElement>(null);
-  const wordmarkRef = useRef<HTMLAnchorElement>(null);
+  const [visible, setVisible] = useState(true);
+  const barRef = useRef<HTMLDivElement>(null);
   const scrollTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const forceDark = pathname === targets.home;
 
-  // Scroll lock when menu open
+  // Hide while scrolling, show again when it stops
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
-
-  // Hide hamburger while scrolling, show when stopped
-  useEffect(() => {
-    if (menuOpen) return;
     const observer = Observer.create({
       target: window,
       type: "scroll",
       preventDefault: false,
       onChangeY: () => {
-        setToggleVisible(false);
+        setVisible(false);
         clearTimeout(scrollTimerRef.current);
-        scrollTimerRef.current = setTimeout(() => setToggleVisible(true), 300);
+        scrollTimerRef.current = setTimeout(() => setVisible(true), 300);
       },
     });
     return () => {
       observer.kill();
       clearTimeout(scrollTimerRef.current);
     };
-  }, [menuOpen]);
+  }, []);
 
-  // Animate hamburger visibility
   useGSAP(
     () => {
-      if (menuOpen || !toggleRef.current) return;
-      gsap.to(toggleRef.current, { autoAlpha: toggleVisible ? 1 : 0, duration: 0.2, ease: "power2.out" });
+      if (barRef.current) gsap.to(barRef.current, { autoAlpha: visible ? 1 : 0, duration: 0.2, ease: "power2.out" });
     },
-    { dependencies: [toggleVisible, menuOpen] },
+    { dependencies: [visible] },
   );
-
-  // Animate wordmark visibility — in sync with hamburger; hidden while menu open
-  useGSAP(
-    () => {
-      if (!wordmarkRef.current) return;
-      gsap.to(wordmarkRef.current, { autoAlpha: !menuOpen && toggleVisible ? 1 : 0, duration: 0.2, ease: "power2.out" });
-    },
-    { dependencies: [toggleVisible, menuOpen] },
-  );
-
-  // Menu open/close animation
-  useGSAP(
-    () => {
-      if (!menuRef.current) return;
-      if (menuOpen) {
-        gsap.to(menuRef.current, { autoAlpha: 1, duration: 0.3, ease: "power2.out" });
-        // Staggered fade-in for items
-        menuRef.current.querySelectorAll("[data-menu-item]").forEach((el, i) => {
-          gsap.fromTo(el, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.3, delay: 0.05 * i, ease: "power2.out" });
-        });
-      } else {
-        gsap.to(menuRef.current, { autoAlpha: 0, duration: 0.2, ease: "power2.in" });
-      }
-    },
-    { dependencies: [menuOpen] },
-  );
-
-  const underline = (on: boolean) => (on ? "underline underline-offset-4" : "");
 
   return (
-    <div data-transition="nav" className={`fixed font-sans w-full top-0 z-[2000] ${forceDark ? "force-dark" : ""}`}>
-      {/* Wordmark — top-left */}
-      <a ref={wordmarkRef} href={targets.site} className="absolute top-0 left-0 z-50 h-[50px] flex items-center px-5 font-serif font-black text-foreground text-xl leading-none tracking-tight pointer-events-auto">
+    <div ref={barRef} data-transition="nav" className="fixed font-sans w-full top-0 z-[2000] force-dark h-[50px] flex items-center justify-between pl-5 pr-2 pointer-events-none">
+      <a href={targets.site} className="font-serif font-black text-foreground text-xl leading-none tracking-tight pointer-events-auto [text-shadow:0_1px_10px_rgb(0_0_0/0.45)]">
         Milo Weiler
       </a>
-
-      {/* Contact + hamburger toggle (top right) */}
-      <div ref={toggleRef} className={`absolute top-0 right-0 z-50 flex items-center ${menuOpen ? "force-dark" : ""}`}>
-        {!menuOpen && <Contact className="text-[11px] px-2.5" />}
-        <NavToggle open={menuOpen} onClick={() => setOpenAt(menuOpen ? null : pathname)} />
-      </div>
-
-      {/* Fullscreen menu overlay */}
-      <div ref={menuRef} aria-hidden={!menuOpen} className="fixed top-0 left-0 w-full h-dvh force-dark bg-background/90 backdrop-blur-md invisible opacity-0">
-        <div className="flex flex-col items-end gap-4 mt-[80px] px-8 py-4">
-          {/* Portfolio — main link */}
-          <Link data-menu-item="" href={targets.home} className={`text-xl font-normal opacity-0 invisible text-foreground ${underline(pathname === targets.home)}`}>
-            {t.navHome}
-          </Link>
-
-          {/* Privé */}
-          <a data-menu-item="" href={targets.prive} className="text-xl font-normal opacity-0 invisible text-foreground">
-            {t.navPrive}
-          </a>
-
-          {/* Corporate */}
-          <a data-menu-item="" href={targets.corporate} className="text-xl font-normal opacity-0 invisible text-foreground">
-            {t.navCorporate}
-          </a>
-
-          {/* Language switcher */}
-          <div data-menu-item="" className="opacity-0 invisible mt-2">
-            <LangSwitch className="text-base text-foreground gap-3" />
-          </div>
-        </div>
-      </div>
+      <Contact
+        icon
+        className="pointer-events-auto [filter:drop-shadow(0_1px_6px_rgb(0_0_0/0.5))]"
+        footer={
+          <nav aria-label={t.navAria} className="flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-foreground/75">
+            <span className="flex gap-4">
+              <a href={targets.prive} className="hover:text-foreground">
+                {t.navPrive}
+              </a>
+              <a href={targets.corporate} className="hover:text-foreground">
+                {t.navCorporate}
+              </a>
+            </span>
+            <LangSwitch className="text-[11px]" />
+          </nav>
+        }
+      />
     </div>
   );
 }

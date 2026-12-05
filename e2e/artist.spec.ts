@@ -354,3 +354,72 @@ test("metadata: canonical, hreflang, JSON-LD", async ({ page }) => {
   });
   expect(types).toContain("CreativeWork");
 });
+
+test.describe("photo first", () => {
+  test("first screen is the cover photo (≥70 % of the viewport) with the title label", async ({ page }) => {
+    await page.goto("/artist/sunflower");
+    const hero = page.locator("[data-project-hero]");
+    await expect(hero.locator("img").first()).toBeVisible();
+    const vp = page.viewportSize()!;
+    const box = (await hero.boundingBox())!;
+    expect(box.y).toBeLessThanOrEqual(1);
+    expect((box.width * Math.min(box.height, vp.height)) / (vp.width * vp.height)).toBeGreaterThanOrEqual(0.7);
+    await expect(hero.locator("h1")).toHaveText(/sunflower/i);
+    await expect(page.locator("h1")).toHaveCount(1);
+  });
+
+  test("hero click opens the lightbox at photo 1", async ({ page }) => {
+    await page.goto("/artist/sunflower");
+    await page.waitForTimeout(800);
+    await page.getByRole("button", { name: /^Open foto 1(:|$)/ }).click();
+    await expect(page.locator('[role="dialog"]')).toBeVisible();
+    await expect(page).toHaveURL(/photo=1/);
+  });
+
+  test("phone: no hamburger, one-column photos at full width", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phone only");
+    await page.goto("/artist/sunflower");
+    await expect(page.getByRole("button", { name: /menu/i })).toHaveCount(0);
+    const photos = page.locator("[data-photo-stack] > div");
+    await expect(photos.first()).toBeAttached();
+    const w = page.viewportSize()!.width;
+    for (const i of [0, 1]) expect(Math.round((await photos.nth(i).boundingBox())!.width)).toBe(w);
+  });
+
+  test("phone: contact icon opens the card with Privé, Corporate and the languages", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phone only");
+    await page.goto("/artist/sunflower");
+    const icon = page.getByRole("button", { name: "Contact" });
+    await expect(icon).toHaveAttribute("title", "Contact"); // the phone icon (after hydration), not the desktop pill
+    await expect(icon).toBeVisible();
+    expect((await icon.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+    await icon.click();
+    const card = page.locator("dialog.aw-contact");
+    await expect(card).toBeVisible();
+    await expect(card.getByRole("link", { name: "Privé" })).toBeVisible();
+    await expect(card.getByRole("link", { name: "Corporate" })).toBeVisible();
+    await expect(card.getByRole("link", { name: "EN", exact: true })).toHaveAttribute("href", "/en/artist/sunflower");
+  });
+
+  test("about: description after the photos, Lees meer expands it", async ({ page }) => {
+    await page.goto("/artist/sunflower");
+    const about = page.locator("section[aria-labelledby=aw-about]");
+    const photos = page.locator("[data-thumb-index]").last();
+    expect((await about.boundingBox())!.y).toBeGreaterThan((await photos.boundingBox())!.y);
+    const text = page.locator("#aw-about-text");
+    const more = page.getByRole("button", { name: "Lees meer" });
+    await more.scrollIntoViewIfNeeded();
+    const closed = (await text.boundingBox())!.height;
+    await more.click();
+    await expect(page.getByRole("button", { name: "Lees minder" })).toHaveAttribute("aria-expanded", "true");
+    expect((await text.boundingBox())!.height).toBeGreaterThan(closed);
+  });
+
+  test("next project card links to the next project (date order, wraps)", async ({ page }) => {
+    const slugs = await homeSlugs(page);
+    await page.goto(`/artist/${slugs[3]}`);
+    await expect(page.locator("[data-next-project]")).toHaveAttribute("href", `/artist/${slugs[4]}`);
+    await page.goto(`/artist/${slugs[slugs.length - 1]}`);
+    await expect(page.locator("[data-next-project]")).toHaveAttribute("href", `/artist/${slugs[0]}`);
+  });
+});

@@ -1,6 +1,8 @@
 "use client";
+/* "About this project", after the photos: the description clamped to 3 lines + Read more
+   (the full text is always in the HTML), then the credits as a compact museum label. */
+import { useLayoutEffect, useRef, useState } from "react";
 import { useAppContext } from "../context/ArtistApp";
-import { Span } from "./ProjectHeader";
 
 type Credits = {
   date?: string | null;
@@ -15,40 +17,76 @@ type Credits = {
   artist?: string[] | null;
 };
 
-/** Credits column (every role that has data) + the project description. */
 export default function ProjectDetails({ credits, description }: { credits: Credits; description: string }) {
   const { t } = useAppContext();
   const c = credits;
   const has = (a?: string[] | null): a is string[] => !!a && a.length > 0;
-  return (
-    <div className="flex flex-col md:flex-row md:justify-between gap-6 md:gap-10 relative mb-16">
-      <div className="relative flex flex-col gap-4 md:basis-1/3  font-serif ">
-        {c.date ? <Detail title={t.projectYear} text={[c.date.slice(0, 4)]} /> : null}
-        {c.location ? <Detail title={t.projectLocation} text={[c.location]} /> : null}
-        {c.album ? <Detail title={t.projectAlbum} text={[c.album]} /> : null}
-        {has(c.directed) ? <Detail title={t.projectDirected} text={c.directed} /> : null}
-        {has(c.produced) ? <Detail title={t.projectProduced} text={c.produced} /> : null}
-        {has(c.designed) ? <Detail title={t.projectDesigned} text={c.designed} /> : null}
-        {has(c.created) ? <Detail title={t.projectCreated} text={c.created} /> : null}
-        {has(c.developed) ? <Detail title={t.projectDeveloped} text={c.developed} /> : null}
-        {has(c.commissioned) ? <Detail title={t.projectCommissioned} text={c.commissioned} /> : null}
-        {has(c.artist) ? <Detail title={c.artist.length > 1 ? t.projectArtists : t.projectArtist} text={c.artist} /> : null}
-      </div>
+  const list = (a: string[]) => (a.length === 1 ? a[0] : a.slice(0, -1).join(", ") + t.projectAnd + a[a.length - 1]);
+  const rows: [string, string][] = [
+    c.date ? [t.projectYear, c.date.slice(0, 4)] : null,
+    c.location ? [t.projectLocation, c.location] : null,
+    c.album ? [t.projectAlbum, c.album] : null,
+    has(c.directed) ? [t.projectDirected, list(c.directed)] : null,
+    has(c.produced) ? [t.projectProduced, list(c.produced)] : null,
+    has(c.designed) ? [t.projectDesigned, list(c.designed)] : null,
+    has(c.created) ? [t.projectCreated, list(c.created)] : null,
+    has(c.developed) ? [t.projectDeveloped, list(c.developed)] : null,
+    has(c.commissioned) ? [t.projectCommissioned, list(c.commissioned)] : null,
+    has(c.artist) ? [c.artist.length > 1 ? t.projectArtists : t.projectArtist, list(c.artist)] : null,
+  ].filter(Boolean) as [string, string][];
 
-      <p className="text-base w-full max-w-3xl md:basis-2/3 font-normal text-justify whitespace-pre-wrap first-letter:float-left first-letter:text-4xl first-letter:pr-2 first-letter:font-normal first-letter:uppercase first-letter:font-serif">
-        {description}
-      </p>
-    </div>
+  if (!description && rows.length === 0) return null;
+  return (
+    <section aria-labelledby="aw-about" className="w-full max-w-3xl mx-auto px-5 md:px-6 pt-14 md:pt-24 pb-6">
+      <h2 id="aw-about" className="font-mono text-[11px] uppercase tracking-[0.22em] text-foreground/55">
+        {t.projectAbout}
+      </h2>
+      {description ? <Description text={description} /> : null}
+      {rows.length > 0 && (
+        <dl className="mt-10 border-t border-foreground/15">
+          {rows.map(([k, v]) => (
+            <div key={k} className="flex items-baseline justify-between gap-6 py-3 border-b border-foreground/15">
+              <dt className="shrink-0 font-mono text-[11px] uppercase tracking-[0.16em] text-foreground/55">{k}</dt>
+              <dd className="font-sans text-sm text-right">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
   );
 }
 
-function Detail({ title, text }: { title: string; text: string[] }) {
+function Description({ text }: { text: string }) {
   const { t } = useAppContext();
-  const string = text.length === 1 ? text[0] : text.slice(0, -1).join(", ") + t.projectAnd + text[text.length - 1];
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+  // Only offer "Read more" when the clamp actually hides text.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || open) return;
+    const check = () => setOverflows(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [open]);
   return (
-    <h3 className=" font-mono ">
-      {title + ": "}
-      <Span detail text={string} />
-    </h3>
+    <div className="mt-5">
+      <p ref={ref} id="aw-about-text" className={`font-serif text-lg md:text-xl leading-relaxed whitespace-pre-wrap text-foreground/90 ${open ? "" : "line-clamp-3"}`}>
+        {text}
+      </p>
+      {(overflows || open) && (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="aw-about-text"
+          onClick={() => setOpen((o) => !o)}
+          className="mt-3 font-mono text-[11px] uppercase tracking-[0.18em] text-foreground/70 hover:text-foreground underline-offset-4 hover:underline focus:outline-hidden focus-visible:underline"
+        >
+          {open ? t.projectReadLess : t.projectReadMore}
+        </button>
+      )}
+    </div>
   );
 }

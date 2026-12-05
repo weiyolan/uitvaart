@@ -706,6 +706,7 @@ export const ARTIST_HOME_QUERY = defineQuery(`{
   "seo": *[_id == "artistPage"][0].seo{ "title": {"en": coalesce(metaTitle[language == "en"][0].value, metaTitle[language == "nl"][0].value), "fr": coalesce(metaTitle[language == "fr"][0].value, metaTitle[language == "en"][0].value, metaTitle[language == "nl"][0].value), "nl": coalesce(metaTitle[language == "nl"][0].value, metaTitle[language == "en"][0].value)}, "description": {"en": coalesce(metaDescription[language == "en"][0].value, metaDescription[language == "nl"][0].value), "fr": coalesce(metaDescription[language == "fr"][0].value, metaDescription[language == "en"][0].value, metaDescription[language == "nl"][0].value), "nl": coalesce(metaDescription[language == "nl"][0].value, metaDescription[language == "en"][0].value)}, "image": ogImage->image.asset->url, noIndex }
 }`);
 
+/* neighbours: the "next project" card at the end of a project page (same order as slugs). */
 export const ARTIST_PROJECT_QUERY = defineQuery(`{
   "project": *[_type == "artistProject" && slug.current == $slug][0]{
     _id,
@@ -732,7 +733,8 @@ export const ARTIST_PROJECT_QUERY = defineQuery(`{
     "otherImages": gallery[defined(photo)]{ _key, "_type": "otherImage", border, position, "alt": {"en": coalesce(photo->alt[language == "en"][0].value, photo->alt[language == "nl"][0].value), "fr": coalesce(photo->alt[language == "fr"][0].value, photo->alt[language == "en"][0].value, photo->alt[language == "nl"][0].value), "nl": coalesce(photo->alt[language == "nl"][0].value, photo->alt[language == "en"][0].value)}, "image": photo->image{hotspot, crop, "asset": asset->{_id, "_ref": _id, url, metadata{lqip, dimensions, palette}}} },
     "seo": seo{ "title": {"en": coalesce(metaTitle[language == "en"][0].value, metaTitle[language == "nl"][0].value), "fr": coalesce(metaTitle[language == "fr"][0].value, metaTitle[language == "en"][0].value, metaTitle[language == "nl"][0].value), "nl": coalesce(metaTitle[language == "nl"][0].value, metaTitle[language == "en"][0].value)}, "description": {"en": coalesce(metaDescription[language == "en"][0].value, metaDescription[language == "nl"][0].value), "fr": coalesce(metaDescription[language == "fr"][0].value, metaDescription[language == "en"][0].value, metaDescription[language == "nl"][0].value), "nl": coalesce(metaDescription[language == "nl"][0].value, metaDescription[language == "en"][0].value)}, "image": ogImage->image.asset->url, noIndex }
   },
-  "slugs": *[_type == "artistProject" && defined(slug.current) && !(_id in path("drafts.**"))]|order(date desc).slug.current
+  "slugs": *[_type == "artistProject" && defined(slug.current) && !(_id in path("drafts.**"))]|order(date desc).slug.current,
+  "neighbours": *[_type == "artistProject" && defined(slug.current) && !(_id in path("drafts.**"))]|order(date desc){ "slug": slug.current, title, "image": cover->image{hotspot, crop, "asset": asset->{_id, "_ref": _id, url, metadata{dimensions}}} }
 }`);
 
 export const ARTIST_PROJECT_PATHS_QUERY = defineQuery(`*[_type == "artistProject" && defined(slug.current) && !(_id in path("drafts.**"))].slug.current`);

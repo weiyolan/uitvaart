@@ -1,6 +1,10 @@
 /* Artist chapter labels — project page + lightbox (texts from the old miloweiler.com). */
 export const project = {
   en: {
+    projectAbout: "About this project",
+    projectReadMore: "Read more",
+    projectReadLess: "Read less",
+    projectNextCard: "Next project",
     projectBack: "All projects",
     projectPrevTitle: "Previous project",
     projectPrev: "Previous",
@@ -31,6 +35,10 @@ export const project = {
     projectZoomExit: "Exit zoom",
   },
   nl: {
+    projectAbout: "Over dit project",
+    projectReadMore: "Lees meer",
+    projectReadLess: "Lees minder",
+    projectNextCard: "Volgend project",
     projectBack: "Alle projecten",
     projectPrevTitle: "Vorig project",
     projectPrev: "Vorige",
@@ -61,6 +69,10 @@ export const project = {
     projectZoomExit: "Zoom sluiten",
   },
   fr: {
+    projectAbout: "À propos du projet",
+    projectReadMore: "Lire la suite",
+    projectReadLess: "Réduire",
+    projectNextCard: "Projet suivant",
     projectBack: "Tous les projets",
     projectPrevTitle: "Précédent projet",
     projectPrev: "Précédent",

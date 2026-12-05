@@ -29,16 +29,6 @@ test("desktop navigation", async ({ page, isMobile }) => {
   await expect(page.locator('nav[data-transition="nav"]')).toHaveScreenshot("nav-desktop.png", { ...SHOT, mask: [images(page)] });
 });
 
-test("mobile menu open", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "mobile menu only");
-  await load(page);
-  await page.getByRole("button", { name: /menu/i }).click();
-  const toggle = page.getByRole("button", { name: /menu/i });
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await page.waitForTimeout(1200); // staggered item fade-in
-  await expect(page).toHaveScreenshot("menu-mobile-open.png", { ...SHOT, mask: [images(page)] });
-});
-
 test("contact window", async ({ page }) => {
   await load(page);
   await page.getByRole("button", { name: "Contact" }).click();

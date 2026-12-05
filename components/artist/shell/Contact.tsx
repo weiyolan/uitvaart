@@ -6,13 +6,15 @@
    A modal <dialog>: focus stays inside, Esc / a click beside it closes it and
    focus returns to the button. Portalled to .artist (the nav fades with
    visibility on scroll, which would hide a child dialog too). */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLenis } from "lenis/react";
 import { useAppContext } from "../context/ArtistApp";
 import { contactInfo, vatLine } from "@/lib/business";
 
-export default function Contact({ className = "" }: { className?: string }) {
+/** `icon`: the phone variant — a contact-card glyph instead of the CONTACT pill.
+    `footer`: extra content at the bottom of the card (the phone puts Privé · Corporate · language there). */
+export default function Contact({ className = "", icon = false, footer }: { className?: string; icon?: boolean; footer?: ReactNode }) {
   const { t, locale, businessInfo } = useAppContext();
   const lenis = useLenis();
   const [host, setHost] = useState<HTMLElement | null>(null);
@@ -55,9 +57,15 @@ export default function Contact({ className = "" }: { className?: string }) {
         onClick={show}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`font-mono text-xs md:text-sm uppercase tracking-[0.18em] text-foreground border border-foreground/40 rounded-full px-3 py-1 transition-colors duration-200 hover:border-foreground focus:outline-hidden focus-visible:border-foreground ${className}`}
+        aria-label={icon ? t.contact : undefined}
+        title={icon ? t.contact : undefined}
+        className={
+          icon
+            ? `grid place-items-center w-11 h-11 text-foreground focus:outline-hidden focus-visible:ring-1 focus-visible:ring-foreground rounded-full ${className}`
+            : `font-mono text-xs md:text-sm uppercase tracking-[0.18em] text-foreground border border-foreground/40 rounded-full px-3 py-1 transition-colors duration-200 hover:border-foreground focus:outline-hidden focus-visible:border-foreground ${className}`
+        }
       >
-        {t.contact}
+        {icon ? <ContactCardIcon /> : t.contact}
       </button>
       {host &&
         createPortal(
@@ -113,10 +121,23 @@ export default function Contact({ className = "" }: { className?: string }) {
                   {vat && <span className="block">{vat}</span>}
                 </p>
               )}
+              {footer && <div className="mt-6 pt-4 border-t border-foreground/15">{footer}</div>}
             </div>
           </dialog>,
           host,
         )}
     </>
+  );
+}
+
+/* Contact-book card: a person on a card with two text lines. */
+function ContactCardIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="w-[22px] h-[22px]" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
+      <rect x="2.75" y="4.75" width="18.5" height="14.5" rx="2" />
+      <circle cx="8.5" cy="10.5" r="2.25" />
+      <path d="M5.25 16.25c.6-1.7 1.8-2.6 3.25-2.6s2.65.9 3.25 2.6" />
+      <path d="M14.5 10h4M14.5 13.5h3" />
+    </svg>
   );
 }

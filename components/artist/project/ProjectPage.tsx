@@ -1,56 +1,77 @@
 "use client";
-/* Port of the old src/pages/[category]/[slug].js, now flat /[slug] (SEO / static props live in the route). */
-import { Suspense } from "react";
+/* Project page, photo first: full-screen cover + label → the photos → about + credits → next project.
+   (SEO / static props live in the route.) */
+import { Suspense, useCallback, useRef } from "react";
 import type { ARTIST_PROJECT_QUERY_RESULT } from "@/sanity/types";
 import { useAppContext } from "../context/ArtistApp";
-import Layout from "../Layout";
 import ProjectGrid, { type GridImage } from "../ProjectGrid";
-import ProjectHeader from "./ProjectHeader";
+import type { ArtistImage } from "../SanityImage";
+import ProjectHero from "./ProjectHero";
 import ProjectDetails from "./ProjectDetails";
 import ProjectGallery, { type GalleryProject } from "./ProjectGallery";
+import NextProject from "./NextProject";
 
-export type ArtistProject = NonNullable<NonNullable<ARTIST_PROJECT_QUERY_RESULT>["project"]>;
+type Data = NonNullable<ARTIST_PROJECT_QUERY_RESULT>;
+export type ArtistProject = NonNullable<Data["project"]>;
+export type Neighbour = { slug: string; title: string; image: ArtistImage | null };
 
-export function ProjectPage({ project, slug, slugs }: { project: ArtistProject; slug: string; slugs: string[] }) {
+export function ProjectPage({ project, slug, neighbours }: { project: ArtistProject; slug: string; neighbours: Neighbour[] }) {
   // key: a different project always starts with a fresh lightbox / scroll-fades
-  return <ProjectBody key={slug} project={project} slug={slug} slugs={slugs} />;
+  return <ProjectBody key={slug} project={project} slug={slug} neighbours={neighbours} />;
 }
 
-function ProjectBody({ project, slug, slugs }: { project: ArtistProject; slug: string; slugs: string[] }) {
+function ProjectBody({ project, slug, neighbours }: { project: ArtistProject; slug: string; neighbours: Neighbour[] }) {
   const { locale } = useAppContext();
-  const at = slugs.indexOf(slug);
-  const prevSlug = slugs[at <= 0 ? slugs.length - 1 : at - 1] ?? slug;
-  const nextSlug = slugs[at === slugs.length - 1 ? 0 : at + 1] ?? slug;
+  const at = neighbours.findIndex((n) => n.slug === slug);
+  const n = neighbours.length;
+  const prev = n ? neighbours[(at - 1 + n) % n] : undefined;
+  const next = n ? neighbours[(at + 1) % n] : undefined;
   const otherImages = (project.otherImages ?? []) as GridImage[];
-  const gallery = { title: project.title ?? "", date: project.date, gridCols: project.gridCols, mainImage: project.mainImage as GalleryProject["mainImage"], otherImages };
+  const mainImage = project.mainImage as GalleryProject["mainImage"];
+  const gallery = { title: project.title ?? "", date: project.date, gridCols: project.gridCols, mainImage, otherImages };
+  const openRef = useRef<((i: number) => void) | null>(null);
+  const onReady = useCallback((openAt: (i: number) => void) => {
+    openRef.current = openAt;
+  }, []);
 
   return (
-    <main id="main" tabIndex={-1} className="focus:outline-hidden w-full relative transition-colors duration-700 min-h-screen flex flex-col  text-foreground bg-background">
-      <Layout cardSection className="relative w-full h-full flex flex-col flex-1 gap-6 md:gap-8 px-6 mt-12">
-        <div className="relative w-full flex flex-col flex-1 gap-6 md:gap-8 max-w-7xl mx-auto">
-          <ProjectHeader title={project.title ?? ""} subTitle={project.subTitle} by={project.by?.[0]} partnerLink={project.partnerLink} slug={slug} prevSlug={prevSlug} nextSlug={nextSlug} />
-          <ProjectDetails
-            credits={{
-              date: project.date,
-              location: project.location?.[locale] ?? "",
-              album: project.album,
-              directed: project.directed,
-              produced: project.produced,
-              designed: project.designed,
-              created: project.created,
-              developed: project.developed,
-              commissioned: project.commissioned,
-              artist: project.artist,
-            }}
-            description={project.description?.[locale] ?? ""}
-          />
-        </div>
+    <main id="main" tabIndex={-1} className="focus:outline-hidden w-full relative min-h-screen flex flex-col text-foreground bg-background">
+      <ProjectHero
+        title={project.title ?? ""}
+        subTitle={project.subTitle}
+        by={project.by?.[0]}
+        partnerLink={project.partnerLink}
+        date={project.date}
+        image={mainImage?.image ?? null}
+        alt={project.mainImage?.alt?.[locale]}
+        slug={slug}
+        prevSlug={prev?.slug ?? slug}
+        nextSlug={next?.slug ?? slug}
+        onOpen={() => openRef.current?.(0)}
+      />
+      {/* photos: edge to edge on phones, Milo's Studio grid from 648px */}
+      <div className="w-full mt-[3px] min-[648px]:mt-3 min-[648px]:px-3 lg:px-6">
         {/* useSearchParams (?photo=N) lives below this boundary; the fallback is the plain grid, so the static HTML still has every photo */}
         <Suspense fallback={<ProjectGrid project={{ otherImages, gridCols: project.gridCols }} vanityBase={slug} />}>
-          <ProjectGallery project={gallery} slug={slug} />
+          <ProjectGallery project={gallery} slug={slug} onReady={onReady} />
         </Suspense>
-      </Layout>
-      <div aria-hidden="true" className="h-24 md:h-40" />
+      </div>
+      <ProjectDetails
+        credits={{
+          date: project.date,
+          location: project.location?.[locale] ?? "",
+          album: project.album,
+          directed: project.directed,
+          produced: project.produced,
+          designed: project.designed,
+          created: project.created,
+          developed: project.developed,
+          commissioned: project.commissioned,
+          artist: project.artist,
+        }}
+        description={project.description?.[locale] ?? ""}
+      />
+      {next && next.slug !== slug ? <NextProject slug={next.slug} title={next.title} image={next.image} /> : null}
     </main>
   );
 }
