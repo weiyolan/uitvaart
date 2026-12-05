@@ -22,6 +22,12 @@ export const ENTRY_DEFAULTS: Record<Locale, EntryText> = {
         line: "Analoge fotografie voor de momenten die blijven.",
         cta: "Naar de privé website",
       },
+      artist: {
+        overline: "Set-fotografie · Persoonlijk werk",
+        title: "Artist",
+        line: "Setfotografie voor film, tv en muziek, en eigen projecten.",
+        cta: "Naar de artist website",
+      },
       corporate: {
         overline: "Events · Brand · Headshots",
         title: "Corporate",
@@ -40,6 +46,12 @@ export const ENTRY_DEFAULTS: Record<Locale, EntryText> = {
         title: "Private",
         line: "Analogue photography for the moments that stay.",
         cta: "Visit the private site",
+      },
+      artist: {
+        overline: "Set photography · Personal work",
+        title: "Artist",
+        line: "Set photography for film, TV and music, and personal projects.",
+        cta: "Visit the artist site",
       },
       corporate: {
         overline: "Events · Brand · Headshots",
@@ -60,6 +72,12 @@ export const ENTRY_DEFAULTS: Record<Locale, EntryText> = {
         line: "La photographie argentique pour les moments qui restent.",
         cta: "Vers le site privé",
       },
+      artist: {
+        overline: "Photo de plateau · Travail personnel",
+        title: "Artist",
+        line: "Photographie de plateau pour le cinéma, la télé et la musique, et projets personnels.",
+        cta: "Vers le site artist",
+      },
       corporate: {
         overline: "Événements · Marque · Portraits",
         title: "Corporate",
@@ -73,6 +91,7 @@ export const ENTRY_DEFAULTS: Record<Locale, EntryText> = {
 /* Background colour each site opens on — the page transition fades through it. */
 export const SITE_BG: Record<Site, { light: string; dark: string }> = {
   private: { light: "#f6f3ec", dark: "#13120e" },
+  artist: { light: "#FCF9EE", dark: "#2A0803" }, // old miloweiler.com background
   corporate: { light: "#0A1A42", dark: "#0A1A42" }, // its preloader is navy in both modes
 };
 

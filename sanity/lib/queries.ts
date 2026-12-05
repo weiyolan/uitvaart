@@ -649,3 +649,98 @@ export const CORPORATE_QUERY = defineQuery(`{
 
 /* Case pages (/[lang]/corporate/work/[slug]): every slug. */
 export const CORPORATE_CASE_SLUGS_QUERY = defineQuery(`*[_type == "corporateCase" && defined(slug.current)].slug.current`);
+
+/* ---------- Artist chapter (/[lang]/artist) ----------
+   Projected into the SHAPE OF THE OLD miloweiler.com props, so the copied
+   components stay 1:1: locale objects {en, fr, nl} (each with fallback),
+   images as {alt{en,fr,nl}, image{hotspot, crop, asset{url, metadata}}},
+   credits back as separate arrays (by, directed, …), subTitle, cat. */
+
+export const ARTIST_HOME_QUERY = defineQuery(`{
+  "categories": *[_type == "artistCategory" && !(_id in path("drafts.**"))]|order(order asc){
+    "key": string::split(_id, "-")[1],
+    "slug": slug.current,
+    "name": {"en": coalesce(name[language == "en"][0].value, name[language == "nl"][0].value), "fr": coalesce(name[language == "fr"][0].value, name[language == "en"][0].value, name[language == "nl"][0].value), "nl": coalesce(name[language == "nl"][0].value, name[language == "en"][0].value)},
+    "shortName": {"en": coalesce(shortName[language == "en"][0].value, shortName[language == "nl"][0].value), "fr": coalesce(shortName[language == "fr"][0].value, shortName[language == "en"][0].value, shortName[language == "nl"][0].value), "nl": coalesce(shortName[language == "nl"][0].value, shortName[language == "en"][0].value)},
+    "description": {"en": coalesce(description[language == "en"][0].value, description[language == "nl"][0].value), "fr": coalesce(description[language == "fr"][0].value, description[language == "en"][0].value, description[language == "nl"][0].value), "nl": coalesce(description[language == "nl"][0].value, description[language == "en"][0].value)},
+    bgColor,
+    "cover": cover->{ "alt": {"en": coalesce(alt[language == "en"][0].value, alt[language == "nl"][0].value), "fr": coalesce(alt[language == "fr"][0].value, alt[language == "en"][0].value, alt[language == "nl"][0].value), "nl": coalesce(alt[language == "nl"][0].value, alt[language == "en"][0].value)}, "image": image{hotspot, crop, "asset": asset->{_id, "_ref": _id, url, metadata{lqip, dimensions, palette}}} },
+    "count": count(*[_type == "artistProject" && string::split(^._id, "-")[1] in categories]),
+    "latestDate": *[_type == "artistProject" && string::split(^._id, "-")[1] in categories]|order(date desc)[0].date
+  },
+  "seo": *[_id == "artistPage"][0].seo{ "title": {"en": coalesce(metaTitle[language == "en"][0].value, metaTitle[language == "nl"][0].value), "fr": coalesce(metaTitle[language == "fr"][0].value, metaTitle[language == "en"][0].value, metaTitle[language == "nl"][0].value), "nl": coalesce(metaTitle[language == "nl"][0].value, metaTitle[language == "en"][0].value)}, "description": {"en": coalesce(metaDescription[language == "en"][0].value, metaDescription[language == "nl"][0].value), "fr": coalesce(metaDescription[language == "fr"][0].value, metaDescription[language == "en"][0].value, metaDescription[language == "nl"][0].value), "nl": coalesce(metaDescription[language == "nl"][0].value, metaDescription[language == "en"][0].value)}, "image": ogImage->image.asset->url, noIndex }
+}`);
+
+export const ARTIST_CATEGORY_QUERY = defineQuery(`{
+  "category": *[_type == "artistCategory" && slug.current == $category][0]{
+    "key": string::split(_id, "-")[1],
+    "slug": slug.current,
+    "name": {"en": coalesce(name[language == "en"][0].value, name[language == "nl"][0].value), "fr": coalesce(name[language == "fr"][0].value, name[language == "en"][0].value, name[language == "nl"][0].value), "nl": coalesce(name[language == "nl"][0].value, name[language == "en"][0].value)},
+    "shortName": {"en": coalesce(shortName[language == "en"][0].value, shortName[language == "nl"][0].value), "fr": coalesce(shortName[language == "fr"][0].value, shortName[language == "en"][0].value, shortName[language == "nl"][0].value), "nl": coalesce(shortName[language == "nl"][0].value, shortName[language == "en"][0].value)},
+    "description": {"en": coalesce(description[language == "en"][0].value, description[language == "nl"][0].value), "fr": coalesce(description[language == "fr"][0].value, description[language == "en"][0].value, description[language == "nl"][0].value), "nl": coalesce(description[language == "nl"][0].value, description[language == "en"][0].value)},
+    "seo": seo{ "title": {"en": coalesce(metaTitle[language == "en"][0].value, metaTitle[language == "nl"][0].value), "fr": coalesce(metaTitle[language == "fr"][0].value, metaTitle[language == "en"][0].value, metaTitle[language == "nl"][0].value), "nl": coalesce(metaTitle[language == "nl"][0].value, metaTitle[language == "en"][0].value)}, "description": {"en": coalesce(metaDescription[language == "en"][0].value, metaDescription[language == "nl"][0].value), "fr": coalesce(metaDescription[language == "fr"][0].value, metaDescription[language == "en"][0].value, metaDescription[language == "nl"][0].value), "nl": coalesce(metaDescription[language == "nl"][0].value, metaDescription[language == "en"][0].value)}, "image": ogImage->image.asset->url, noIndex }
+  },
+  "projects": *[_type == "artistProject" && $key in categories]|order(date desc){
+    title,
+    "subTitle": discipline,
+    partnerLink,
+    "by": credits[role == "by"][0].names,
+    "cat": categories[0],
+    date,
+    "description": {"en": coalesce(description[language == "en"][0].value, description[language == "nl"][0].value), "fr": coalesce(description[language == "fr"][0].value, description[language == "en"][0].value, description[language == "nl"][0].value), "nl": coalesce(description[language == "nl"][0].value, description[language == "en"][0].value)},
+    "mainImage": cover->{ "alt": {"en": coalesce(alt[language == "en"][0].value, alt[language == "nl"][0].value), "fr": coalesce(alt[language == "fr"][0].value, alt[language == "en"][0].value, alt[language == "nl"][0].value), "nl": coalesce(alt[language == "nl"][0].value, alt[language == "en"][0].value)}, "image": image{hotspot, crop, "asset": asset->{_id, "_ref": _id, url, metadata{lqip, dimensions, palette}}} },
+    slug
+  }
+}`);
+
+export const ARTIST_PROJECT_QUERY = defineQuery(`{
+  "project": *[_type == "artistProject" && slug.current == $slug && $key in categories][0]{
+    _id,
+    title,
+    "subTitle": discipline,
+    slug,
+    "cat": categories[0],
+    date,
+    "location": {"en": coalesce(location[language == "en"][0].value, location[language == "nl"][0].value), "fr": coalesce(location[language == "fr"][0].value, location[language == "en"][0].value, location[language == "nl"][0].value), "nl": coalesce(location[language == "nl"][0].value, location[language == "en"][0].value)},
+    "description": {"en": coalesce(description[language == "en"][0].value, description[language == "nl"][0].value), "fr": coalesce(description[language == "fr"][0].value, description[language == "en"][0].value, description[language == "nl"][0].value), "nl": coalesce(description[language == "nl"][0].value, description[language == "en"][0].value)},
+    partnerLink,
+    "by": credits[role == "by"][0].names,
+    "artist": credits[role == "artist"][0].names,
+    "album": credits[role == "album"][0].names[0],
+    "directed": credits[role == "directed"][0].names,
+    "produced": credits[role == "produced"][0].names,
+    "designed": credits[role == "designed"][0].names,
+    "created": credits[role == "created"][0].names,
+    "developed": credits[role == "developed"][0].names,
+    "commissioned": credits[role == "commissioned"][0].names,
+    "grid": true,
+    gridCols,
+    "mainImage": cover->{ "alt": {"en": coalesce(alt[language == "en"][0].value, alt[language == "nl"][0].value), "fr": coalesce(alt[language == "fr"][0].value, alt[language == "en"][0].value, alt[language == "nl"][0].value), "nl": coalesce(alt[language == "nl"][0].value, alt[language == "en"][0].value)}, "image": image{hotspot, crop, "asset": asset->{_id, "_ref": _id, url, metadata{lqip, dimensions, palette}}} },
+    "otherImages": gallery[defined(photo)]{ _key, "_type": "otherImage", border, position, "alt": {"en": coalesce(photo->alt[language == "en"][0].value, photo->alt[language == "nl"][0].value), "fr": coalesce(photo->alt[language == "fr"][0].value, photo->alt[language == "en"][0].value, photo->alt[language == "nl"][0].value), "nl": coalesce(photo->alt[language == "nl"][0].value, photo->alt[language == "en"][0].value)}, "image": photo->image{hotspot, crop, "asset": asset->{_id, "_ref": _id, url, metadata{lqip, dimensions, palette}}} },
+    "seo": seo{ "title": {"en": coalesce(metaTitle[language == "en"][0].value, metaTitle[language == "nl"][0].value), "fr": coalesce(metaTitle[language == "fr"][0].value, metaTitle[language == "en"][0].value, metaTitle[language == "nl"][0].value), "nl": coalesce(metaTitle[language == "nl"][0].value, metaTitle[language == "en"][0].value)}, "description": {"en": coalesce(metaDescription[language == "en"][0].value, metaDescription[language == "nl"][0].value), "fr": coalesce(metaDescription[language == "fr"][0].value, metaDescription[language == "en"][0].value, metaDescription[language == "nl"][0].value), "nl": coalesce(metaDescription[language == "nl"][0].value, metaDescription[language == "en"][0].value)}, "image": ogImage->image.asset->url, noIndex }
+  },
+  "slugs": *[_type == "artistProject" && $key in categories]|order(date desc).slug.current
+}`);
+
+export const ARTIST_PROJECT_PATHS_QUERY = defineQuery(`*[_type == "artistProject" && defined(slug.current)]{ "slug": slug.current, "cat": categories[0] }`);
+
+export const ARTIST_SITEMAP_QUERY = defineQuery(`{
+  "categories": *[_type == "artistCategory" && !(_id in path("drafts.**"))]|order(order asc){ "key": string::split(_id, "-")[1], "slug": slug.current, _updatedAt, "noIndex": seo.noIndex },
+  "projects": *[_type == "artistProject" && defined(slug.current) && seo.noIndex != true]{ "slug": slug.current, "cat": categories[0], _updatedAt,
+    "images": [cover->image.asset->url] + gallery[].photo->image.asset->url }
+}`);
+
+export const ARTIST_SHELL_QUERY = defineQuery(`{
+  "categories": *[_type == "artistCategory" && !(_id in path("drafts.**"))]|order(order asc){
+    "key": string::split(_id, "-")[1],
+    "slug": slug.current,
+    "name": {"en": coalesce(name[language == "en"][0].value, name[language == "nl"][0].value), "fr": coalesce(name[language == "fr"][0].value, name[language == "en"][0].value, name[language == "nl"][0].value), "nl": coalesce(name[language == "nl"][0].value, name[language == "en"][0].value)},
+    "shortName": {"en": coalesce(shortName[language == "en"][0].value, shortName[language == "nl"][0].value), "fr": coalesce(shortName[language == "fr"][0].value, shortName[language == "en"][0].value, shortName[language == "nl"][0].value), "nl": coalesce(shortName[language == "nl"][0].value, shortName[language == "en"][0].value)},
+    "description": {"en": coalesce(description[language == "en"][0].value, description[language == "nl"][0].value), "fr": coalesce(description[language == "fr"][0].value, description[language == "en"][0].value, description[language == "nl"][0].value), "nl": coalesce(description[language == "nl"][0].value, description[language == "en"][0].value)}
+  },
+  "business": *[_type == "siteSettings"][0].business{
+    email, phone, phoneDisplay, "vat": vatNumber,
+    "address": coalesce(streetAddress + ", " + postalCode + " " + city, city),
+    "socialInstagram": instagramUrl
+  }
+}`);

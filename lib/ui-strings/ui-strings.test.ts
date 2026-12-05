@@ -36,3 +36,15 @@ describe("ui-strings", () => {
 function en_at(path: string): string {
   return String(path.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], en) ?? "");
 }
+
+import { ARTIST_STRINGS } from "./artist";
+
+describe("artist ui-strings", () => {
+  const keys = (o: unknown) => leaves(o).map(([k]) => k).sort();
+  for (const lang of ["nl", "fr"] as const) {
+    it(`${lang}: same keys as EN, every text non-empty`, () => {
+      expect(keys(ARTIST_STRINGS[lang])).toEqual(keys(ARTIST_STRINGS.en));
+      for (const [k, v] of leaves(ARTIST_STRINGS[lang])) expect(typeof v === "function" || String(v).trim() !== "", k).toBe(true);
+    });
+  }
+});
