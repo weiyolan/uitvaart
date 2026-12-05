@@ -39,11 +39,11 @@ test("mobile menu open", async ({ page, isMobile }) => {
   await expect(page).toHaveScreenshot("menu-mobile-open.png", { ...SHOT, mask: [images(page)] });
 });
 
-test("footer", async ({ page }) => {
+test("contact window", async ({ page }) => {
   await load(page);
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await page.waitForTimeout(1000);
-  const footer = page.locator("div.force-dark.bg-linear-to-b").last();
-  await expect(footer).toBeVisible();
-  await expect(footer).toHaveScreenshot("footer.png", { ...SHOT, mask: [images(page)] });
+  await page.getByRole("button", { name: "Contact" }).click();
+  const card = page.locator("dialog.aw-contact");
+  await expect(card).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(card).toHaveScreenshot("contact.png", SHOT);
 });

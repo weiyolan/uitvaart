@@ -83,7 +83,7 @@ export function LandingApp({
         <Closing c={c} />
         <Contact c={c} />
       </main>
-      <Footer lang={lang} c={c} business={settings.business} />
+      <Footer lang={lang} nav={c.nav} foot={c.foot} business={settings.business} last={{ href: "#traject", label: c.process.overline.replace(/^[0-9]+ — /, "") }} />
     </LightboxProvider>
   );
 }

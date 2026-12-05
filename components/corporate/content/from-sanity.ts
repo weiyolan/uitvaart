@@ -2,7 +2,8 @@
    design's copy; photos are collected into one table keyed by document id. */
 import type { CORPORATE_QUERY_RESULT } from "@/sanity/types";
 import type { Locale } from "@/lib/i18n";
-import { DEFAULT_CONTACT, type ContactDetails } from "../contact";
+import type { ContactDetails } from "../contact";
+import { contactInfo, vatLine } from "@/lib/business";
 import type { CorporateContent, CorporateLinks, Heading, HeadingKey, ImgId, Photo } from "./types";
 import { PAGE_DEFAULTS } from "./defaults";
 import { MENU_DEFAULTS } from "./menu";
@@ -24,28 +25,16 @@ export function parseHeading(v: string): Heading {
   return m ? [m[1], m[2], m[3]] : [v, "", ""];
 }
 
+/* Bedrijfsgegevens (Op elke pagina) → header chips, contact sheet, menu, footer, ticket.
+   One source for every site (lib/business.ts); an empty field is simply not shown. */
 export function contactFrom(b: CORPORATE_QUERY_RESULT["business"] | null | undefined): ContactDetails {
-  const tel = b?.phone?.replace(/[^\d+]/g, "") || DEFAULT_CONTACT.tel;
-  return {
-    tel,
-    wa: tel.replace(/^\+/, ""),
-    disp: b?.phoneDisplay || b?.phone || DEFAULT_CONTACT.disp,
-    mail: b?.email || DEFAULT_CONTACT.mail,
-  };
+  const c = contactInfo(b);
+  return { tel: c.tel, wa: c.wa, disp: c.telDisplay, mail: c.mail };
 }
 
-const FOOTER_DEFAULT = { name: "Milo Weiler", vat: "VAT BE 0791 549 197", address: "Hof Savelkoul 40, 2640 Mortsel", instagram: { url: "https://www.instagram.com/miloweiler", handle: "Instagram" } };
-
-/** Bedrijfsgegevens (Op elke pagina) → footer, ticket. Empty = the design's values. */
-export function businessFrom(b: CORPORATE_QUERY_RESULT["business"] | null | undefined): CorporateContent["business"] {
-  const D = FOOTER_DEFAULT;
-  const street = [b?.streetAddress, [b?.postalCode, b?.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-  return {
-    name: b?.siteName || D.name,
-    vat: b?.vatNumber ? `VAT ${b.vatNumber.replace(/^(BE)?\s*/i, "BE ")}` : D.vat,
-    address: street || D.address,
-    instagram: { url: b?.instagramUrl || D.instagram.url, handle: D.instagram.handle },
-  };
+export function businessFrom(b: CORPORATE_QUERY_RESULT["business"] | null | undefined, lang: Locale): CorporateContent["business"] {
+  const c = contactInfo(b);
+  return { name: c.name, vat: vatLine(c, lang), address: c.address, instagram: c.instagram };
 }
 
 export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined, lang: Locale, links: CorporateLinks): CorporateContent {
@@ -146,7 +135,7 @@ export function contentFromSanity(res: CORPORATE_QUERY_RESULT | null | undefined
     quote: quoteFromSanity(res?.quote, lang),
     ui: L.ui,
     quoteUi: L.quote,
-    business: businessFrom(res?.business),
+    business: businessFrom(res?.business, lang),
     images,
     camera: camera as CorporateContent["camera"],
   };

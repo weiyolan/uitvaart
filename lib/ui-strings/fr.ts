@@ -16,7 +16,7 @@ export const fr: LocaleStrings = {
     ask: "Demander",
     cross: "Autres services",
   },
-  footer: { navTitle: "Page", contactTitle: "Contact", legalTitle: "Administratif", vat: "TVA" },
+  footer: { navTitle: "Page", contactTitle: "Contact", legalTitle: "Administratif" },
   form: {
     backLabel: "Précédent",
     nextLabel: "Suivant",

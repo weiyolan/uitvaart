@@ -66,7 +66,7 @@ export const structure: StructureResolver = (S) =>
         .id("siteSettings")
         .title("Op elke pagina")
         .icon(CogIcon)
-        .child(S.document().schemaType("siteSettings").documentId("siteSettings").title("Op elke pagina — menu, contact, footer")),
+        .child(S.document().schemaType("siteSettings").documentId("siteSettings").title("Op elke pagina — bedrijfsgegevens, contact, footer")),
       S.divider().title("Artist website"),
       S.listItem()
         .id("artistPage")

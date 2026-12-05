@@ -29,11 +29,10 @@ import { HOME, SERVICES, SETTINGS, list, overviewInput, photo, text, there, type
 const footer: Section = {
   title: "Footer",
   icon: ThListIcon,
-  where: "Helemaal onderaan elke pagina: naam + zin, links, contact, BTW/bank, copyright.",
+  where: "Helemaal onderaan elke pagina: naam + zin, links, contact, BTW/bank, copyright (© jaar + naam, automatisch).",
   spots: [
     there("Zin onder de naam", SETTINGS, "footer.tagline"),
-    there("Contact & BTW", SETTINGS, "business.phoneDisplay"),
-    there("Copyright", SETTINGS, "footer.rights"),
+    there("Contact, BTW & naam", SETTINGS, "business.phoneDisplay"),
   ],
 };
 
@@ -295,12 +294,11 @@ const SETTINGS_SECTIONS: Section[] = [
   {
     title: "Footer",
     icon: ThListIcon,
-    where: "Onderaan elke pagina.",
+    where: "Onderaan de privé website. Copyright = “© jaar + Naam” (automatisch). Contact, BTW en bank uit Bedrijfsgegevens.",
     spots: [
       text("Zin onder de naam", "footer.tagline"),
       text("BTW-nummer", "business.vatNumber"),
       text("IBAN", "business.iban"),
-      text("Copyright", "footer.rights"),
       text("Slotregel", "footer.made"),
     ],
   },

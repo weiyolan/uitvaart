@@ -14,7 +14,8 @@ import { SpPackages } from "./SpPackages";
 import { SpGallery } from "./SpGallery";
 import { SpFaq } from "./SpFaq";
 import { SpClosing } from "./SpClosing";
-import { SpFooter } from "./SpFooter";
+import { Footer } from "@/components/landing/Footer";
+import { homePath } from "@/lib/routes";
 import { LightboxProvider } from "@/components/shared/Lightbox";
 
 export function ServicePageApp({
@@ -82,7 +83,7 @@ export function ServicePageApp({
             crossLabel={ui.cross}
           />
         </main>
-        <SpFooter lang={lang} nav={settings.nav} foot={settings.foot} business={settings.business} />
+        <Footer lang={lang} nav={settings.nav} foot={settings.foot} business={settings.business} last={{ href: homePath(lang), label: settings.nav.werk, route: true }} />
       </div>
     </LightboxProvider>
   );

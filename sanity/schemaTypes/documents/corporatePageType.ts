@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { BillIcon, CaseIcon, CommentIcon, EnvelopeIcon, HelpCircleIcon, ImagesIcon, ListIcon, MenuIcon, ProjectsIcon, SearchIcon, StarIcon, ThListIcon, UserIcon, UsersIcon } from "@sanity/icons";
+import { BillIcon, CaseIcon, CommentIcon, EnvelopeIcon, HelpCircleIcon, ImagesIcon, ListIcon, MenuIcon, ProjectsIcon, SearchIcon, StarIcon, UserIcon, UsersIcon } from "@sanity/icons";
 import { MENU_DEFAULTS } from "../../../components/corporate/content/menu";
 import { PAGE_DEFAULTS } from "../../../components/corporate/content/defaults";
 import { enValue, requireEn } from "../utils";
@@ -57,7 +57,6 @@ export const corporatePageType = defineType({
     { name: "about", title: "8. Over mij", icon: UserIcon },
     { name: "faq", title: "9. FAQ", icon: HelpCircleIcon },
     { name: "contact", title: "10. Contact", icon: EnvelopeIcon },
-    { name: "footer", title: "Footer", icon: ThListIcon },
     { name: "global", title: "Menu & overal", icon: MenuIcon },
     { name: "seo", title: "Google & delen", icon: SearchIcon },
   ],

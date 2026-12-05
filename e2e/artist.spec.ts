@@ -283,11 +283,12 @@ test("lightbox: deep link, Escape, Back closes, arrows move one photo", async ({
   expect(errs).toEqual([]);
 });
 
-test("dark mode persists without flash", async ({ page }) => {
+test("always dark (museum room), even with an old light preference", async ({ page }) => {
   await page.goto("/en/artist/talvez-ao");
-  await page.evaluate(() => localStorage.setItem("mw-artist-mode", "dark"));
+  await page.evaluate(() => localStorage.setItem("mw-artist-mode", "light"));
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator(".artist")).toHaveAttribute("data-mode", "dark");
+  await expect(page.getByRole("button", { name: /dark mode/i })).toHaveCount(0);
 });
 
 test("no style leak: private → artist → corporate", async ({ page }) => {
@@ -298,7 +299,7 @@ test("no style leak: private → artist → corporate", async ({ page }) => {
     const el = document.querySelector(".artist")!;
     return { bg: getComputedStyle(el).backgroundColor, font: getComputedStyle(el).fontFamily };
   });
-  expect(a.bg).toBe("rgb(252, 249, 238)");
+  expect(a.bg).toBe("rgb(10, 10, 10)"); // always dark (museum black)
   expect(a.font.toLowerCase()).toContain("brandon");
   await page.goto("/en/corporate");
   await expect(page.locator(".artist")).toHaveCount(0);

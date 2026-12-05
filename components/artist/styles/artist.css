@@ -70,12 +70,14 @@
   --aw-surface-light: #2A0803;
   --aw-muted-light: #FCF9EE;
 
-  --aw-background-dark: #2A0803;
-  --aw-foreground-dark: #FCF9EE;
+  /* The chapter is always dark: a black, museum-like room (neutral black, warm
+     off-white text) so nothing competes with the photographs. */
+  --aw-background-dark: #0A0A0A;
+  --aw-foreground-dark: #EDEAE3;
   --aw-accent-dark: #7A9688;
-  --aw-link-dark: #cf9530;
-  --aw-surface-dark: #3C0B03;
-  --aw-muted-dark: #FCF9EE;
+  --aw-link-dark: #D9D4C7;
+  --aw-surface-dark: #141414;
+  --aw-muted-dark: #EDEAE3;
 
   --aw-background: var(--aw-background-light);
   --aw-foreground: var(--aw-foreground-light);
@@ -208,7 +210,7 @@ html:has(.artist) {
   scroll-behavior: auto;
   background-color: #FCF9EE;
 }
-html:has(.artist[data-mode="dark"]) { background-color: #2A0803; }
+html:has(.artist[data-mode="dark"]) { background-color: #0A0A0A; }
 body:has(.artist) {
   margin: 0;
   overflow: auto;
@@ -294,9 +296,9 @@ html:has(.artist) ::-webkit-scrollbar-thumb,
 .artist ::-webkit-scrollbar-thumb { background-color: var(--aw-foreground); border-radius: 5rem; }
 html:has(.artist) ::-webkit-scrollbar-thumb:hover,
 .artist ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--aw-foreground) 80%, transparent); }
-html:has(.artist[data-mode="dark"])::-webkit-scrollbar { background-color: #2A0803; }
+html:has(.artist[data-mode="dark"])::-webkit-scrollbar { background-color: #0A0A0A; }
 html:has(.artist)::-webkit-scrollbar-thumb { background-color: #3C0B03; border-radius: 5rem; }
-html:has(.artist[data-mode="dark"])::-webkit-scrollbar-thumb { background-color: #FCF9EE; }
+html:has(.artist[data-mode="dark"])::-webkit-scrollbar-thumb { background-color: #3A3A38; }
 
 .artist .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .artist .no-scrollbar::-webkit-scrollbar { display: none; width: 0; }
@@ -337,4 +339,41 @@ html.lenis.lenis-stopped:has(.artist) { overflow: hidden; scrollbar-gutter: stab
     -webkit-mask-position: center;
     mask-position: center;
   }
+}
+
+/* ============== Contact window (shell/Contact.tsx) ============== */
+/* Desktop: a card under the top-right Contact button. Phone: a sheet from the bottom. */
+.artist dialog.aw-contact {
+  position: fixed;
+  inset: 4.25rem 2.5rem auto auto;
+  margin: 0;
+  padding: 0;
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 6rem);
+  overflow: auto;
+  background: var(--aw-background);
+  color: var(--aw-foreground);
+  border: 1px solid color-mix(in srgb, var(--aw-foreground) 16%, transparent);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.55);
+}
+.artist dialog.aw-contact::backdrop { background: rgb(0 0 0 / 0.55); backdrop-filter: blur(3px); }
+.artist .aw-contact-card { padding: 1.75rem 1.75rem 1.5rem; }
+.artist dialog.aw-contact[open] { animation: aw-contact-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.artist dialog.aw-contact[open]::backdrop { animation: aw-contact-fade 0.28s ease-out; }
+@keyframes aw-contact-in { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes aw-contact-fade { from { opacity: 0; } }
+@media (max-width: 639px) {
+  .artist dialog.aw-contact {
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 88dvh;
+    border-width: 1px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .artist dialog.aw-contact[open] { animation-name: aw-contact-up; }
+  @keyframes aw-contact-up { from { transform: translateY(100%); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .artist dialog.aw-contact[open], .artist dialog.aw-contact[open]::backdrop { animation: none; }
 }

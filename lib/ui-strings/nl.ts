@@ -16,7 +16,7 @@ export const nl: LocaleStrings = {
     ask: "Vraag aan",
     cross: "Andere diensten",
   },
-  footer: { navTitle: "Pagina", contactTitle: "Contact", legalTitle: "Administratief", vat: "BTW" },
+  footer: { navTitle: "Pagina", contactTitle: "Contact", legalTitle: "Administratief" },
   form: {
     backLabel: "Vorige",
     nextLabel: "Volgende",

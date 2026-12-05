@@ -7,7 +7,7 @@ import { gsap, Observer, useGSAP } from "../lib/gsap";
 import { useAppContext } from "../context/ArtistApp";
 import NavToggle from "./NavToggle";
 import LangSwitch from "./LangSwitch";
-import ThemeToggle from "./ThemeToggle";
+import Contact from "./Contact";
 import { navTargets } from "./nav-links";
 
 export default function NavigationMobile() {
@@ -95,8 +95,9 @@ export default function NavigationMobile() {
         Milo Weiler
       </a>
 
-      {/* Hamburger toggle */}
-      <div ref={toggleRef} className={`absolute top-0 right-0 z-50 ${menuOpen ? "force-dark" : ""}`}>
+      {/* Contact + hamburger toggle (top right) */}
+      <div ref={toggleRef} className={`absolute top-0 right-0 z-50 flex items-center ${menuOpen ? "force-dark" : ""}`}>
+        {!menuOpen && <Contact className="text-[11px] px-2.5" />}
         <NavToggle open={menuOpen} onClick={() => setOpenAt(menuOpen ? null : pathname)} />
       </div>
 
@@ -121,11 +122,6 @@ export default function NavigationMobile() {
           {/* Language switcher */}
           <div data-menu-item="" className="opacity-0 invisible mt-2">
             <LangSwitch className="text-base text-foreground gap-3" />
-          </div>
-
-          {/* Theme toggle */}
-          <div data-menu-item="" className="opacity-0 invisible">
-            <ThemeToggle />
           </div>
         </div>
       </div>

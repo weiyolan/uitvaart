@@ -42,31 +42,38 @@ export const siteSettingsType = defineType({
       name: "contactSection",
       title: "Contact",
       description:
-        "Het contactblok onderaan de homepagina (deel 8). De knoppen Bel/Mail staan ook onderaan elke dienstpagina. Nummer, e-mail, adres en Instagram komen uit Bedrijfsgegevens.",
+        "Het contactblok onderaan de homepagina (deel 8). De knoppen Bel/Mail staan ook onderaan elke dienstpagina; de labels vóór telefoon, e-mail en Instagram ook in het contactvenster van de artist website. Nummer, e-mail, adres en Instagram zelf komen altijd uit Bedrijfsgegevens.",
       type: "object",
       group: "contactSection",
       fields: [
         defineField({ name: "overline", title: "Kleine regel", type: "internationalizedArrayString" }),
         defineField({ name: "title", title: "Titel", type: "internationalizedArrayString" }),
         defineField({ name: "body", title: "Tekst", type: "internationalizedArrayText" }),
-        defineField({ name: "callBtn", title: "Knop: bellen", description: "Ook onderaan elke dienstpagina.", type: "internationalizedArrayString" }),
+        defineField({ name: "callBtn", title: "Knop: bellen", description: "Alleen het woord, bv. “Bel”: het nummer uit Bedrijfsgegevens wordt er automatisch achter gezet. Ook onderaan elke dienstpagina.", type: "internationalizedArrayString" }),
         defineField({ name: "mailBtn", title: "Knop: mailen", description: "Ook onderaan elke dienstpagina.", type: "internationalizedArrayString" }),
-        defineField({ name: "phoneLabel", title: "Label vóór telefoon", description: "In de lijst naast de tekst.", type: "internationalizedArrayString" }),
-        defineField({ name: "emailLabel", title: "Label vóór e-mail", type: "internationalizedArrayString" }),
+        defineField({ name: "phoneLabel", title: "Label vóór telefoon", description: "In de lijst naast de tekst en in het contactvenster (artist).", type: "internationalizedArrayString" }),
+        defineField({ name: "emailLabel", title: "Label vóór e-mail", description: "Idem.", type: "internationalizedArrayString" }),
         defineField({ name: "studioLabel", title: "Label vóór adres", type: "internationalizedArrayString" }),
-        defineField({ name: "instagramLabel", title: "Label vóór Instagram", type: "internationalizedArrayString" }),
+        defineField({ name: "instagramLabel", title: "Label vóór Instagram", description: "Idem.", type: "internationalizedArrayString" }),
       ],
     }),
     defineField({
       name: "footer",
       title: "Footer",
       description:
-        "Helemaal onderaan elke pagina. Links in de kolom Pagina: Menu & labels. Telefoon, e-mail, adres, BTW en bank: Bedrijfsgegevens.",
+        "Helemaal onderaan de privé website (homepagina + dienstpagina's). Telefoon, e-mail, adres, BTW, bank en de copyright-regel (“© jaar naam”) komen automatisch uit Bedrijfsgegevens. De corporate footer gebruikt dezelfde Bedrijfsgegevens; de artist website heeft geen footer maar een contactvenster.",
       type: "object",
       group: "footer",
       fields: [
         defineField({ name: "tagline", title: "Zin onder de naam", description: "Links in de footer, onder je naam.", type: "internationalizedArrayString" }),
-        defineField({ name: "rights", title: "Copyright-regel", description: "Onderste regel links, bv. “© 2026 Milo Weiler”.", type: "internationalizedArrayString" }),
+        defineField({
+          name: "rights",
+          title: "Copyright-regel (oud)",
+          description: "Niet meer gebruikt: wordt automatisch “© jaar + naam uit Bedrijfsgegevens”.",
+          type: "internationalizedArrayString",
+          hidden: true,
+          deprecated: { reason: "Automatisch: © jaar + Bedrijfsgegevens → Naam." },
+        }),
         defineField({ name: "made", title: "Slotregel", description: "Onderste regel rechts.", type: "internationalizedArrayString" }),
       ],
     }),
@@ -75,11 +82,12 @@ export const siteSettingsType = defineType({
       title: "Bedrijfsgegevens",
       type: "object",
       group: "business",
-      description: "Feiten over de zaak, één keer ingevuld: gebruikt in de footer, het contactblok, je naam bij de filosofie en voor Google (lokale zoekresultaten).",
+      description:
+        "Feiten over de zaak, één keer ingevuld en de enige bron voor alle drie de websites: privé (footer, contactblok, Bel/Mail-knoppen, je naam bij de filosofie), corporate (header, contactvenster, menu, footer, offerte-ticket), artist (contactvenster), de bevestigingsmails en Google. Leeg veld = die regel wordt niet getoond.",
       fieldsets: [
         { name: "contact", title: "Contact", options: { collapsible: true, collapsed: false } },
         { name: "address", title: "Adres", options: { collapsible: true, collapsed: false } },
-        { name: "legal", title: "Administratief (footer)", options: { collapsible: true, collapsed: false } },
+        { name: "legal", title: "Administratief (footers, contactvenster artist, offerte)", options: { collapsible: true, collapsed: false } },
         { name: "localSeo", title: "Voor Google (niet zichtbaar)", options: { collapsible: true, collapsed: true } },
       ],
       fields: [
@@ -98,7 +106,7 @@ export const siteSettingsType = defineType({
           description: "Internationaal, zonder spaties: voor de Bel-knoppen en Google, bv. +32476506209.",
           type: "string",
         }),
-        defineField({ name: "email", title: "E-mail", description: "Mail-knoppen, contactblok en footer.", type: "string", validation: (r) => r.email(), fieldset: "contact" }),
+        defineField({ name: "email", title: "E-mail", description: "Mail-knoppen, contactblok, contactvensters en footers.", type: "string", validation: (r) => r.email(), fieldset: "contact" }),
         defineField({ name: "instagramHandle", title: "Instagram-naam", description: "Zoals getoond, bv. “@miloweiler”.", type: "string", fieldset: "contact" }),
         defineField({ name: "instagramUrl", title: "Instagram-link", type: "url", fieldset: "contact" }),
         defineField({ name: "streetAddress", title: "Straat + nummer", type: "string", fieldset: "address" }),
@@ -142,7 +150,7 @@ export const siteSettingsType = defineType({
   ],
   preview: {
     prepare() {
-      return { title: "Op elke pagina", subtitle: "Menu, contact, footer, bedrijfsgegevens" };
+      return { title: "Op elke pagina", subtitle: "Bedrijfsgegevens (alle websites), contact, footer" };
     },
   },
 });

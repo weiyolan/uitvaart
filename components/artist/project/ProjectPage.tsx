@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import type { ARTIST_PROJECT_QUERY_RESULT } from "@/sanity/types";
 import { useAppContext } from "../context/ArtistApp";
 import Layout from "../Layout";
-import Footer from "../shell/Footer";
 import ProjectGrid, { type GridImage } from "../ProjectGrid";
 import ProjectHeader from "./ProjectHeader";
 import ProjectDetails from "./ProjectDetails";
@@ -51,8 +50,7 @@ function ProjectBody({ project, slug, slugs }: { project: ArtistProject; slug: s
           <ProjectGallery project={gallery} slug={slug} />
         </Suspense>
       </Layout>
-
-      <Footer className="relative mt-24" noMotion noMargin />
+      <div aria-hidden="true" className="h-24 md:h-40" />
     </main>
   );
 }

@@ -67,7 +67,7 @@ export type CorporateContent = {
   /** Small texts of the quote teaser, builder and ticket. */
   quoteUi: QuoteUiTexts;
   /** Bedrijfsgegevens (siteSettings, shared with the private site). */
-  business: { name: string; vat: string; address: string; instagram: { url: string; handle: string } };
+  business: { name: string; vat: string; address: string; instagram: { url: string; handle: string } | null };
   /** Every photo referenced anywhere above, by id. */
   images: Record<ImgId, Photo>;
   /** Camera data shown in the cursor / work OSD, by photo id (static, from the shoot files). */

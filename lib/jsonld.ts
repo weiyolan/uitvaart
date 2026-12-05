@@ -128,16 +128,16 @@ export function corporateJsonLd(b: CorporateBusiness | null | undefined, lang: L
     name: "Milo Weiler — Corporate & Event Photography",
     description: "Corporate and event photographer in Brussels and Antwerp, working across Belgium and Europe.",
     url: `${SITE_URL}${corporatePath(lang)}`,
-    telephone: clean(b?.phone) ?? "+32 476 50 62 09",
-    email: clean(b?.email) ?? "milo.weiler@gmail.com",
+    telephone: clean(b?.phone),
+    email: clean(b?.email),
     areaServed: ["Brussels", "Antwerp", "Belgium", "Europe"].map((name) => ({ "@type": "Place", name })),
     address: {
       "@type": "PostalAddress",
-      streetAddress: clean(b?.streetAddress) ?? "Hof Savelkoul 40",
-      postalCode: clean(b?.postalCode) ?? "2640",
-      addressLocality: clean(b?.city) ?? "Mortsel",
+      streetAddress: clean(b?.streetAddress),
+      postalCode: clean(b?.postalCode),
+      addressLocality: clean(b?.city),
       addressCountry: clean(b?.countryCode) ?? "BE",
     },
-    vatID: clean(b?.vatNumber) ?? "BE0791549197",
+    vatID: clean(b?.vatNumber),
   };
 }

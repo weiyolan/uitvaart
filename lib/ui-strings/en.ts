@@ -23,7 +23,7 @@ export const en = {
     ask: "Enquire",
     cross: "Other services",
   },
-  footer: { navTitle: "Page", contactTitle: "Contact", legalTitle: "Administrative", vat: "VAT" },
+  footer: { navTitle: "Page", contactTitle: "Contact", legalTitle: "Administrative" },
   /** Request form on the service pages. */
   form: {
     backLabel: "Previous",

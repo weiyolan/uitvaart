@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { gsap, Observer, useGSAP } from "../lib/gsap";
 import { useAppContext } from "../context/ArtistApp";
 import LangSwitch from "./LangSwitch";
-import ThemeToggle from "./ThemeToggle";
+import Contact from "./Contact";
 import { navTargets } from "./nav-links";
 
 export default function Navigation() {
@@ -68,10 +68,10 @@ export default function Navigation() {
           <NavButton text={t.navCorporate} to={targets.corporate} external />
         </div>
 
-        {/* Theme + Language */}
-        <div className="flex items-center gap-4 pointer-events-auto">
-          <ThemeToggle />
+        {/* Language + Contact */}
+        <div className="flex items-center gap-5 pointer-events-auto">
           <LangSwitch className="text-xs md:text-sm" />
+          <Contact />
         </div>
       </div>
     </nav>

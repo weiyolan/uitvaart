@@ -24,7 +24,7 @@ describe("ui-strings", () => {
 
   it("nl/fr translate the private-site labels (not just copies of EN)", () => {
     expect(UI_STRINGS.nl.form.nextLabel).toBe("Volgende");
-    expect(UI_STRINGS.fr.footer.vat).toBe("TVA");
+    expect(UI_STRINGS.fr.footer.legalTitle).toBe("Administratif");
   });
 
   it("unknown language → EN; corporate falls back to EN", () => {

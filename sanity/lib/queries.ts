@@ -42,11 +42,6 @@ export const HOME_QUERY = defineQuery(`{
     },
     "foot": {
       "tagline": coalesce(footer.tagline[language == $lang][0].value, footer.tagline[language == "nl"][0].value, ""),
-      "legal": [
-        coalesce(business.vatNumber, ""),
-        coalesce(business.bankName + " " + business.iban, "")
-      ],
-      "rights": coalesce(footer.rights[language == $lang][0].value, footer.rights[language == "nl"][0].value, ""),
       "made": coalesce(footer.made[language == $lang][0].value, footer.made[language == "nl"][0].value, "")
     },
     "ui": {
@@ -65,6 +60,8 @@ export const HOME_QUERY = defineQuery(`{
       "instagramUrl": coalesce(business.instagramUrl, ""),
       "instagramHandle": coalesce(business.instagramHandle, ""),
       "vatNumber": coalesce(business.vatNumber, ""),
+      "bankName": coalesce(business.bankName, ""),
+      "iban": coalesce(business.iban, ""),
       "areaServed": coalesce(business.areaServed, []),
       "geo": business.geo,
       "priceRange": business.priceRange
@@ -185,11 +182,6 @@ export const SERVICE_QUERY = defineQuery(`{
     },
     "foot": {
       "tagline": coalesce(footer.tagline[language == $lang][0].value, footer.tagline[language == "nl"][0].value, ""),
-      "legal": [
-        coalesce(business.vatNumber, ""),
-        coalesce(business.bankName + " " + business.iban, "")
-      ],
-      "rights": coalesce(footer.rights[language == $lang][0].value, footer.rights[language == "nl"][0].value, ""),
       "made": coalesce(footer.made[language == $lang][0].value, footer.made[language == "nl"][0].value, "")
     },
     "ui": {
@@ -210,6 +202,8 @@ export const SERVICE_QUERY = defineQuery(`{
       "instagramUrl": coalesce(business.instagramUrl, ""),
       "instagramHandle": coalesce(business.instagramHandle, ""),
       "vatNumber": coalesce(business.vatNumber, ""),
+      "bankName": coalesce(business.bankName, ""),
+      "iban": coalesce(business.iban, ""),
       "areaServed": coalesce(business.areaServed, []),
       "geo": business.geo,
       "priceRange": business.priceRange
@@ -680,7 +674,7 @@ export const CORPORATE_QUERY = defineQuery(`{
     "cover": cover->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height },
     "photos": coalesce(photos[]->{ _id, "url": image.asset->url, "w": image.asset->metadata.dimensions.width, "h": image.asset->metadata.dimensions.height }, [])
   },
-  "business": *[_type == "siteSettings"][0].business{ siteName, phone, phoneDisplay, email, streetAddress, postalCode, city, countryCode, vatNumber, instagramUrl },
+  "business": *[_type == "siteSettings"][0].business{ siteName, phone, phoneDisplay, email, streetAddress, postalCode, city, countryCode, vatNumber, instagramUrl, instagramHandle },
   // Offerte-instellingen: localized in components/corporate/content/quote-from-sanity.ts
   "quote": *[_type == "corporateQuote" && _id == "corporateQuote"][0]{
     prices, licences, budgets, events, teaser, alwaysIncluded, knowledge, infoPhotos,
@@ -743,11 +737,17 @@ export const ARTIST_PROJECT_QUERY = defineQuery(`{
 
 export const ARTIST_PROJECT_PATHS_QUERY = defineQuery(`*[_type == "artistProject" && defined(slug.current) && !(_id in path("drafts.**"))].slug.current`);
 
-export const ARTIST_SHELL_QUERY = defineQuery(`{
-  "business": *[_type == "siteSettings"][0].business{
-    email, phone, phoneDisplay, "vat": vatNumber,
-    "address": coalesce(streetAddress + ", " + postalCode + " " + city, city),
-    "socialInstagram": instagramUrl
+/* Artist contact window: Bedrijfsgegevens + the shared contact labels (Op elke pagina → Contact). */
+export const ARTIST_SHELL_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
+  "business": business{
+    siteName, phone, phoneDisplay, email, instagramUrl, instagramHandle, streetAddress, postalCode, city, vatNumber,
+    "jobTitle": coalesce(jobTitle[language == $lang][0].value, jobTitle[language == "nl"][0].value, "")
+  },
+  "labels": {
+    "phone": coalesce(contactSection.phoneLabel[language == $lang][0].value, contactSection.phoneLabel[language == "nl"][0].value, ""),
+    "email": coalesce(contactSection.emailLabel[language == $lang][0].value, contactSection.emailLabel[language == "nl"][0].value, ""),
+    "studio": coalesce(contactSection.studioLabel[language == $lang][0].value, contactSection.studioLabel[language == "nl"][0].value, ""),
+    "instagram": coalesce(contactSection.instagramLabel[language == $lang][0].value, contactSection.instagramLabel[language == "nl"][0].value, "")
   }
 }`);
 

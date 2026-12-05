@@ -148,12 +148,16 @@ export function Footer() {
         {" "}
         <div>
           <span className="mono">{T.contact}</span>
-          <a className="ul" href={`tel:${ct.tel}`}>
-            {ct.disp}
-          </a>
-          <a className="ul" href={`mailto:${ct.mail}`}>
-            {ct.mail}
-          </a>
+          {ct.tel && (
+            <a className="ul" href={`tel:${ct.tel}`}>
+              {ct.disp}
+            </a>
+          )}
+          {ct.mail && (
+            <a className="ul" href={`mailto:${ct.mail}`}>
+              {ct.mail}
+            </a>
+          )}
         </div>{" "}
         <div>
           <span className="mono">{T.region}</span>
@@ -173,9 +177,11 @@ export function Footer() {
           <a className="ul" href={content.links.entry}>
             {T.entry}
           </a>
-          <a className="ul" href={b.instagram.url} target="_blank" rel="noopener">
-            {T.instagram}
-          </a>
+          {b.instagram && (
+            <a className="ul" href={b.instagram.url} target="_blank" rel="noopener">
+              {T.instagram}
+            </a>
+          )}
         </div>{" "}
       </div>{" "}
       <div className="fw" id="fw" ref={fw}>

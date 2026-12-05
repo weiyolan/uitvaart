@@ -2,13 +2,17 @@
    the shape the private-site components already read: settings.nav,
    settings.ui.*, settings.foot.{navTitle,contactTitle,legalTitle,legal}. */
 import { uiStrings, type UiStrings } from ".";
+import { callLabel, contactInfo, copyrightLine, vatLine, type BusinessFields } from "../business";
+import { isLocale } from "../i18n";
 
 export type SiteUiLabels = ReturnType<typeof uiLabels>;
 export type SiteFootLabels = Pick<UiStrings["footer"], "navTitle" | "contactTitle" | "legalTitle">;
-export type WithSiteLabels<S extends { ui: object; foot: { legal: string[] } }> = Omit<S, "ui" | "foot"> & {
+type SiteSettingsIn = { ui: object; foot: object; business: BusinessFields; contact: { callBtn: string } };
+export type WithSiteLabels<S extends SiteSettingsIn> = Omit<S, "ui" | "foot"> & {
   nav: UiStrings["nav"];
   ui: S["ui"] & SiteUiLabels;
-  foot: S["foot"] & SiteFootLabels;
+  /* legal + rights are built from Bedrijfsgegevens (one source for every site). */
+  foot: S["foot"] & SiteFootLabels & { legal: string[]; rights: string };
 };
 
 function uiLabels(L: UiStrings) {
@@ -31,20 +35,24 @@ function uiLabels(L: UiStrings) {
   };
 }
 
-export function withSiteLabels<S extends { ui: object; foot: { legal: string[] } }>(settings: S, lang: string): WithSiteLabels<S> {
+export function withSiteLabels<S extends SiteSettingsIn>(settings: S, lang: string): WithSiteLabels<S> {
   const L = uiStrings(lang);
   const f = L.footer;
+  const loc = isLocale(lang) ? lang : "nl";
+  const c = contactInfo(settings.business);
   return {
     ...settings,
     nav: L.nav,
     ui: { ...settings.ui, ...uiLabels(L) },
+    /* The phone number in the call button always comes from Bedrijfsgegevens. */
+    contact: { ...settings.contact, callBtn: callLabel(settings.contact.callBtn, c) },
     foot: {
       ...settings.foot,
       navTitle: f.navTitle,
       contactTitle: f.contactTitle,
       legalTitle: f.legalTitle,
-      // legal[0] is the VAT number: "BTW BE0…" (empty stays empty).
-      legal: settings.foot.legal.map((v, i) => (i === 0 && v ? `${f.vat} ${v}` : v)),
+      legal: [vatLine(c, loc), c.bank].filter(Boolean),
+      rights: copyrightLine(c, loc),
     },
   };
 }

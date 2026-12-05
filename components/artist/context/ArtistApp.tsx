@@ -8,19 +8,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, usePathname, useRouter as useNextRouter } from "next/navigation";
 import type { Locale } from "@/lib/i18n";
+import type { ARTIST_SHELL_QUERY_RESULT } from "@/sanity/types";
 import { artistPath } from "@/lib/routes";
 import { artistStrings, type ArtistStrings } from "@/lib/ui-strings/artist";
 
 export type LocaleObj = { en?: string | null; fr?: string | null; nl?: string | null };
-export type BusinessInfo = {
-  email?: string | null;
-  phone?: string | null;
-  phoneDisplay?: string | null;
-  vat?: string | null;
-  address?: string | null;
-  socialInstagram?: string | null;
-  googleReviewUrl?: string | null;
-};
+/* Bedrijfsgegevens + contact labels (ARTIST_SHELL_QUERY) for the contact window. */
+export type BusinessInfo = Partial<NonNullable<ARTIST_SHELL_QUERY_RESULT>>;
 
 type Ctx = {
   width?: number;
