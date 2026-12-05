@@ -56,3 +56,6 @@ sanityExample/
 # sanity studio build output
 /dist
 /.sanity
+/test-results/
+/playwright-report/
+/tmp/
