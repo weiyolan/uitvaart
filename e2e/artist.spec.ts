@@ -146,6 +146,37 @@ test("?p=<slug> opens on that project and strips the query", async ({ page }) =>
   await expect(page).toHaveURL(/\/artist\/sunflower$/);
 });
 
+test("browser back from a project (after browsing photos) returns to the same card", async ({ page }) => {
+  const slugs = await homeSlugs(page);
+  await openHome(page);
+  for (let i = 0; i < 4; i++) { await page.keyboard.press("ArrowDown"); await page.waitForTimeout(250); }
+  await expect(counter(page, 5)).toBeVisible();
+  await page.waitForTimeout(1500);
+  await page.locator('[data-transition="front-card"]').first().click();
+  await expect(page).toHaveURL(new RegExp(`/artist/${slugs[4]}$`));
+  // browse: open a photo in the lightbox (pushes ?photo=), then browser back twice
+  await page.waitForTimeout(800);
+  const photo = page.getByRole("button", { name: /^Open foto 2(:|$)/ });
+  await photo.scrollIntoViewIfNeeded();
+  await photo.click({ force: true });
+  await expect(page).toHaveURL(/photo=2/);
+  await page.goBack(); // closes the lightbox → project page
+  await expect(page).toHaveURL(new RegExp(`/artist/${slugs[4]}$`));
+  await page.goBack(); // → carousel
+  await expect(page).toHaveURL(/\/artist$/);
+  await expect(counter(page, 5)).toBeVisible({ timeout: 4000 });
+});
+
+test("browser back (client-side) from a project returns to the same card", async ({ page }) => {
+  await openHome(page, "/artist?p=sunflower");
+  await page.locator('[data-transition="front-card"]').first().click();
+  await expect(page).toHaveURL(/\/artist\/sunflower$/);
+  await page.waitForTimeout(800);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/artist$/);
+  await expect(counter(page, 16)).toBeVisible({ timeout: 4000 });
+});
+
 test("back link: href carries ?p=<slug>, hard load of it opens on that card", async ({ page }) => {
   await page.goto("/artist/talvez-ao");
   await expect(page.locator("h1")).toContainText(/talvez/i);

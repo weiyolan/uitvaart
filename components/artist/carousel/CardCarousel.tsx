@@ -152,6 +152,13 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
     if (hasP) window.history.replaceState(null, '', window.location.pathname)
   }, [hasP])
 
+  // Opening a project: first stamp ?p=<slug> on the current history entry, so the browser's back
+  // button returns to this card (seeded via ?p= above, then stripped again) instead of card 1.
+  const openProject = useCallback((item: CarouselItem) => {
+    window.history.replaceState(null, '', `${window.location.pathname}?p=${encodeURIComponent(item.slug)}`)
+    router.push(item.href)
+  }, [router])
+
   // Cards whose full image was mounted once stay mounted (no re-download / flicker when scrolling back).
   // Updated during render when the front card changes (React's "adjust state on prop change" pattern).
   const [seen, setSeen] = useState<{ front: number; set: Set<number> }>(() => ({ front: -1, set: new Set() }))
@@ -245,7 +252,7 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
   }, [scrollBy, TOTAL_REAL])
 
   // Keyboard: arrows / PageUp / PageDown step, Enter opens the front card (unless a control has focus).
-  const frontHref = items[activeIndex]?.href
+  const frontItem = items[activeIndex]
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
@@ -253,11 +260,11 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
       if (el?.closest('input, textarea, select, [contenteditable="true"]')) return
       if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); scrollBy(1) }
       else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); scrollBy(-1) }
-      else if (e.key === 'Enter' && frontHref && (!el || el === document.body || el === wrapperRef.current)) { e.preventDefault(); router.push(frontHref) }
+      else if (e.key === 'Enter' && frontItem && (!el || el === document.body || el === wrapperRef.current)) { e.preventDefault(); openProject(frontItem) }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [scrollBy, frontHref, router])
+  }, [scrollBy, frontItem, openProject])
 
   // Wheel + touch drive the target continuously (the stack follows the gesture), then snap to a card.
   useGSAP(() => {
@@ -461,7 +468,7 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
               eager={i === startIndex}
               year={item.year}
               index={(i % TOTAL_REAL) + 1}
-              href={item.href}
+              onOpen={() => openProject(item)}
               isFront={i === frontCardIndex}
               titleVisible={titleVisible}
               mobileDescriptionTop={mobileDescriptionTop}

@@ -3,7 +3,7 @@ import { forwardRef, useRef, useCallback, useEffect, useState } from "react";
 import { gsap, SplitText, useGSAP } from "../lib/gsap";
 import SanityImage, { type ArtistImage } from "../SanityImage";
 import { cursorViewLabel } from "../Cursor";
-import { useAppContext, useRouter } from "../context/ArtistApp";
+import { useAppContext } from "../context/ArtistApp";
 
 type Props = {
   label: string;
@@ -20,7 +20,8 @@ type Props = {
   eager?: boolean;
   year?: string;
   index: number;
-  href: string;
+  /** Open the project (the carousel remembers this card for the back button). */
+  onOpen: () => void;
   isFront: boolean;
   titleVisible: boolean;
   mobileDescriptionTop: number | null;
@@ -38,14 +39,13 @@ const CarouselCard = forwardRef<HTMLDivElement, Props>(function CarouselCard({
   eager = false,
   year,
   index,
-  href,
+  onOpen,
   isFront,
   titleVisible,
   mobileDescriptionTop,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onTransitionClick,
 }, ref) {
-  const router = useRouter()
   const { locale, t } = useAppContext()
   const localRef = useRef<HTMLDivElement | null>(null)
   const setRefs = useCallback((el: HTMLDivElement | null) => {
@@ -145,7 +145,7 @@ const CarouselCard = forwardRef<HTMLDivElement, Props>(function CarouselCard({
     e.preventDefault()
     if (!isFront) return
     // Transition disabled — navigate directly
-    router.push(href)
+    onOpen()
     // if (!onTransitionClick) return
     // const rect = localRef.current?.getBoundingClientRect()
     // if (!rect) return
