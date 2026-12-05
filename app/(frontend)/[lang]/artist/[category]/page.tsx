@@ -5,6 +5,7 @@ import { artistCategoryPath } from "@/lib/routes";
 import { ARTIST_CATEGORIES } from "@/lib/artist/categories";
 import { CategoryPage } from "@/components/artist/CategoryPage";
 import { loadCategory } from "../load";
+import { artistCollectionJsonLd, jsonLdHtml } from "@/lib/artist/jsonld";
 import { artistMetadata, pick } from "../meta";
 
 type Props = { params: Promise<{ lang: string; category: string }> };
@@ -32,5 +33,12 @@ export default async function ArtistCategoryPage({ params }: Props) {
   if (!isLocale(lang)) notFound();
   const data = await loadCategory(lang, category);
   if (!data) notFound();
-  return <CategoryPage category={category} projects={data.projects ?? []} />;
+  const projects = data.projects ?? [];
+  const ld = artistCollectionJsonLd(lang, category, pick(data.category?.seo?.title, lang) || pick(data.category?.name, lang) || category, pick(data.category?.seo?.description, lang) || pick(data.category?.description, lang), projects);
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(ld) }} />
+      <CategoryPage category={category} projects={projects} />
+    </>
+  );
 }

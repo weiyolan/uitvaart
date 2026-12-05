@@ -16,7 +16,12 @@ const GIVE_UP = 4000;
 
 function isDark(site: Site) {
   try {
-    return site === "private" ? localStorage.getItem("mw-theme") === "nacht" : localStorage.getItem("mw6-mode") === "dark";
+    if (site === "private") return localStorage.getItem("mw-theme") === "nacht";
+    if (site === "artist") {
+      const m = localStorage.getItem("mw-artist-mode");
+      return m ? m === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+    return localStorage.getItem("mw6-mode") === "dark";
   } catch {
     return false;
   }

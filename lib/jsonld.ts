@@ -1,7 +1,7 @@
 import { stegaClean } from "@sanity/client/stega";
 import type { WithContext, ProfessionalService, Service, FAQPage, BreadcrumbList, Person } from "schema-dts";
 import type { Locale } from "./i18n";
-import { corporatePath, homePath } from "./routes";
+import { artistPath, corporatePath, homePath } from "./routes";
 import type { BusinessInfo } from "./site-types";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -83,7 +83,7 @@ export function breadcrumbs(items: { name: string; url: string }[]): WithContext
   };
 }
 
-/* Switcher: the photographer, with both websites as the services offered. */
+/* Switcher: the photographer, with the three websites as the services offered. */
 export function entryJsonLd(lang: Locale): WithContext<Person> {
   return {
     "@context": "https://schema.org",
@@ -93,6 +93,7 @@ export function entryJsonLd(lang: Locale): WithContext<Person> {
     url: SITE_URL,
     makesOffer: [
       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Funeral, portrait and wedding photography", url: `${SITE_URL}${homePath(lang)}` } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Set and artistic photography", url: `${SITE_URL}${artistPath(lang)}` } },
       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Corporate and event photography", url: `${SITE_URL}${corporatePath(lang)}` } },
     ],
   };

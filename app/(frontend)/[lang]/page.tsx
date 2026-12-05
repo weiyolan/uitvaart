@@ -4,7 +4,8 @@ import { sanityFetch } from "@/sanity/lib/live";
 import { ENTRY_FALLBACK_PHOTO_QUERY, ENTRY_QUERY, SETTINGS_SEO_QUERY } from "@/sanity/lib/queries";
 import { urlFor } from "@/sanity/lib/image";
 import { isLocale, type Locale } from "@/lib/i18n";
-import { corporatePath, entryPath, homePath, languageAlternates, type Site } from "@/lib/routes";
+import { artistPath, corporatePath, entryPath, homePath, languageAlternates, type Site } from "@/lib/routes";
+import { artistFonts } from "@/components/artist/fonts";
 import { ENTRY_DEFAULTS, type EntrySideText } from "@/lib/entry-content";
 import { corporateFonts, ebGaramond } from "@/lib/fonts";
 import { Switcher, type SwitcherSide } from "@/components/entry/Switcher";
@@ -46,7 +47,7 @@ async function loadEntry(lang: Locale) {
 
 /** `focus`: where the subject is when the photo has no hotspot set in the Studio. */
 /* The fallback photos' subjects: the held hands, the speaker's face. */
-const FOCUS = { private: "50% 55%", corporate: "54% 26%" };
+const FOCUS = { private: "50% 55%", artist: "50% 40%", corporate: "54% 26%" };
 
 function photoImage(photo: Photo | null | undefined, focus?: string) {
   if (!photo?.asset) return null;
@@ -72,12 +73,18 @@ export default async function EntryPage({ params }: PageProps) {
     cta: pick(cms?.cta, d.sides[site].cta),
   });
 
-  const sides: [SwitcherSide, SwitcherSide] = [
+  const sides: SwitcherSide[] = [
     {
       site: "private",
       href: homePath(lang),
       ...text("private", page?.privateSide),
       image: photoImage(page?.privateSide?.photo) ?? photoImage(fallback?.private, FOCUS.private) ?? photoImage(fallback?.corporate, FOCUS.corporate) ?? { src: "", alt: "" },
+    },
+    {
+      site: "artist",
+      href: artistPath(lang),
+      ...text("artist", page?.artistSide),
+      image: photoImage(page?.artistSide?.photo) ?? photoImage(fallback?.artist, FOCUS.artist) ?? photoImage(fallback?.private, FOCUS.private) ?? { src: "", alt: "" },
     },
     {
       site: "corporate",
@@ -88,7 +95,7 @@ export default async function EntryPage({ params }: PageProps) {
   ];
 
   return (
-    <div className={`sw-root ${ebGaramond.variable} ${corporateFonts}`}>
+    <div className={`sw-root ${ebGaramond.variable} ${corporateFonts} ${artistFonts}`}>
       <JsonLd data={entryJsonLd(lang)} />
       <Switcher
         lang={lang}

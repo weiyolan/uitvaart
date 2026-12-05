@@ -490,6 +490,18 @@ export const ENTRY_QUERY = defineQuery(`*[_type == "entryPage" && _id == "entryP
       "crop": image.crop
     }
   },
+  "artistSide": artistSide{
+    "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),
+    "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),
+    "line": coalesce(line[language == $lang][0].value, line[language == "nl"][0].value, ""),
+    "cta": coalesce(cta[language == $lang][0].value, cta[language == "nl"][0].value, ""),
+    "photo": photo->{
+      "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, ""),
+      "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },
+      "hotspot": image.hotspot,
+      "crop": image.crop
+    }
+  },
   "corporateSide": corporateSide{
     "overline": coalesce(overline[language == $lang][0].value, overline[language == "nl"][0].value, ""),
     "title": coalesce(title[language == $lang][0].value, title[language == "nl"][0].value, ""),
@@ -512,6 +524,12 @@ export const ENTRY_QUERY = defineQuery(`*[_type == "entryPage" && _id == "entryP
 
 export const ENTRY_FALLBACK_PHOTO_QUERY = defineQuery(`{
   "private": *[_type == "photo" && _id == "EUu68UeorVzjHC33r47n25"][0]{
+    "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, alt[language == "nl"][0].value, ""),
+    "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },
+    "hotspot": image.hotspot,
+    "crop": image.crop
+  },
+  "artist": *[_id == "artistCategory-bts"][0].cover->{
     "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, alt[language == "nl"][0].value, ""),
     "asset": image.asset->{ _id, url, metadata{ lqip, dimensions{ width, height } } },
     "hotspot": image.hotspot,
@@ -743,4 +761,12 @@ export const ARTIST_SHELL_QUERY = defineQuery(`{
     "address": coalesce(streetAddress + ", " + postalCode + " " + city, city),
     "socialInstagram": instagramUrl
   }
+}`);
+
+/* SEO texts of a corporate case (filled from the old site's events/corp projects); empty → page falls back. */
+export const CORPORATE_CASE_SEO_QUERY = defineQuery(`*[_type == "corporateCase" && slug.current == $slug][0].seo{
+  "title": coalesce(metaTitle[language == $lang][0].value, metaTitle[language == "en"][0].value),
+  "description": coalesce(metaDescription[language == $lang][0].value, metaDescription[language == "en"][0].value),
+  "image": ogImage->image.asset->url,
+  noIndex
 }`);

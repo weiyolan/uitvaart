@@ -25,10 +25,11 @@ function Arrow() {
   );
 }
 
-/* Full-screen choice between the two websites, split by a diagonal line.
-   Hover/focus widens a half and zooms its photo; a click grows that half over
-   the screen, then the transition curtain carries over to the chosen site.
-   Both halves are real links, so middle-click, no-JS and crawlers just work. */
+/* Full-screen choice between the websites (Privé · Artist · Corporate), split
+   by parallel diagonals. Hover/focus widens a panel and zooms its photo; a
+   click grows that panel over the screen, then the transition curtain carries
+   over to the chosen site. Every panel is a real link, so middle-click, no-JS
+   and crawlers just work. */
 export function Switcher({
   lang,
   heading,
@@ -40,7 +41,7 @@ export function Switcher({
   heading: string;
   centerWord: string;
   lastVisitedLabel: string;
-  sides: [SwitcherSide, SwitcherSide];
+  sides: SwitcherSide[];
 }) {
   const router = useRouter();
   const curtain = useCurtain();
@@ -49,7 +50,7 @@ export function Switcher({
   const [last, setLast] = useState<Site | null>(null);
 
   useEffect(() => {
-    const m = document.cookie.match(/(?:^|; )mw-site=(private|corporate)/);
+    const m = document.cookie.match(/(?:^|; )mw-site=(private|artist|corporate)/);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (m) setLast(m[1] as Site);
     // Coming back through the browser's page cache: undo a finished transition.
@@ -74,7 +75,7 @@ export function Switcher({
   return (
     <div className="swx" data-hot={hot ?? undefined} data-go={going ?? undefined} onMouseLeave={() => !going && setHot(null)}>
       <h1 className="sw-sr">{heading}</h1>
-      {sides.map((side, i) => (
+      {sides.map((side) => (
         <a
           key={side.site}
           className={`sw-p sw-${side.site}`}
@@ -110,13 +111,15 @@ export function Switcher({
               <Arrow />
             </span>
           </span>
-          {last === side.site && <span className={`sw-last sw-last-${i ? "r" : "l"}`}>{lastVisitedLabel}</span>}
+          {last === side.site && <span className={`sw-last sw-last-${side.site}`}>{lastVisitedLabel}</span>}
         </a>
       ))}
-      <span className="sw-rule" aria-hidden="true" />
-      <span className="sw-or" aria-hidden="true">
-        {centerWord}
-      </span>
+      {sides.slice(1).map((side, i) => (
+        <span key={side.site} aria-hidden="true">
+          <span className={`sw-rule sw-rule-${i + 1}`} />
+          <span className={`sw-or sw-or-${i + 1}`}>{centerWord}</span>
+        </span>
+      ))}
       <header className="sw-top">
         <span className="sw-mark">Milo Weiler</span>
         <LangSwitch lang={lang} />

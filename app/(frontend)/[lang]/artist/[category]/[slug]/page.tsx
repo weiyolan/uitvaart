@@ -6,7 +6,8 @@ import { client } from "@/sanity/lib/client";
 import { ARTIST_PROJECT_PATHS_QUERY } from "@/sanity/lib/queries";
 import { artistCategoryByKey } from "@/lib/artist/categories";
 import { ProjectPage } from "@/components/artist/project/ProjectPage";
-import { loadProject } from "../../load";
+import { loadCategory, loadProject } from "../../load";
+import { artistProjectJsonLd, jsonLdHtml } from "@/lib/artist/jsonld";
 import { artistMetadata, pick } from "../../meta";
 
 type Props = { params: Promise<{ lang: string; category: string; slug: string }> };
@@ -43,5 +44,12 @@ export default async function ArtistProjectPage({ params }: Props) {
   if (!isLocale(lang)) notFound();
   const data = await loadProject(lang, category, slug);
   if (!data?.project) notFound();
-  return <ProjectPage project={data.project} slug={slug} slugs={(data.slugs ?? []).filter(Boolean) as string[]} category={category} />;
+  const cat = await loadCategory(lang, category);
+  const ld = artistProjectJsonLd(lang, category, pick(cat?.category?.name, lang) ?? category, slug, data.project);
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(ld) }} />
+      <ProjectPage project={data.project} slug={slug} slugs={(data.slugs ?? []).filter(Boolean) as string[]} category={category} />
+    </>
+  );
 }

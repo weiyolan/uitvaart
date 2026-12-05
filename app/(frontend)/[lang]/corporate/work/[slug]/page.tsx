@@ -3,7 +3,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { client } from "@/sanity/lib/client";
-import { CORPORATE_CASE_SLUGS_QUERY } from "@/sanity/lib/queries";
+import { CORPORATE_CASE_SEO_QUERY, CORPORATE_CASE_SLUGS_QUERY } from "@/sanity/lib/queries";
+import { sanityFetch } from "@/sanity/lib/live";
 import { LOCALE_IDS, isLocale } from "@/lib/i18n";
 import { corporateCasePath } from "@/lib/routes";
 import { SITE_URL } from "@/lib/jsonld";
@@ -34,16 +35,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const r = await caseOf(lang, slug);
   if (!r) return {};
   const { c, content } = r;
+  const { data: seo } = await sanityFetch({ query: CORPORATE_CASE_SEO_QUERY, params: { slug, lang }, stega: false });
   const cover = content.images[c.cover || c.imgs[0]];
-  const title = `${c.client} · ${c.title}${c.city ? `, ${c.city}` : ""} | Milo Weiler`;
+  const ogUrl = seo?.image || cover?.url;
+  const title = seo?.title?.trim() || `${c.client} · ${c.title}${c.city ? `, ${c.city}` : ""} | Milo Weiler`;
   return {
     title,
-    description: c.desc || `${c.disc} photography for ${c.client}${c.city ? ` in ${c.city}` : ""} by Milo Weiler.`,
+    description: seo?.description?.trim() || c.desc || `${c.disc} photography for ${c.client}${c.city ? ` in ${c.city}` : ""} by Milo Weiler.`,
+    robots: seo?.noIndex ? { index: false, follow: true } : undefined,
     alternates: {
       canonical: corporateCasePath(lang as (typeof LOCALE_IDS)[number], slug),
       languages: Object.fromEntries(LOCALE_IDS.map((l) => [l, corporateCasePath(l, slug)])),
     },
-    openGraph: cover?.url ? { images: [{ url: `${cover.url}?w=1200&h=630&fit=crop`, width: 1200, height: 630 }] } : undefined,
+    openGraph: ogUrl ? { images: [{ url: `${ogUrl}?w=1200&h=630&fit=crop`, width: 1200, height: 630 }] } : undefined,
     other: { "theme-color": "#FCF9EE" },
   };
 }
