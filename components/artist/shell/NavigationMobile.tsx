@@ -1,6 +1,6 @@
 "use client";
-/* Phone navigation: the wordmark + one contact-card icon. No hamburger: the links it used to
-   hold (Privé · Corporate · language) sit at the bottom of the contact sheet. Both fade out
+/* Phone navigation: the wordmark + one contact-card icon. No hamburger: the language switch
+   sits at the bottom of the contact sheet. Both fade out
    while scrolling, so the photos get the whole screen. */
 import { useEffect, useRef, useState } from "react";
 import { gsap, Observer, useGSAP } from "../lib/gsap";
@@ -10,7 +10,7 @@ import Contact from "./Contact";
 import { navTargets } from "./nav-links";
 
 export default function NavigationMobile() {
-  const { locale, t } = useAppContext();
+  const { locale } = useAppContext();
   const targets = navTargets(locale);
   const [visible, setVisible] = useState(true);
   const barRef = useRef<HTMLDivElement>(null);
@@ -49,19 +49,7 @@ export default function NavigationMobile() {
       <Contact
         icon
         className="pointer-events-auto [filter:drop-shadow(0_1px_6px_rgb(0_0_0/0.5))]"
-        footer={
-          <nav aria-label={t.navAria} className="flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-foreground/75">
-            <span className="flex gap-4">
-              <a href={targets.prive} className="hover:text-foreground">
-                {t.navPrive}
-              </a>
-              <a href={targets.corporate} className="hover:text-foreground">
-                {t.navCorporate}
-              </a>
-            </span>
-            <LangSwitch className="text-[11px]" />
-          </nav>
-        }
+        footer={<LangSwitch className="justify-end text-[11px]" />}
       />
     </div>
   );
