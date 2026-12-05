@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { withSiteLabels } from "@/lib/ui-strings/site";
 import { notFound } from "next/navigation";
 import { sanityFetch } from "@/sanity/lib/live";
-import { HOME_QUERY, HOME_SEO_QUERY } from "@/sanity/lib/queries";
+import { HOME_QUERY, HOME_SEO_QUERY, OG_FALLBACK_QUERY } from "@/sanity/lib/queries";
+import { pageMetadata } from "@/lib/seo";
 import { LandingApp } from "@/components/landing/LandingApp";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { isLocale } from "@/lib/i18n";
-import { homePath, languageAlternates } from "@/lib/routes";
+import { homePath } from "@/lib/routes";
 import { professionalService } from "@/lib/jsonld";
 
 type PageProps = { params: Promise<{ lang: string }> };
@@ -14,29 +15,13 @@ type PageProps = { params: Promise<{ lang: string }> };
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  const { data } = await sanityFetch({
-    query: HOME_SEO_QUERY,
-    params: { lang },
-    stega: false,
-  });
+  const [{ data }, { data: og }] = await Promise.all([
+    sanityFetch({ query: HOME_SEO_QUERY, params: { lang }, stega: false }),
+    sanityFetch({ query: OG_FALLBACK_QUERY, params: { lang }, stega: false }),
+  ]);
   if (!data) return {};
-  const metadata: Metadata = {
-    title: data.title,
-    description: data.description || undefined,
-    alternates: {
-      canonical: homePath(lang),
-      languages: languageAlternates(homePath),
-    },
-  };
-  if (data.ogImage?.url) {
-    metadata.openGraph = {
-      images: [{ url: `${data.ogImage.url}?w=1200&h=630&fit=crop`, width: 1200, height: 630, alt: data.ogImage.alt }],
-    };
-  }
-  if (data.noIndex) {
-    metadata.robots = "noindex";
-  }
-  return metadata;
+  const img = data.ogImage?.url ? data.ogImage : og?.private;
+  return pageMetadata({ lang, path: homePath, title: data.title, description: data.description, image: img?.url, imageAlt: img?.alt, noIndex: data.noIndex });
 }
 
 export default async function Home({ params }: PageProps) {

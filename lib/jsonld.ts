@@ -1,7 +1,7 @@
 import { stegaClean } from "@sanity/client/stega";
-import type { WithContext, ProfessionalService, Service, FAQPage, BreadcrumbList, Person } from "schema-dts";
+import type { WithContext, ProfessionalService, Service, FAQPage, BreadcrumbList, Person, WebSite } from "schema-dts";
 import type { Locale } from "./i18n";
-import { artistPath, corporatePath, homePath } from "./routes";
+import { artistPath, corporatePath, entryPath, homePath } from "./routes";
 import type { BusinessInfo } from "./site-types";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -88,14 +88,31 @@ export function entryJsonLd(lang: Locale): WithContext<Person> {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": `${SITE_URL}/#person`,
     name: "Milo Weiler",
     jobTitle: "Photographer",
     url: SITE_URL,
+    sameAs: ["https://instagram.com/miloweiler"],
+    knowsLanguage: ["nl", "en", "fr"],
+    workLocation: ["Antwerp", "Brussels"].map((name) => ({ "@type": "Place", name: `${name}, Belgium` })),
     makesOffer: [
       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Funeral, portrait and wedding photography", url: `${SITE_URL}${homePath(lang)}` } },
       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Set and artistic photography", url: `${SITE_URL}${artistPath(lang)}` } },
       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Corporate and event photography", url: `${SITE_URL}${corporatePath(lang)}` } },
     ],
+  };
+}
+
+/* The site itself (lets search engines and AI tools tie the three sites to one name and owner). */
+export function websiteJsonLd(lang: Locale): WithContext<WebSite> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    name: "Milo Weiler",
+    url: `${SITE_URL}${entryPath(lang)}`,
+    inLanguage: ["nl-BE", "en", "fr-BE"],
+    publisher: { "@id": `${SITE_URL}/#person` },
   };
 }
 

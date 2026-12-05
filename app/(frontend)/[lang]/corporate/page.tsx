@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
-import { corporatePath, languageAlternates } from "@/lib/routes";
+import { corporatePath } from "@/lib/routes";
+import { pageMetadata } from "@/lib/seo";
+import { sanityFetch } from "@/sanity/lib/live";
+import { OG_FALLBACK_QUERY } from "@/sanity/lib/queries";
 import { corporateJsonLd } from "@/lib/jsonld";
 import { CorporateSite } from "@/components/corporate/CorporateSite";
 import { JsonLd } from "@/components/shared/JsonLd";
@@ -12,14 +15,22 @@ type PageProps = { params: Promise<{ lang: string }> };
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  const { data } = await loadCorporate(lang);
+  const [{ data }, { data: og }] = await Promise.all([
+    loadCorporate(lang),
+    sanityFetch({ query: OG_FALLBACK_QUERY, params: { lang }, stega: false }),
+  ]);
   const seo = data?.page?.seo;
+  const fb = og?.corporate;
   return {
-    title: seo?.title || CORPORATE_TITLE,
-    description: seo?.description || CORPORATE_DESCRIPTION,
-    alternates: { canonical: corporatePath(lang), languages: languageAlternates(corporatePath) },
-    openGraph: seo?.ogImage ? { images: [{ url: `${seo.ogImage}?w=1200&h=630&fit=crop`, width: 1200, height: 630 }] } : undefined,
-    robots: seo?.noIndex ? "noindex" : undefined,
+    ...pageMetadata({
+      lang,
+      path: corporatePath,
+      title: seo?.title || CORPORATE_TITLE,
+      description: seo?.description || CORPORATE_DESCRIPTION,
+      image: seo?.ogImage || fb?.url,
+      imageAlt: seo?.ogImage ? undefined : fb?.alt,
+      noIndex: seo?.noIndex,
+    }),
     other: { "theme-color": "#FCF9EE" },
   };
 }

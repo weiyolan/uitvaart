@@ -383,12 +383,6 @@ export const SERVICE_SLUGS_QUERY = defineQuery(`
   *[_type == "service" && defined(slug.current)]{ "slug": slug.current }
 `);
 
-/* Sitemap excludes noindex services (!= true keeps unset/null included,
-   matching the page's `seo.noIndex == true` truthiness check). */
-export const SITEMAP_SERVICE_SLUGS_QUERY = defineQuery(`
-  *[_type == "service" && defined(slug.current) && seo.noIndex != true]{ "slug": slug.current }
-`);
-
 /* ---- SEO / metadata queries (always fetched with stega: false) -------- */
 
 export const SETTINGS_SEO_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
@@ -400,6 +394,37 @@ export const SETTINGS_SEO_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
     "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, "")
   },
   "noIndex": seo.noIndex == true
+}`);
+
+/* Share-image fallbacks when a page has no ogImage: siteSettings first, then
+   the site's signature photo (same photos as the entry page's fallbacks). */
+export const OG_FALLBACK_QUERY = defineQuery(`{
+  "settings": *[_type == "siteSettings"][0].seo.ogImage->{ "url": image.asset->url, "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, "") },
+  "private": *[_type == "photo" && _id == "EUu68UeorVzjHC33r47n25"][0]{ "url": image.asset->url, "alt": coalesce(alt[language == $lang][0].value, alt[language == "nl"][0].value, "") },
+  "corporate": *[_type == "photo" && _id == "corp-i-47"][0]{ "url": image.asset->url, "alt": coalesce(alt[language == $lang][0].value, alt[language == "en"][0].value, "") }
+}`);
+
+/* Everything the sitemap and llms.txt need: indexable URLs with their last
+   change (Bing uses lastmod) and photos (Google Images). Published only. */
+export const SITEMAP_QUERY = defineQuery(`{
+  "settings": *[_type == "siteSettings"][0]{ _updatedAt, "noIndex": seo.noIndex == true, "description": coalesce(seo.metaDescription[language == "en"][0].value, seo.metaDescription[language == "nl"][0].value) },
+  "entry": *[_type == "entryPage"][0]{ _updatedAt, "noIndex": seo.noIndex == true },
+  "home": *[_type == "homePage"][0]{ _updatedAt, "noIndex": seo.noIndex == true },
+  "corporate": *[_type == "corporatePage"][0]{ _updatedAt, "noIndex": seo.noIndex == true },
+  "artist": *[_id == "artistPage"][0]{ _updatedAt, "noIndex": seo.noIndex == true },
+  "services": *[_type == "service" && defined(slug.current) && seo.noIndex != true]|order(slug.current asc){
+    "slug": slug.current, _updatedAt,
+    "name": coalesce(name[language == "en"][0].value, name[language == "nl"][0].value, slug.current)
+  },
+  "cases": *[_type == "corporateCase" && defined(slug.current) && seo.noIndex != true]|order(order asc){
+    "slug": slug.current, _updatedAt, client,
+    "title": coalesce(title[language == "en"][0].value, title[language == "nl"][0].value, ""),
+    "images": [cover->image.asset->url] + photos[]->image.asset->url
+  },
+  "projects": *[_type == "artistProject" && defined(slug.current) && seo.noIndex != true]|order(date desc){
+    "slug": slug.current, _updatedAt, title, discipline,
+    "images": [cover->image.asset->url] + gallery[].photo->image.asset->url
+  }
 }`);
 
 export const HOME_SEO_QUERY = defineQuery(`*[_type == "homePage"][0]{
@@ -717,11 +742,6 @@ export const ARTIST_PROJECT_QUERY = defineQuery(`{
 }`);
 
 export const ARTIST_PROJECT_PATHS_QUERY = defineQuery(`*[_type == "artistProject" && defined(slug.current) && !(_id in path("drafts.**"))].slug.current`);
-
-export const ARTIST_SITEMAP_QUERY = defineQuery(`{
-  "projects": *[_type == "artistProject" && defined(slug.current) && seo.noIndex != true]{ "slug": slug.current, _updatedAt,
-    "images": [cover->image.asset->url] + gallery[].photo->image.asset->url }
-}`);
 
 export const ARTIST_SHELL_QUERY = defineQuery(`{
   "business": *[_type == "siteSettings"][0].business{

@@ -1,60 +1,49 @@
 import type { MetadataRoute } from "next";
-import { client } from "@/sanity/lib/client";
-import { ARTIST_SITEMAP_QUERY, CORPORATE_CASE_SLUGS_QUERY, SITEMAP_SERVICE_SLUGS_QUERY } from "@/sanity/lib/queries";
-import { LOCALE_IDS } from "@/lib/i18n";
+import { LOCALE_IDS, type Locale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/jsonld";
+import { languageAlternates } from "@/lib/routes";
+import { latest, loadSiteIndex } from "@/lib/site-index";
 
+type Page = { path: string; lastModified?: Date; priority: number; images?: string[] };
+
+/* Every indexable page in every language: one <url> per locale, each listing
+   all language versions + x-default (what Google asks for hreflang in
+   sitemaps), lastmod from Sanity (Bing relies on it) and photos for Google
+   Images. Non-indexed documents (seo.noIndex) are left out. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const slugs = await client
-    .withConfig({ useCdn: false, stega: false, perspective: "published" })
-    .fetch(SITEMAP_SERVICE_SLUGS_QUERY)
-    .catch(() => [] as { slug: string | null }[]);
-  const cases = await client
-    .withConfig({ useCdn: false, stega: false, perspective: "published" })
-    .fetch(CORPORATE_CASE_SLUGS_QUERY)
-    .catch(() => [] as string[]);
+  const d = await loadSiteIndex();
+  const site = d?.settings?._updatedAt;
+  /* Single query param: Next does not escape & inside <image:loc>. */
+  const imgs = (urls: (string | null)[] | null | undefined) => (urls ?? []).filter((u): u is string => !!u).map((u) => `${u}?w=1600`);
 
-  const artist = await client
-    .withConfig({ useCdn: false, stega: false, perspective: "published" })
-    .fetch(ARTIST_SITEMAP_QUERY)
-    .catch(() => null);
-  /* Artist chapter: start page + every project (flat /artist/<slug>) with their photos (Google Images). */
-  const artistPaths: { path: string; images?: string[]; lastModified?: string }[] = [
-    { path: "/artist" },
-    ...(artist?.projects ?? []).flatMap((p) => {
-      if (!p.slug) return [];
-      const images = (p.images ?? []).filter((u): u is string => !!u).map((u) => `${u}?w=1600` /* single param: Next does not escape & in image:loc */);
-      return [{ path: `/artist/${p.slug}`, images, lastModified: p._updatedAt }];
-    }),
-  ];
+  const pages: Page[] = [];
+  if (!d?.entry?.noIndex) pages.push({ path: "", lastModified: latest(d?.entry?._updatedAt, site), priority: 1 });
+  if (!d?.home?.noIndex) pages.push({ path: "/prive", lastModified: latest(d?.home?._updatedAt, site), priority: 1 });
+  for (const s of d?.services ?? []) {
+    if (s.slug) pages.push({ path: `/diensten/${s.slug}`, lastModified: latest(s._updatedAt, site), priority: 0.8 });
+  }
+  if (!d?.corporate?.noIndex) {
+    pages.push({ path: "/corporate", lastModified: latest(d?.corporate?._updatedAt, ...(d?.cases ?? []).map((c) => c._updatedAt)), priority: 1 });
+  }
+  for (const c of d?.cases ?? []) {
+    if (c.slug) pages.push({ path: `/corporate/work/${c.slug}`, lastModified: latest(c._updatedAt), priority: 0.7, images: imgs(c.images) });
+  }
+  if (!d?.artist?.noIndex) {
+    pages.push({ path: "/artist", lastModified: latest(d?.artist?._updatedAt, ...(d?.projects ?? []).map((p) => p._updatedAt)), priority: 1 });
+  }
+  for (const p of d?.projects ?? []) {
+    if (p.slug) pages.push({ path: `/artist/${p.slug}`, lastModified: latest(p._updatedAt), priority: 0.7, images: imgs(p.images) });
+  }
 
-  const paths = [
-    "",
-    "/prive",
-    "/corporate",
-    ...slugs.filter((s): s is { slug: string } => !!s.slug).map((s) => `/diensten/${s.slug}`),
-    ...cases.map((slug) => `/corporate/work/${slug}`),
-  ];
-
-  /* Each path gets one entry (NL, the x-default) with the hreflang alternates. */
-  const entry = (path: string) => ({
-    url: `${SITE_URL}/${LOCALE_IDS[0]}${path}`,
-    alternates: { languages: Object.fromEntries(LOCALE_IDS.map((lang) => [lang, `${SITE_URL}/${lang}${path}`])) },
+  return pages.flatMap(({ path, lastModified, priority, images }) => {
+    const at = (l: Locale) => `${SITE_URL}/${l}${path}`;
+    return LOCALE_IDS.map((lang) => ({
+      url: at(lang),
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority,
+      alternates: { languages: languageAlternates(at) },
+      ...(images?.length ? { images } : {}),
+    }));
   });
-  const artistEntries: MetadataRoute.Sitemap = artistPaths.map(({ path, images, lastModified }) => ({
-    ...entry(path),
-    lastModified: lastModified ? new Date(lastModified) : new Date(),
-    changeFrequency: "monthly",
-    priority: path === "/artist" ? 1 : 0.7,
-    ...(images?.length ? { images } : {}),
-  }));
-  return [...paths.map((path) => ({
-    url: `${SITE_URL}/${LOCALE_IDS[0]}${path}`,
-    lastModified: new Date(),
-    changeFrequency: "monthly",
-    priority: path.split("/").length <= 2 ? 1 : 0.8,
-    alternates: {
-      languages: Object.fromEntries(LOCALE_IDS.map((lang) => [lang, `${SITE_URL}/${lang}${path}`])),
-    },
-  }) satisfies MetadataRoute.Sitemap[number]), ...artistEntries];
 }

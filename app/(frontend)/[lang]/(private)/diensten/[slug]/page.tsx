@@ -3,7 +3,8 @@ import { withSiteLabels } from "@/lib/ui-strings/site";
 import { notFound } from "next/navigation";
 import { client } from "@/sanity/lib/client";
 import { sanityFetch } from "@/sanity/lib/live";
-import { SERVICE_QUERY, SERVICE_SEO_QUERY, SERVICE_SLUGS_QUERY } from "@/sanity/lib/queries";
+import { OG_FALLBACK_QUERY, SERVICE_QUERY, SERVICE_SEO_QUERY, SERVICE_SLUGS_QUERY } from "@/sanity/lib/queries";
+import { pageMetadata } from "@/lib/seo";
 import { ServicePageApp } from "@/components/service/ServicePageApp";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { isLocale } from "@/lib/i18n";
@@ -22,34 +23,21 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!isLocale(lang)) return {};
-  const { data } = await sanityFetch({
-    query: SERVICE_SEO_QUERY,
-    params: { lang, slug },
-    stega: false,
-  });
+  const [{ data }, { data: og }] = await Promise.all([
+    sanityFetch({ query: SERVICE_SEO_QUERY, params: { lang, slug }, stega: false }),
+    sanityFetch({ query: OG_FALLBACK_QUERY, params: { lang }, stega: false }),
+  ]);
   if (!data) return {};
-  const metadata: Metadata = {
+  const img = data.ogImage?.url ? data.ogImage : og?.private;
+  return pageMetadata({
+    lang,
+    path: (l) => servicePath(l, slug),
     title: data.title,
-    description: data.description || undefined,
-    alternates: {
-      canonical: servicePath(lang, slug),
-      languages: {
-        nl: servicePath("nl", slug),
-        en: servicePath("en", slug),
-        fr: servicePath("fr", slug),
-        "x-default": servicePath("nl", slug),
-      },
-    },
-  };
-  if (data.ogImage?.url) {
-    metadata.openGraph = {
-      images: [{ url: `${data.ogImage.url}?w=1200&h=630&fit=crop`, width: 1200, height: 630, alt: data.ogImage.alt }],
-    };
-  }
-  if (data.noIndex) {
-    metadata.robots = "noindex";
-  }
-  return metadata;
+    description: data.description,
+    image: img?.url,
+    imageAlt: img?.alt,
+    noIndex: data.noIndex,
+  });
 }
 
 export default async function DienstPage({ params }: PageProps) {

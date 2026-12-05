@@ -7,6 +7,7 @@ import { CORPORATE_CASE_SEO_QUERY, CORPORATE_CASE_SLUGS_QUERY } from "@/sanity/l
 import { sanityFetch } from "@/sanity/lib/live";
 import { LOCALE_IDS, isLocale } from "@/lib/i18n";
 import { corporateCasePath } from "@/lib/routes";
+import { pageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/jsonld";
 import { CorporateSite } from "@/components/corporate/CorporateSite";
 import { JsonLd } from "@/components/shared/JsonLd";
@@ -33,21 +34,21 @@ async function caseOf(lang: string, slug: string) {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { lang, slug } = await params;
   const r = await caseOf(lang, slug);
-  if (!r) return {};
+  if (!r || !isLocale(lang)) return {};
   const { c, content } = r;
   const { data: seo } = await sanityFetch({ query: CORPORATE_CASE_SEO_QUERY, params: { slug, lang }, stega: false });
   const cover = content.images[c.cover || c.imgs[0]];
-  const ogUrl = seo?.image || cover?.url;
-  const title = seo?.title?.trim() || `${c.client} · ${c.title}${c.city ? `, ${c.city}` : ""} | Milo Weiler`;
   return {
-    title,
-    description: seo?.description?.trim() || c.desc || `${c.disc} photography for ${c.client}${c.city ? ` in ${c.city}` : ""} by Milo Weiler.`,
-    robots: seo?.noIndex ? { index: false, follow: true } : undefined,
-    alternates: {
-      canonical: corporateCasePath(lang as (typeof LOCALE_IDS)[number], slug),
-      languages: Object.fromEntries(LOCALE_IDS.map((l) => [l, corporateCasePath(l, slug)])),
-    },
-    openGraph: ogUrl ? { images: [{ url: `${ogUrl}?w=1200&h=630&fit=crop`, width: 1200, height: 630 }] } : undefined,
+    ...pageMetadata({
+      lang,
+      path: (l) => corporateCasePath(l, slug),
+      title: seo?.title?.trim() || `${c.client} · ${c.title}${c.city ? `, ${c.city}` : ""} | Milo Weiler`,
+      description: seo?.description?.trim() || c.desc || `${c.disc} photography for ${c.client}${c.city ? ` in ${c.city}` : ""} by Milo Weiler.`,
+      image: seo?.image || cover?.url,
+      imageAlt: `${c.client} · ${c.title}`,
+      noIndex: seo?.noIndex,
+      type: "article",
+    }),
     other: { "theme-color": "#FCF9EE" },
   };
 }

@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { sanityFetch } from "@/sanity/lib/live";
-import { ENTRY_FALLBACK_PHOTO_QUERY, ENTRY_QUERY, SETTINGS_SEO_QUERY } from "@/sanity/lib/queries";
+import { ENTRY_FALLBACK_PHOTO_QUERY, ENTRY_QUERY, OG_FALLBACK_QUERY, SETTINGS_SEO_QUERY } from "@/sanity/lib/queries";
+import { SITE_NAME, pageMetadata } from "@/lib/seo";
 import { urlFor } from "@/sanity/lib/image";
 import { isLocale, type Locale } from "@/lib/i18n";
-import { artistPath, corporatePath, entryPath, homePath, languageAlternates, type Site } from "@/lib/routes";
+import { artistPath, corporatePath, entryPath, homePath, type Site } from "@/lib/routes";
 import { artistFonts } from "@/components/artist/fonts";
 import { ENTRY_DEFAULTS, type EntrySideText } from "@/lib/entry-content";
 import { corporateFonts, ebGaramond } from "@/lib/fonts";
 import { Switcher, type SwitcherSide } from "@/components/entry/Switcher";
 import type { ENTRY_QUERY_RESULT } from "@/sanity/types";
 import { JsonLd } from "@/components/shared/JsonLd";
-import { entryJsonLd } from "@/lib/jsonld";
+import { entryJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import "@/components/entry/switcher.css";
 
 type PageProps = { params: Promise<{ lang: string }> };
@@ -21,18 +22,22 @@ const pick = (value: string | null | undefined, fallback: string) => (value && v
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  const [{ data }, { data: site }] = await Promise.all([
+  const [{ data }, { data: site }, { data: og }] = await Promise.all([
     sanityFetch({ query: ENTRY_QUERY, params: { lang }, stega: false }),
     sanityFetch({ query: SETTINGS_SEO_QUERY, params: { lang }, stega: false }),
+    sanityFetch({ query: OG_FALLBACK_QUERY, params: { lang }, stega: false }),
   ]);
-  const og = data?.seo.ogImage;
-  return {
-    title: pick(data?.seo.title, site?.title ?? "Milo Weiler"),
-    description: pick(data?.seo.description, ENTRY_DEFAULTS[lang].heading),
-    alternates: { canonical: entryPath(lang), languages: languageAlternates(entryPath) },
-    openGraph: og ? { images: [{ url: `${og}?w=1200&h=630&fit=crop`, width: 1200, height: 630 }] } : undefined,
-    robots: data?.seo.noIndex ? "noindex" : undefined,
-  };
+  const fb = og?.settings?.url ? og.settings : og?.private;
+  return pageMetadata({
+    lang,
+    path: entryPath,
+    title: pick(data?.seo.title, site?.title ?? SITE_NAME),
+    description: pick(data?.seo.description, site?.description || ENTRY_DEFAULTS[lang].heading),
+    image: data?.seo.ogImage || fb?.url,
+    imageAlt: data?.seo.ogImage ? undefined : fb?.alt,
+    noIndex: data?.seo.noIndex,
+    type: "profile",
+  });
 }
 
 type Photo = NonNullable<NonNullable<ENTRY_QUERY_RESULT>["privateSide"]>["photo"];
@@ -97,6 +102,7 @@ export default async function EntryPage({ params }: PageProps) {
   return (
     <div className={`sw-root ${ebGaramond.variable} ${corporateFonts} ${artistFonts}`}>
       <JsonLd data={entryJsonLd(lang)} />
+      <JsonLd data={websiteJsonLd(lang)} />
       <Switcher
         lang={lang}
         heading={pick(page?.heading, d.heading)}
