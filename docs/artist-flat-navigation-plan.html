@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artist chapter — flat navigation — implementation plan</title>
+<style>
+  :root { --bg:#fbf9f3; --fg:#1d1b17; --mute:#6b665c; --line:#e3ded2; --code:#f2eee4; --acc:#8a4b2a; --add:#e6f3e6; --del:#f8e3e1; --addfg:#205a20; --delfg:#8a2a22; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151412; --fg:#ece8df; --mute:#9d978b; --line:#2d2a25; --code:#1f1d1a; --acc:#e0a27a; --add:#17301a; --del:#3a1b18; --addfg:#9fd8a0; --delfg:#f0a69c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { display:grid; grid-template-columns:260px minmax(0,1fr); max-width:1280px; margin:0 auto; }
+  nav.toc { position:sticky; top:0; align-self:start; height:100vh; overflow:auto; padding:28px 18px; border-right:1px solid var(--line); font-size:13px; }
+  nav.toc a { display:block; color:var(--mute); text-decoration:none; padding:3px 0; }
+  nav.toc a:hover { color:var(--acc); }
+  nav.toc .sub { padding-left:12px; }
+  main { padding:32px 48px 120px; min-width:0; }
+  h1 { font-family:Georgia, "Times New Roman", serif; font-size:34px; line-height:1.15; margin:0 0 6px; }
+  h2 { font-family:Georgia, serif; font-size:25px; margin:56px 0 10px; padding-top:12px; border-top:1px solid var(--line); }
+  h3 { font-size:16px; margin:30px 0 8px; }
+  h3 code { font-size:14px; }
+  p, li { max-width:78ch; }
+  .meta { color:var(--mute); font-size:13px; margin-bottom:26px; }
+  code { font:12.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background:var(--code); padding:1px 5px; border-radius:3px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:6px; padding:14px 16px; overflow:auto; font:12.5px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  pre code { background:none; padding:0; }
+  pre .a { background:var(--add); color:var(--addfg); display:block; }
+  pre .d { background:var(--del); color:var(--delfg); display:block; }
+  pre .c { color:var(--mute); }
+  .file { font:12px ui-monospace, Menlo, monospace; color:var(--acc); margin:18px 0 -6px; }
+  table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14px; }
+  th, td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--code); font-weight:600; }
+  .pill { display:inline-block; font-size:11px; padding:1px 8px; border-radius:99px; border:1px solid var(--line); color:var(--mute); margin-right:4px; vertical-align:2px; }
+  .pill.edit { border-color:#c9a96e; color:#a07a35; } .pill.new { border-color:#6ea56e; color:#3f7d3f; } .pill.del { border-color:#c97a6e; color:#a54a3a; } .pill.move { border-color:#6e8ec9; color:#3f5fa0; }
+  .note { border-left:3px solid var(--acc); padding:8px 14px; background:var(--code); border-radius:0 6px 6px 0; margin:14px 0; }
+  .warn { border-left-color:#c0563d; }
+  ul.check { list-style:none; padding-left:0; } ul.check li::before { content:"☐ "; color:var(--acc); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .wrap { grid-template-columns:1fr; } nav.toc { position:static; height:auto; border-right:0; border-bottom:1px solid var(--line); } main { padding:24px 18px 80px; } .grid2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <strong>Contents</strong>
+  <a href="#overview">0. Overview &amp; decisions</a>
+  <a href="#order">Build order / commits</a>
+  <a href="#p1">1. Queries</a>
+  <a href="#p2">2. Routes &amp; redirects</a>
+  <a class="sub" href="#p2-page">[slug]/page.tsx</a>
+  <a class="sub" href="#p2-redirects">next.config redirects</a>
+  <a href="#p3">3. Context &amp; shell</a>
+  <a href="#p4">4. Home carousel</a>
+  <a class="sub" href="#p4-home">ArtistHome</a>
+  <a class="sub" href="#p4-carousel">CardCarousel</a>
+  <a class="sub" href="#p4-card">CarouselCard</a>
+  <a class="sub" href="#p4-rail">Rail / markers / strings</a>
+  <a href="#p5">5. Project page</a>
+  <a href="#p6">6. Studio</a>
+  <a href="#p7">7. SEO</a>
+  <a href="#p8">8. Tests</a>
+  <a href="#verify">Verification checklist</a>
+  <a href="#files">Files touched</a>
+  <a href="#risks">Risks &amp; rollback</a>
+</nav>
+
+<main>
+<h1>Artist chapter — flat navigation</h1>
+<div class="meta">Implementation plan v1.1 · repo <code>weiyolan/uitvaart</code> · branch <code>ccr-2efd6b23-ev7csz</code> · companion to <code>docs/artist-flat-navigation-plan.md</code><br>
+Stack: Next 16.2.8 (App Router, SSG) · React 19.2 · Sanity 5.30 · gsap 3 (Observer, SplitText) · Lenis · Tailwind 4 · Playwright · Vitest · Netlify (<code>@netlify/plugin-nextjs</code>)</div>
+
+<!-- ================================================================ -->
+<h2 id="overview">0. Overview &amp; decisions</h2>
+<p><strong>Goal:</strong> the artist home carousel (<code>/nl/artist</code>) shows <em>every project</em> as a card, instead of two category cards. Clicking the front card opens that project's page (its photos) directly. The category overview pages go away.</p>
+
+<table>
+<tr><th>Area</th><th>Now</th><th>After</th></tr>
+<tr><td>Home</td><td>CardCarousel w/ 2 cards (bts, art) from <code>artistCategory</code></td><td>CardCarousel w/ 21 project cards from <code>artistProject</code>, newest first (date desc)</td></tr>
+<tr><td>Category page</td><td><code>/[lang]/artist/[category]</code> → CategoryPage (rows list)</td><td>removed; 308 → <code>/[lang]/artist</code></td></tr>
+<tr><td>Project URL</td><td><code>/[lang]/artist/[category]/[slug]</code></td><td><code>/[lang]/artist/[slug]</code>; old URL 308 → new</td></tr>
+<tr><td>Left rail</td><td>category names</td><td>project titles</td></tr>
+<tr><td>Card meta</td><td><code>01</code> · <code>N projects</code> · year · category name + description</td><td><code>01</code> · <code>N photos</code> · year · discipline kicker + project title + short excerpt</td></tr>
+<tr><td>Nav / footer</td><td>"Artist" dropdown w/ categories; mobile sub-items; footer portfolio list</td><td>plain "Artist" link; no sub-items; footer single "Artist" link</td></tr>
+<tr><td>Project page</td><td>back → category; prev/next within the category</td><td>back → <code>/artist?p=&lt;slug&gt;</code> (carousel opens on that card); prev/next across all projects</td></tr>
+</table>
+
+<h3>Decisions (defaults — change before build if wanted)</h3>
+<ol>
+  <li><strong>Flat URL</strong> <code>/[lang]/artist/[slug]</code>. All old category URLs 308-redirect, so the 24 deployed sitemap URLs and any shared links stay valid.</li>
+  <li><strong>Order:</strong> date desc. A manual order field is optional, for later (§6).</li>
+  <li><strong>Categories stay in the data</strong> (<code>artistProject.categories</code>, <code>artistCategory</code> docs) but are hidden from the UI and from the Studio desk. Nothing is deleted.</li>
+  <li><strong>"Open the photos directly"</strong> = the existing project page (title, credits, grid). It does not jump straight into the lightbox.</li>
+  <li><strong>Infinite loop</strong> kept. The card list is duplicated only when N &lt; 6.</li>
+  <li><strong>Footer:</strong> a single "Artist" link.</li>
+</ol>
+
+<div class="note">No content migration. The Sanity data is unchanged apart from one new optional field (<code>artistPage.cover</code>). The old <code>miloweiler</code> repo and studio <code>erjr84ua</code> are not touched.</div>
+
+<h2 id="order">Build order / commits</h2>
+<p>Each commit builds and type-checks on its own (<code>npx tsc --noEmit</code>), so the work can stop at any point.</p>
+<table>
+<tr><th>#</th><th>Commit</th><th>Phases</th></tr>
+<tr><td>1</td><td><code>artist: flat project routes + 308 redirects from category URLs</code></td><td>1 (paths/project query), 2, 5</td></tr>
+<tr><td>2</td><td><code>artist: home carousel shows all projects</code></td><td>1 (home query), 4</td></tr>
+<tr><td>3</td><td><code>artist: drop category nav from shell</code></td><td>1 (shell query), 3</td></tr>
+<tr><td>4</td><td><code>artist: SEO for flat structure (JSON-LD, sitemap)</code></td><td>7</td></tr>
+<tr><td>5</td><td><code>studio: hide artist categories, artistPage.cover, slug guard</code></td><td>6</td></tr>
+<tr><td>6</td><td><code>test: artist e2e for flat navigation</code></td><td>8</td></tr>
+</table>
+<p>Then run <code>npm run typegen</code> after every query change (commits 1–5) and commit <code>sanity/types.ts</code> + <code>schema.json</code> with it.</p>
+
+<!-- ================================================================ -->
+<h2 id="p1">1. Queries — <code>sanity/lib/queries.ts</code></h2>
+<p>Below, <code>L(field)</code> is shorthand for the existing locale-coalesce object, e.g. <code>{"en": coalesce(field[language == "en"][0].value, field[language == "nl"][0].value), "fr": …, "nl": …}</code>. Copy the existing expansion verbatim; don't introduce a helper, because <code>defineQuery</code> needs a literal string for typegen. <code>IMG</code> stands for the existing <code>{ "alt": L(alt), "image": image{hotspot, crop, "asset": asset-&gt;{_id, "_ref": _id, url, metadata{lqip, dimensions, palette}}} }</code> projection.</p>
+
+<h3><span class="pill edit">edit</span> <code>ARTIST_HOME_QUERY</code></h3>
+<pre><code>export const ARTIST_HOME_QUERY = defineQuery(`{
+<span class="d">  "categories": *[_type == "artistCategory" &amp;&amp; !(_id in path("drafts.**"))]|order(order asc){ … },</span>
+<span class="a">  "projects": *[_type == "artistProject" &amp;&amp; defined(slug.current) &amp;&amp; !(_id in path("drafts.**"))]|order(date desc){</span>
+<span class="a">    title,</span>
+<span class="a">    "subTitle": discipline,</span>
+<span class="a">    "slug": slug.current,</span>
+<span class="a">    date,</span>
+<span class="a">    "description": L(description),</span>
+<span class="a">    "cover": cover-&gt;IMG,</span>
+<span class="a">    "count": count(gallery[defined(photo)])</span>
+<span class="a">  },</span>
+  "seo": *[_id == "artistPage"][0].seo{ … unchanged … }
+}`);</code></pre>
+
+<h3><span class="pill edit">edit</span> <code>ARTIST_PROJECT_QUERY</code></h3>
+<pre><code><span class="d">  "project": *[_type == "artistProject" &amp;&amp; slug.current == $slug &amp;&amp; $key in categories][0]{</span>
+<span class="a">  "project": *[_type == "artistProject" &amp;&amp; slug.current == $slug][0]{</span>
+    … projection unchanged …
+  },
+<span class="d">  "slugs": *[_type == "artistProject" &amp;&amp; $key in categories]|order(date desc).slug.current</span>
+<span class="a">  "slugs": *[_type == "artistProject" &amp;&amp; defined(slug.current) &amp;&amp; !(_id in path("drafts.**"))]|order(date desc).slug.current</span></code></pre>
+<p>Params become <code>{ lang, slug }</code> (drop <code>key</code>).</p>
+
+<h3><span class="pill edit">edit</span> <code>ARTIST_PROJECT_PATHS_QUERY</code></h3>
+<pre><code><span class="d">export const ARTIST_PROJECT_PATHS_QUERY = defineQuery(`*[_type == "artistProject" &amp;&amp; defined(slug.current)]{ "slug": slug.current, "cat": categories[0] }`);</span>
+<span class="a">export const ARTIST_PROJECT_PATHS_QUERY = defineQuery(`*[_type == "artistProject" &amp;&amp; defined(slug.current)].slug.current`);</span></code></pre>
+
+<h3><span class="pill edit">edit</span> <code>ARTIST_SITEMAP_QUERY</code></h3>
+<pre><code>export const ARTIST_SITEMAP_QUERY = defineQuery(`{
+<span class="d">  "categories": *[_type == "artistCategory" …]{ … },</span>
+<span class="d">  "projects": *[_type == "artistProject" &amp;&amp; defined(slug.current) &amp;&amp; seo.noIndex != true]{ "slug": slug.current, "cat": categories[0], _updatedAt,</span>
+<span class="a">  "projects": *[_type == "artistProject" &amp;&amp; defined(slug.current) &amp;&amp; seo.noIndex != true]|order(date desc){ "slug": slug.current, _updatedAt,</span>
+    "images": [cover-&gt;image.asset-&gt;url] + gallery[].photo-&gt;image.asset-&gt;url }
+}`);</code></pre>
+
+<h3><span class="pill edit">edit</span> <code>ARTIST_SHELL_QUERY</code></h3>
+<p>Drop the <code>"categories"</code> block and keep <code>"business"</code>.</p>
+
+<h3><span class="pill del">delete</span> <code>ARTIST_CATEGORY_QUERY</code></h3>
+<p>It is only used by <code>loadCategory</code> and <code>CategoryPage</code>, which are both removed.</p>
+
+<h3><span class="pill edit">edit</span> <code>ENTRY_FALLBACK_PHOTO_QUERY</code> (selection screen, ~line 532)</h3>
+<p>The Artist panel image of <code>/[lang]</code> currently reads the cover of the <code>artistCategory-bts</code> doc. Switch it to the new <code>artistPage.cover</code> field, falling back to the newest project's cover:</p>
+<pre><code><span class="d">  "artist": *[_id == "artistCategory-bts"][0].cover-&gt;{</span>
+<span class="a">  "artist": coalesce(</span>
+<span class="a">    *[_id == "artistPage"][0].cover,</span>
+<span class="a">    *[_type == "artistProject" &amp;&amp; !(_id in path("drafts.**"))]|order(date desc)[0].cover</span>
+<span class="a">  )-&gt;{</span>
+    … projection unchanged …
+  },</code></pre>
+<div class="note">Before committing, check in Vision (Studio → Vision, perspective <em>published</em>) that the <code>coalesce(…)-&gt;</code> dereference returns the same shape as before. If typegen widens the type to <code>unknown</code>, use <code>select(defined(*[_id=="artistPage"][0].cover) =&gt; *[_id=="artistPage"][0].cover-&gt;{…}, *[_type=="artistProject"]|order(date desc)[0].cover-&gt;{…})</code> instead.</div>
+
+<p>Then: <code>npm run typegen</code> → <code>ARTIST_HOME_QUERY_RESULT["projects"]</code>, <code>ARTIST_PROJECT_PATHS_QUERY_RESULT = (string | null)[]</code>.</p>
+
+<!-- ================================================================ -->
+<h2 id="p2">2. Routes &amp; redirects — <code>app/(frontend)/[lang]/artist/</code></h2>
+
+<h3><span class="pill edit">edit</span> <code>load.ts</code></h3>
+<pre><code>import { sanityFetch } from "@/sanity/lib/live";
+import { ARTIST_HOME_QUERY, ARTIST_PROJECT_QUERY, ARTIST_SHELL_QUERY } from "@/sanity/lib/queries";
+
+/* stega off: the copied components split and measure text (SplitText). */
+export const loadShell = (lang: string) =&gt; sanityFetch({ query: ARTIST_SHELL_QUERY, params: { lang }, stega: false }).then((r) =&gt; r.data);
+export const loadHome = (lang: string) =&gt; sanityFetch({ query: ARTIST_HOME_QUERY, params: { lang }, stega: false }).then((r) =&gt; r.data);
+export async function loadProject(lang: string, slug: string) {
+  const { data } = await sanityFetch({ query: ARTIST_PROJECT_QUERY, params: { lang, slug }, stega: false });
+  return data?.project ? data : null;
+}</code></pre>
+
+<h3 id="p2-page"><span class="pill move">move</span> <code>[category]/[slug]/page.tsx</code> → <code>[slug]/page.tsx</code></h3>
+<p>Use <code>git mv</code> to keep history, then edit:</p>
+<pre><code>import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { LOCALE_IDS, isLocale } from "@/lib/i18n";
+import { artistProjectPath } from "@/lib/routes";
+import { client } from "@/sanity/lib/client";
+import { ARTIST_PROJECT_PATHS_QUERY } from "@/sanity/lib/queries";
+import { ProjectPage } from "@/components/artist/project/ProjectPage";
+import { loadProject } from "../load";
+import { artistProjectJsonLd, jsonLdHtml } from "@/lib/artist/jsonld";
+import { plainExcerpt } from "@/lib/artist/excerpt";
+import { artistMetadata, pick } from "../meta";
+
+type Props = { params: Promise&lt;{ lang: string; slug: string }&gt; };
+
+export const dynamicParams = false;
+export async function generateStaticParams() {
+  const slugs = await client
+    .withConfig({ useCdn: false, stega: false, perspective: "published" })
+    .fetch(ARTIST_PROJECT_PATHS_QUERY)
+    .catch(() =&gt; [] as (string | null)[]);
+  return LOCALE_IDS.flatMap((lang) =&gt; slugs.flatMap((slug) =&gt; (slug ? [{ lang, slug }] : [])));
+}
+
+export async function generateMetadata({ params }: Props): Promise&lt;Metadata&gt; {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) return {};
+  const data = await loadProject(lang, slug);
+  if (!data?.project) return {};
+  const p = data.project;
+  return artistMetadata(lang, (l) =&gt; artistProjectPath(l, slug), p.seo, {
+    title: `${p.title}${p.subTitle ? ` — ${p.subTitle}` : ""} | Milo Weiler`,
+    description: plainExcerpt(pick(p.description, lang), 160),
+    image: p.mainImage?.image?.asset?.url,
+  });
+}
+
+export default async function ArtistProjectPage({ params }: Props) {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) notFound();
+  const data = await loadProject(lang, slug);
+  if (!data?.project) notFound();
+  return (
+    &lt;&gt;
+      &lt;script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(artistProjectJsonLd(lang, slug, data.project)) }} /&gt;
+      &lt;ProjectPage project={data.project} slug={slug} slugs={(data.slugs ?? []).filter(Boolean) as string[]} /&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+
+<h3><span class="pill del">delete</span></h3>
+<ul>
+  <li><code>app/(frontend)/[lang]/artist/[category]/page.tsx</code> (the <code>[category]</code> dir is empty after the move)</li>
+  <li><code>components/artist/CategoryPage.tsx</code>, <code>components/artist/ProjectRow.tsx</code>, <code>components/artist/GalleryTitle.tsx</code>. Before deleting, confirm <code>grep -rn "GalleryTitle\|ProjectRow" components app</code> only hits these files. <code>ProjectCarousel</code>, <code>ProjectPictures</code> and <code>PictureThumb</code> stay, because the project gallery uses them.</li>
+</ul>
+
+<h3><span class="pill edit">edit</span> <code>lib/routes.ts</code></h3>
+<pre><code><span class="d">/** /nl/artist/set-photography */</span>
+<span class="d">export function artistCategoryPath(lang: Locale, category: string): string {</span>
+<span class="d">  return `${artistPath(lang)}/${category}`;</span>
+<span class="d">}</span>
+<span class="d">/** /nl/artist/set-photography/come-back */</span>
+<span class="d">export function artistProjectPath(lang: Locale, category: string, slug: string): string {</span>
+<span class="d">  return `${artistCategoryPath(lang, category)}/${slug}`;</span>
+<span class="d">}</span>
+<span class="a">/** /nl/artist/come-back */</span>
+<span class="a">export function artistProjectPath(lang: Locale, slug: string): string {</span>
+<span class="a">  return `${artistPath(lang)}/${slug}`;</span>
+<span class="a">}</span></code></pre>
+
+<h3 id="p2-redirects"><span class="pill edit">edit</span> <code>next.config.ts</code> — 308 redirects</h3>
+<p>The Next 16 docs (<code>node_modules/next/dist/docs/01-app/…/redirects.md</code>) say <code>redirects()</code> is checked before the filesystem, and <code>permanent: true</code> = 308.</p>
+<pre><code>import type { NextConfig } from "next";
+
+<span class="a">/* Old artist category URLs (pre flat-navigation). Keep in sync with lib/artist/categories.ts. */</span>
+<span class="a">const OLD_ARTIST_CATS = "set-photography|personal-work|portraits|products";</span>
+
+const nextConfig: NextConfig = {
+  images: { … unchanged … },
+<span class="a">  async redirects() {</span>
+<span class="a">    return [</span>
+<span class="a">      { source: `/:lang(nl|en|fr)/artist/:cat(${OLD_ARTIST_CATS})`, destination: "/:lang/artist", permanent: true },</span>
+<span class="a">      { source: `/:lang(nl|en|fr)/artist/:cat(${OLD_ARTIST_CATS})/:slug`, destination: "/:lang/artist/:slug", permanent: true },</span>
+<span class="a">    ];</span>
+<span class="a">  },</span>
+};</code></pre>
+<ul>
+  <li><strong>Query strings</strong> pass through, e.g. <code>?photo=3</code> deep links from the old project URLs.</li>
+  <li><strong>Collision guard:</strong> a project slug must never equal a category slug. Today none do; the Studio validation in §6 enforces it.</li>
+  <li><strong>Netlify:</strong> <code>@netlify/plugin-nextjs</code> applies next.config redirects. After the first deploy, verify with <code>curl -sI https://&lt;host&gt;/nl/artist/set-photography/talvez-ao | grep -i -E "^(HTTP|location)"</code> → <code>308</code> + <code>location: /nl/artist/talvez-ao</code>.</li>
+</ul>
+
+<!-- ================================================================ -->
+<h2 id="p3">3. Context &amp; shell</h2>
+
+<h3><span class="pill edit">edit</span> <code>components/artist/context/ArtistApp.tsx</code></h3>
+<ul>
+  <li><strong>Remove:</strong> the <code>ArtistCategoryNav</code> type; the <code>categories</code> prop/field; <code>categoryLabels</code>, <code>categoryShortLabels</code>, <code>categoryDescriptions</code>; and the <code>map()</code> helper in the <code>useMemo</code>.</li>
+  <li><strong>Header comment:</strong> example path → <code>router.push("/come-back")</code>.</li>
+  <li><strong><code>useRouter</code> shim:</strong></li>
+</ul>
+<pre><code><span class="d">  const params = useParams&lt;{ lang: Locale; category?: string; slug?: string }&gt;();</span>
+<span class="a">  const params = useParams&lt;{ lang: Locale; slug?: string }&gt;();</span>
+<span class="d">  const query = useMemo(() =&gt; ({ category: params.category, slug: params.slug }), [params.category, params.slug]);</span>
+<span class="a">  const query = useMemo(() =&gt; ({ slug: params.slug }), [params.slug]);</span>
+  …
+<span class="d">  const pathname = params.slug ? "/[category]/[slug]" : params.category ? "/[category]" : "/";</span>
+<span class="a">  const pathname = params.slug ? "/[slug]" : "/";</span></code></pre>
+<p>Run <code>grep -rn "query.category\|\[category\]" components/artist</code>; every hit must be gone.</p>
+
+<h3><span class="pill edit">edit</span> <code>ArtistShell.tsx</code>, <code>layout.tsx</code></h3>
+<pre><code><span class="c">// ArtistShell.tsx</span>
+<span class="d">export function ArtistShell({ locale, categories, businessInfo, children }: { locale: Locale; categories: ArtistCategoryNav[]; businessInfo: BusinessInfo; children: React.ReactNode }) {</span>
+<span class="a">export function ArtistShell({ locale, businessInfo, children }: { locale: Locale; businessInfo: BusinessInfo; children: React.ReactNode }) {</span>
+<span class="d">    &lt;ArtistAppProvider locale={locale} categories={categories} businessInfo={businessInfo}&gt;</span>
+<span class="a">    &lt;ArtistAppProvider locale={locale} businessInfo={businessInfo}&gt;</span>
+
+<span class="c">// layout.tsx</span>
+<span class="d">      &lt;ArtistShell locale={lang} categories={shell?.categories ?? []} businessInfo={shell?.business ?? {}}&gt;</span>
+<span class="a">      &lt;ArtistShell locale={lang} businessInfo={shell?.business ?? {}}&gt;</span></code></pre>
+
+<h3><span class="pill edit">edit</span> <code>shell/Navigation.tsx</code></h3>
+<p>Replace the dropdown group with a plain button. Remove <code>cats</code>, the <code>DropdownItem</code> component (if nothing else uses it) and the category fields from <code>useAppContext()</code>.</p>
+<pre><code><span class="d">          &lt;div className="relative group"&gt;</span>
+<span class="d">            &lt;NavButton text={t.navHome} to={targets.home} selected={pathname.startsWith(targets.home)} /&gt;</span>
+<span class="d">            &lt;div className="absolute top-full … group-hover:opacity-100 …"&gt; … {cats.map(… DropdownItem …)} … &lt;/div&gt;</span>
+<span class="d">          &lt;/div&gt;</span>
+<span class="a">          &lt;NavButton text={t.navHome} to={targets.home} selected={pathname.startsWith(targets.home)} /&gt;</span></code></pre>
+
+<h3><span class="pill edit">edit</span> <code>shell/NavigationMobile.tsx</code></h3>
+<p>Delete the "Subcategories" <code>cats.map(…)</code> block and the <code>cats</code> const. The "Artist" link underline condition changes so it also marks project pages:</p>
+<pre><code><span class="d">className={`text-xl … ${underline(pathname === targets.home)}`}</span>
+<span class="a">className={`text-xl … ${underline(pathname.startsWith(targets.home))}`}</span></code></pre>
+<p>The GSAP menu-item stagger selects <code>[data-menu-item]</code>, so fewer items needs no code change.</p>
+
+<h3><span class="pill edit">edit</span> <code>shell/Footer.tsx</code></h3>
+<pre><code><span class="d">  const { isMobile: mobile, businessInfo, categories, categoryShortLabels, href, t } = useAppContext();</span>
+<span class="a">  const { isMobile: mobile, businessInfo, href, t } = useAppContext();</span>
+  …
+<span class="d">  const portfolioItems: Item[] = categories</span>
+<span class="d">    .filter((c) =&gt; c.slug)</span>
+<span class="d">    .map((c) =&gt; ({ text: categoryShortLabels?.[c.slug!] || c.slug!, link: href(`/${c.slug}`) }));</span>
+<span class="a">  const portfolioItems: Item[] = [{ text: t.navHome, link: href("/") }];</span></code></pre>
+<p><code>t.navHome</code> is the existing "Artist" nav label. Check in <code>lib/ui-strings/artist/shell.ts</code> that it reads "Artist" in all 3 locales.</p>
+
+<!-- ================================================================ -->
+<h2 id="p4">4. Home carousel — <code>components/artist/carousel/</code></h2>
+
+<h3><span class="pill new">new</span> <code>lib/artist/excerpt.ts</code></h3>
+<pre><code>/** Plain-text excerpt of a (light-markdown) description: strips *_#&gt; and links, collapses whitespace,
+    cuts at a word boundary and appends "…". */
+export function plainExcerpt(text: string | null | undefined, max = 220): string {
+  if (!text) return "";
+  const plain = text
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") // [label](url) → label
+    .replace(/[*_#&gt;`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (plain.length &lt;= max) return plain;
+  const cut = plain.slice(0, max + 1);
+  const at = cut.lastIndexOf(" ");
+  return `${(at &gt; max * 0.6 ? cut.slice(0, at) : plain.slice(0, max)).replace(/[\s,.;:–—-]+$/, "")}…`;
+}</code></pre>
+<p>Also used by the project route metadata (§2) and the home fallback description (§7).</p>
+
+<h3 id="p4-home"><span class="pill edit">edit</span> <code>ArtistHome.tsx</code></h3>
+<pre><code>import type { ARTIST_HOME_QUERY_RESULT } from "@/sanity/types";
+import { plainExcerpt } from "@/lib/artist/excerpt";
+import CardCarousel, { type CarouselItem } from "./CardCarousel";
+
+export type HomeProject = NonNullable&lt;ARTIST_HOME_QUERY_RESULT&gt;["projects"][number];
+
+export function ArtistHome({ projects }: { projects: HomeProject[] }) {
+  const { locale, href, t } = useAppContext();
+  const mounted = useMounted();
+  const lenis = useLenis();
+  useEffect(() =&gt; { lenis?.stop(); return () =&gt; lenis?.start(); }, [lenis]);
+
+  const items = useMemo&lt;CarouselItem[]&gt;(() =&gt; {
+    const pick = (o?: { en?: string | null; fr?: string | null; nl?: string | null } | null) =&gt; o?.[locale] || o?.en || "";
+    return projects.flatMap((p) =&gt; {
+      const image = p.cover?.image;
+      if (!image?.asset || !p.slug) return [];
+      return [{
+        slug: p.slug,
+        label: p.title || p.slug,
+        kicker: p.subTitle ?? "",
+        description: plainExcerpt(pick(p.description), 220),
+        image: image as ArtistImage,
+        alt: pick(p.cover?.alt),
+        count: p.count ?? 0,
+        year: p.date ? p.date.slice(0, 4) : "",
+        href: `/${p.slug}`,
+        bgColor: image.asset.metadata?.palette?.darkMuted?.background || "#1a1a1a",
+      }];
+    });
+  }, [projects, locale]);
+
+  return (
+    &lt;main className="w-full bg-background text-foreground force-dark"&gt;
+      &lt;h1 className="sr-only"&gt;{t.homeTitle}&lt;/h1&gt;
+      &lt;nav className="sr-only" aria-label={t.homeGalleries}&gt;
+        &lt;ul&gt;
+          {items.map((it) =&gt; (
+            &lt;li key={it.slug}&gt;
+              &lt;Link href={href(it.href)}&gt;{it.label}{it.kicker ? ` (${it.kicker})` : ""}&lt;/Link&gt;
+              {it.description ? &lt;p&gt;{it.description}&lt;/p&gt; : null}
+            &lt;/li&gt;
+          ))}
+        &lt;/ul&gt;
+      &lt;/nav&gt;
+      &lt;div className="h-screen overflow-hidden"&gt;{mounted &amp;&amp; items.length &gt; 0 ? &lt;CardCarousel items={items} /&gt; : null}&lt;/div&gt;
+    &lt;/main&gt;
+  );
+}</code></pre>
+<p><code>customBgColor</code> is gone: projects have no <code>bgColor</code> field, so the palette colour always goes through <code>darkenColor</code>.</p>
+<p><code>page.tsx</code>: <code>const projects = data?.projects ?? []</code> → <code>&lt;ArtistHome projects={projects} /&gt;</code> plus the JSON-LD from §7.</p>
+
+<h3 id="p4-carousel"><span class="pill edit">edit</span> <code>CardCarousel.tsx</code></h3>
+
+<p><strong>a) Type + props rename</strong></p>
+<pre><code><span class="d">export type CarouselCategory = { slug; label; description; image; alt; projectCount; year; href; bgColor; customBgColor };</span>
+<span class="a">export type CarouselItem = {</span>
+<span class="a">  slug: string; label: string; kicker: string; description: string;</span>
+<span class="a">  image: ArtistImage; alt: string; count: number; year: string; href: string; bgColor: string;</span>
+<span class="a">};</span>
+<span class="d">export default function CardCarousel({ categories }: { categories: CarouselCategory[] }) {</span>
+<span class="d">  const { width, height, categoryShortLabels, t } = useAppContext()</span>
+<span class="a">export default function CardCarousel({ items }: { items: CarouselItem[] }) {</span>
+<span class="a">  const { width, height, t } = useAppContext()</span>
+<span class="a">  const router = useRouter() // ../context/ArtistApp shim (maps "/slug" → /lang/artist/slug)</span>
+  const TOTAL_REAL = items.length</code></pre>
+<p>Rename <code>categories</code> → <code>items</code> throughout. The <code>bgColor</code> memo becomes <code>darkenColor(items[activeIndex]?.bgColor || '#1a1a1a')</code>.</p>
+
+<p><strong>b) Initial index from <code>?p=&lt;slug&gt;</code></strong>: the back link from the project page lands on that card. The carousel only renders after mount (<code>useMounted</code>), so reading <code>window.location</code> in a lazy initializer is safe: there is no SSR mismatch and no <code>useSearchParams</code> Suspense requirement.</p>
+<pre><code><span class="a">  const [initialIndex] = useState(() =&gt; {</span>
+<span class="a">    const p = new URLSearchParams(window.location.search).get('p')</span>
+<span class="a">    const i = p ? items.findIndex((it) =&gt; it.slug === p) : -1</span>
+<span class="a">    return i &lt; 0 ? 0 : i</span>
+<span class="a">  })</span>
+<span class="d">  const [activeIndex, setActiveIndex] = useState(0)</span>
+<span class="d">  const [frontCardIndex, setFrontCardIndex] = useState(0)</span>
+<span class="a">  const [activeIndex, setActiveIndex] = useState(initialIndex)</span>
+<span class="a">  const [frontCardIndex, setFrontCardIndex] = useState(initialIndex)</span>
+  …
+<span class="d">  const scrollValue = useRef(0)</span>
+<span class="d">  const currentValue = useRef(0)</span>
+<span class="d">  const cardIndex = useRef(0)</span>
+<span class="a">  const scrollValue = useRef(initialIndex * Z_DISTANCE)</span>
+<span class="a">  const currentValue = useRef(initialIndex * Z_DISTANCE)</span>
+<span class="a">  const cardIndex = useRef(initialIndex)</span>
+<span class="d">  const lastIdx = useRef({ active: 0, front: 0 })</span>
+<span class="a">  const lastIdx = useRef({ active: initialIndex, front: initialIndex })</span>
+
+<span class="a">  // Drop ?p= from the address bar once applied (canonical URL stays clean; refresh starts at card 1).</span>
+<span class="a">  useEffect(() =&gt; {</span>
+<span class="a">    if (!window.location.search.includes('p=')) return</span>
+<span class="a">    const u = new URL(window.location.href); u.searchParams.delete('p')</span>
+<span class="a">    window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash)</span>
+<span class="a">  }, [])</span></code></pre>
+<p>The initial-reveal <code>useGSAP</code> already uses <code>cardIndex.current * Z_DISTANCE</code>, so the stagger starts from the right card without changes. Next 16 supports <code>window.history.replaceState</code> in the App Router (it syncs with the router).</p>
+
+<p><strong>c) Duplicate only for small N</strong></p>
+<pre><code><span class="d">  const duplicated = useMemo(() =&gt; [...categories, ...categories], [categories])</span>
+<span class="a">  // The wrap-around needs enough cards to fill the depth stack; 21 projects don't need copies.</span>
+<span class="a">  const MIN_LOOP = 6</span>
+<span class="a">  const duplicated = useMemo(</span>
+<span class="a">    () =&gt; (items.length &gt;= MIN_LOOP ? items : Array.from({ length: Math.ceil(MIN_LOOP / items.length) }, () =&gt; items).flat()),</span>
+<span class="a">    [items]</span>
+<span class="a">  )</span></code></pre>
+
+<p><strong>d) Back-fade over a fixed depth</strong>: with 21 cards, <code>halfTotal</code> = 10.5 cards, which keeps ~10 cards visible behind the front one. Fade over a fixed number of cards instead, and apply it in both the ticker and the initial reveal:</p>
+<pre><code><span class="a">const BACK_VISIBLE = 6 // cards visible behind the front before fully faded (tune visually: 4–7)</span>
+  …
+<span class="d">          const backDepth = Math.abs(wrappedZ) / halfTotal</span>
+<span class="d">          opacity = Math.max(0, 1 - backDepth * 0.8)</span>
+<span class="a">          const backDepth = Math.min(1, Math.abs(wrappedZ) / Math.min(halfTotal, BACK_VISIBLE * Z_DISTANCE))</span>
+<span class="a">          opacity = Math.max(0, 1 - backDepth)</span></code></pre>
+<p>Extract the opacity formula to one <code>cardOpacity(wrappedZ, halfTotal)</code> function used by both places, so the two can't drift.</p>
+
+<p><strong>e) Image windowing</strong> (perf): today every card mounts a full <code>SanityImage</code> (<code>sizes 80vw</code>). With 21 cards that means 21 large downloads on first load. Mount the real image only for cards within ±3 of the front, plus any card that has already been seen (no re-decode flicker when scrolling back). The other cards show the lqip.</p>
+<pre><code><span class="a">const IMAGE_WINDOW = 3</span>
+<span class="a">const ringDist = (a: number, b: number, n: number) =&gt; { const d = Math.abs(a - b) % n; return Math.min(d, n - d) }</span>
+
+<span class="a">  const [seen, setSeen] = useState&lt;Set&lt;number&gt;&gt;(() =&gt; new Set())</span>
+<span class="a">  useEffect(() =&gt; {</span>
+<span class="a">    setSeen((prev) =&gt; {</span>
+<span class="a">      let changed = false; const next = new Set(prev)</span>
+<span class="a">      for (let i = 0; i &lt; totalCards; i++) if (ringDist(i, frontCardIndex, totalCards) &lt;= IMAGE_WINDOW &amp;&amp; !next.has(i)) { next.add(i); changed = true }</span>
+<span class="a">      return changed ? next : prev</span>
+<span class="a">    })</span>
+<span class="a">  }, [frontCardIndex, totalCards])</span>
+  …
+          {duplicated.map((it, i) =&gt; (
+            &lt;CarouselCard
+              key={`${it.slug}-${i}`}
+              …
+<span class="a">              kicker={it.kicker}</span>
+<span class="d">              projectCount={cat.projectCount}</span>
+<span class="a">              count={it.count}</span>
+<span class="a">              mountImage={seen.has(i) || ringDist(i, frontCardIndex, totalCards) &lt;= IMAGE_WINDOW}</span>
+<span class="a">              eager={i === initialIndex}</span>
+            /&gt;
+          ))}</code></pre>
+
+<p><strong>f) Far jumps from the rail</strong>: <code>goToIndex</code> is already shortest-path, but a jump of ±10 animates through 10 cards. Above 3 steps, teleport to one card before the target, then animate the last step:</p>
+<pre><code>  const goToIndex = useCallback((targetIndex: number) =&gt; {
+    const current = ((cardIndex.current % TOTAL_REAL) + TOTAL_REAL) % TOTAL_REAL
+    let delta = targetIndex - current
+    if (delta &gt; TOTAL_REAL / 2) delta -= TOTAL_REAL
+    else if (delta &lt; -TOTAL_REAL / 2) delta += TOTAL_REAL
+<span class="a">    if (Math.abs(delta) &gt; 3 &amp;&amp; !isAnimating.current) {</span>
+<span class="a">      const pre = delta - Math.sign(delta) // land one card short, instantly</span>
+<span class="a">      cardIndex.current += pre</span>
+<span class="a">      currentValue.current += pre * Z_DISTANCE</span>
+<span class="a">      scrollValue.current = cardIndex.current * Z_DISTANCE</span>
+<span class="a">      delta = Math.sign(delta)</span>
+<span class="a">    }</span>
+    scrollBy(delta)
+  }, [scrollBy, TOTAL_REAL])</code></pre>
+<p>Positions are wrapped modulo <code>totalZDistance</code>, so shifting <code>currentValue</code> keeps the ring consistent. The rail reads <code>currentValue</code> per frame, so it follows too.</p>
+
+<p><strong>g) Keyboard</strong> (21 cards make wheel-only navigation painful):</p>
+<pre><code><span class="a">  const activeRef = useRef(initialIndex)</span>
+<span class="a">  useEffect(() =&gt; { activeRef.current = activeIndex }, [activeIndex])</span>
+<span class="a">  useEffect(() =&gt; {</span>
+<span class="a">    const onKey = (e: KeyboardEvent) =&gt; {</span>
+<span class="a">      if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return</span>
+<span class="a">      const tag = (e.target as HTMLElement)?.tagName</span>
+<span class="a">      if (tag === 'INPUT' || tag === 'TEXTAREA') return</span>
+<span class="a">      if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); scrollBy(1) }</span>
+<span class="a">      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); scrollBy(-1) }</span>
+<span class="a">      else if (e.key === 'Enter' &amp;&amp; (e.target === document.body || (e.target as HTMLElement)?.closest?.('[data-transition="carousel-wrapper"]'))) {</span>
+<span class="a">        const it = items[activeRef.current]; if (it) router.push(it.href)</span>
+<span class="a">      }</span>
+<span class="a">    }</span>
+<span class="a">    window.addEventListener('keydown', onKey)</span>
+<span class="a">    return () =&gt; window.removeEventListener('keydown', onKey)</span>
+<span class="a">  }, [scrollBy, items, router])</span></code></pre>
+<p>Enter is limited to body or carousel focus, so Enter on a focused rail button or nav link keeps its own behaviour.</p>
+
+<p><strong>h) Rail labels</strong>: these are project titles now, so short labels no longer exist. Desktop truncates via CSS (see the rail below) instead of switching label sets:</p>
+<pre><code><span class="d">  const longestFullPx = useMemo(…)</span>
+<span class="d">  const useShortLabels = isMobileWheel || cardLeft - RAIL_GAP &lt; longestFullPx</span>
+  const wheelLabels = useMemo(
+<span class="d">    () =&gt; categories.map((c, i) =&gt; { const base = useShortLabels ? (categoryShortLabels?.[c.slug] || c.label) : c.label; … }),</span>
+<span class="a">    () =&gt; items.map((it, i) =&gt; ((width ?? 0) &gt; 1180 ? `${it.label} | ${String(i + 1).padStart(2, '0')}` : it.label)),</span>
+<span class="a">    [items, width]</span>
+  )</code></pre>
+<p>Remove <code>DESKTOP_LABEL_CHAR_PX</code> and <code>RAIL_GAP</code> from this file if they're now unused.</p>
+
+<h3 id="p4-card"><span class="pill edit">edit</span> <code>CarouselCard.tsx</code></h3>
+<pre><code>type Props = {
+  label: string;
+<span class="a">  kicker?: string;</span>
+  description?: string;
+  image: ArtistImage;
+  alt?: string;
+<span class="d">  projectCount: number;</span>
+<span class="a">  count: number;</span>
+<span class="a">  mountImage: boolean;</span>
+<span class="a">  eager?: boolean;</span>
+  …
+};</code></pre>
+<p><strong>Image:</strong> lqip placeholder until it's in the window.</p>
+<pre><code>        &lt;div className="absolute inset-0 rounded-xs md:rounded-md overflow-hidden …"&gt;
+<span class="a">          {mountImage ? (</span>
+            &lt;SanityImage image={image} fill blur sizes="(max-width: 768px) 90vw, 80vw" alt={alt || label} containerClass="rounded-none"
+<span class="a">              {...(eager ? { loading: 'eager' as const } : {})} /&gt;</span>
+<span class="a">          ) : (</span>
+<span class="a">            &lt;div aria-hidden className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: image.asset?.metadata?.lqip ? `url(${image.asset.metadata.lqip})` : undefined }} /&gt;</span>
+<span class="a">          )}</span>
+        &lt;/div&gt;</code></pre>
+<div class="note">Check whether <code>SanityImage</code> (<code>components/artist/SanityImage.tsx:17</code> Props) forwards <code>loading</code> / <code>priority</code> to <code>next/image</code>. If it doesn't, add an optional <code>priority?: boolean</code> prop passed straight through, and use that for the first card.</div>
+
+<p><strong>Meta row:</strong> photo count instead of project count.</p>
+<pre><code>            &lt;span className="font-mono text-xs md:text-sm text-foreground"&gt;
+<span class="d">              {projectCount} {projectCount === 1 ? t.homeProjectOne : t.homeProjectOther}</span>
+<span class="a">              {count} {count === 1 ? t.homePhotoOne : t.homePhotoOther}</span>
+            &lt;/span&gt;</code></pre>
+
+<p><strong>Kicker:</strong> the discipline, above the title in the bottom-right block. It reveals with the title.</p>
+<pre><code><span class="d">          &lt;div className="flex justify-between items-end "&gt;</span>
+<span class="d">            &lt;span …&gt;{year}&lt;/span&gt;</span>
+<span class="d">            &lt;h2 …&gt;…&lt;/h2&gt;</span>
+<span class="a">          &lt;div className="flex justify-between items-end gap-4"&gt;</span>
+<span class="a">            &lt;span className="font-mono text-xs md:text-sm text-foreground shrink-0"&gt;{year}&lt;/span&gt;</span>
+<span class="a">            &lt;div className="flex flex-col items-end min-w-0"&gt;</span>
+<span class="a">              {kicker ? (</span>
+<span class="a">                &lt;span className="font-mono text-[11px] md:text-xs uppercase tracking-wider text-foreground/80 mb-1 md:-mb-2"</span>
+<span class="a">                  style={{ opacity: showTitle ? 1 : 0, transition: showTitle ? 'opacity 0.4s ease-out 0.05s' : 'opacity 0.15s ease' }}&gt;</span>
+<span class="a">                  {kicker}</span>
+<span class="a">                &lt;/span&gt;</span>
+<span class="a">              ) : null}</span>
+<span class="a">              &lt;h2 …unchanged word-reveal…&gt;…&lt;/h2&gt;</span>
+<span class="a">            &lt;/div&gt;</span>
+          &lt;/div&gt;</code></pre>
+<p><strong>Long titles</strong> (e.g. "What Remains the Dernière"): the word-reveal already wraps (<code>flex-wrap justify-end</code>). On mobile, check that 22px wraps to ≤ 2 lines. If not, use <code>text-[20px]</code> for titles over 22 characters.</p>
+<p><strong>Click:</strong> <code>router.push(href)</code> is unchanged; <code>href</code> is now <code>/&lt;slug&gt;</code> → <code>/nl/artist/&lt;slug&gt;</code>. Optionally add <code>router.prefetch</code> for the front card on <code>isFront</code> (the shim exposes <code>prefetch</code>): <code>useEffect(() =&gt; { if (isFront) router.prefetch(href) }, [isFront])</code>. The shim's prefetch doesn't map the path, so wrap it with <code>href()</code> from context.</p>
+
+<h3 id="p4-rail"><span class="pill move">rename</span> <code>CategoryList.tsx</code> → <code>CarouselRail.tsx</code></h3>
+<ul>
+  <li><strong>Props:</strong> <code>categories</code> → <code>labels</code>, <code>onCategoryClick</code> → <code>onSelect</code>. The component name becomes <code>CarouselRail</code>, and the <code>data-transition="category-list"</code> attribute becomes <code>"rail"</code> (update the selector in CardCarousel's initial-reveal <code>q('category-list')</code>).</li>
+  <li><strong>Exports</strong> <code>M</code> and <code>MOBILE_CARD_UP_SHIFT_VH</code> are unchanged; update the import in CardCarousel.</li>
+  <li><strong>Desktop truncation</strong> (instead of short labels):
+<pre><code><span class="d">              className={isMobile ? 'font-mono text-foreground' : 'font-mono text-foreground text-xs md:text-sm whitespace-nowrap'}</span>
+<span class="a">              className={isMobile ? 'font-mono text-foreground' : 'block font-mono text-foreground text-xs md:text-sm whitespace-nowrap overflow-hidden text-ellipsis'}</span>
+<span class="a">              style={isMobile ? {…unchanged…} : { maxWidth: `${Math.max(80, cardLeft - 30)}px` }}</span></code></pre></li>
+  <li><strong>Accessibility:</strong> <code>&lt;button title={label}&gt;</code> so truncated titles stay readable on hover.</li>
+  <li><strong><code>WINDOW = 2.5</code> culling</strong> keeps it at ≤ 6 visible labels with 21 items; no perf change.</li>
+</ul>
+
+<h3><span class="pill edit">edit</span> <code>AsciiMarkers.tsx</code></h3>
+<p>21 <code>*</code> fit on desktop; on narrow phones they crowd the counter. Hide the stars under 400px and keep the counter (<code>07 / 21</code>):</p>
+<pre><code><span class="d">          &lt;span key={i} className={`font-mono text-xs leading-none text-foreground/25 ${activeIndex == i ? "opacity-0" : ""}`}&gt;</span>
+<span class="a">          &lt;span key={i} className={`${total &gt; 12 ? "hidden min-[400px]:inline" : ""} font-mono text-xs leading-none text-foreground/25 ${activeIndex == i ? "opacity-0" : ""}`}&gt;</span></code></pre>
+<p>When the stars are hidden, the counter is positioned by percentage of the bar, so it still slides. Check visually.</p>
+
+<h3><span class="pill edit">edit</span> <code>lib/ui-strings/artist/home.ts</code></h3>
+<table>
+<tr><th>key</th><th>en</th><th>nl</th><th>fr</th></tr>
+<tr><td><code>homeGalleries</code> (sr-only nav label)</td><td>Projects</td><td>Projecten</td><td>Projets</td></tr>
+<tr><td><code>homePhotoOne</code> <span class="pill new">new</span></td><td>photo</td><td>foto</td><td>photo</td></tr>
+<tr><td><code>homePhotoOther</code> <span class="pill new">new</span></td><td>photos</td><td>foto's</td><td>photos</td></tr>
+<tr><td><code>homeProjectOne/Other</code></td><td colspan="3">remove if <code>grep -rn homeProject components</code> is empty afterwards</td></tr>
+<tr><td><code>listBy</code></td><td colspan="3">only used by ProjectRow → remove</td></tr>
+</table>
+<p>Also check <code>lib/ui-strings/artist/project.ts</code> for <code>projectBack</code>: "Back to gallery" → "All projects" / "Alle projecten" / "Tous les projets".</p>
+
+<!-- ================================================================ -->
+<h2 id="p5">5. Project page — <code>components/artist/project/</code></h2>
+<h3><span class="pill edit">edit</span> <code>ProjectPage.tsx</code></h3>
+<pre><code><span class="d">export function ProjectPage({ project, slug, slugs, category }: { project: ArtistProject; slug: string; slugs: string[]; category: string }) {</span>
+<span class="a">export function ProjectPage({ project, slug, slugs }: { project: ArtistProject; slug: string; slugs: string[] }) {</span>
+<span class="c">  // same for ProjectBody; drop category from &lt;ProjectHeader … /&gt;</span></code></pre>
+<p>Prev/next logic is unchanged: <code>slugs</code> is now all projects, date desc, wrapping at the ends.</p>
+
+<h3><span class="pill edit">edit</span> <code>ProjectHeader.tsx</code></h3>
+<pre><code><span class="d">  category: string;</span>
+  …
+<span class="d">href={href(`/${category}`)}</span>
+<span class="a">href={href(`/?p=${encodeURIComponent(slug)}`)}</span>
+<span class="d">href={href(`/${category}/${prevSlug}`)}</span>
+<span class="a">href={href(`/${prevSlug}`)}</span>
+<span class="d">href={href(`/${category}/${nextSlug}`)}</span>
+<span class="a">href={href(`/${nextSlug}`)}</span></code></pre>
+<p>Add a <code>slug</code> prop (the current project). <code>href("/?p=x")</code> → the <code>href()</code> helper prefixes <code>base</code> for any path starting with "/", giving <code>/nl/artist/?p=x</code>. That trailing slash before the query is a problem, so special-case it in <code>ArtistApp.href</code>:</p>
+<pre><code><span class="d">      href: (p: string) =&gt; (p === "/" || p === "" ? base : p.startsWith("/") ? `${base}${p}` : p),</span>
+<span class="a">      href: (p: string) =&gt; (p === "/" || p === "" ? base : p.startsWith("/?") ? `${base}${p.slice(1)}` : p.startsWith("/") ? `${base}${p}` : p),</span></code></pre>
+
+<!-- ================================================================ -->
+<h2 id="p6">6. Studio — <code>sanity/</code></h2>
+<p>This is the embedded Studio of <em>this</em> repo. The old studio <code>erjr84ua</code> is not touched.</p>
+
+<h3><span class="pill edit">edit</span> <code>schemaTypes/documents/artistPageType.ts</code></h3>
+<pre><code>  fields: [
+<span class="a">    defineField({</span>
+<span class="a">      name: "cover",</span>
+<span class="a">      title: "Foto op het keuzescherm",</span>
+<span class="a">      description: "De foto van het Artist-paneel op de startpagina (/nl). Leeg = de cover van het nieuwste project.",</span>
+<span class="a">      type: "reference",</span>
+<span class="a">      to: [{ type: "photo" }],</span>
+<span class="a">    }),</span>
+    defineField({ name: "seo", title: "Google &amp; delen", type: "seo" }),
+  ],</code></pre>
+<p><code>components: { input: ArtistOverviewInput }</code> wraps the default inputs. Check that the new field renders above or below the overview, and if it uses <code>props.renderDefault</code>, nothing changes. Optional one-time data step: set <code>artistPage.cover</code> to the current <code>artistCategory-bts.cover</code> ref so the selection screen image doesn't change. Use a tmp script (<code>set -a; . ./.env.local; set +a; npx tsx scripts/x.tmp.ts</code>), run it, then delete it:</p>
+<pre><code>const c = await client.fetch(`*[_id == "artistCategory-bts"][0].cover._ref`);
+if (c) await client.patch("artistPage").setIfMissing({ cover: { _type: "reference", _ref: c } }).commit();</code></pre>
+
+<h3><span class="pill edit">edit</span> <code>sanity/structure.ts</code> (artist desk, ~line 77–120)</h3>
+<ul>
+  <li>Remove the <code>artistCategories</code> list item ("Categorieën"). The docs stay in the dataset and remain reachable through search.</li>
+  <li>"Projecten": replace the per-category sub-lists with a single ordered list:
+<pre><code>      S.listItem()
+        .id("artistProjects")
+        .title("Projecten")
+        .icon(ProjectsIcon)
+<span class="a">        .child(S.documentTypeList("artistProject").title("Projecten (nieuwste eerst)").defaultOrdering([{ field: "date", direction: "desc" }])),</span></code></pre></li>
+  <li>The <code>artistProject-cat</code> initial-value template: keep it, defaulting <code>categories</code> to <code>["bts"]</code> so the required field is pre-filled. Find its definition with <code>grep -rn "artistProject-cat" sanity</code>.</li>
+  <li>The <code>ARTIST_CATEGORIES</code> import stays only if still used.</li>
+</ul>
+
+<h3><span class="pill edit">edit</span> <code>schemaTypes/documents/artistProjectType.ts</code></h3>
+<pre><code>    defineField({
+      name: "slug",
+      title: "Adres van de projectpagina",
+<span class="d">      description: "Komt in de link: /artist/&lt;categorie&gt;/&lt;dit-stuk&gt;.",</span>
+<span class="a">      description: "Komt in de link: /artist/&lt;dit-stuk&gt;.",</span>
+      type: "slug",
+      options: { source: "title", maxLength: 80, slugify: (input: string) =&gt; slugify(input) },
+<span class="d">      validation: (r) =&gt; r.required(),</span>
+<span class="a">      validation: (r) =&gt;</span>
+<span class="a">        r.required().custom((v) =&gt;</span>
+<span class="a">          ["set-photography", "personal-work", "portraits", "products"].includes(v?.current ?? "")</span>
+<span class="a">            ? "Dit adres is gereserveerd (oude categorie-link). Kies een ander."</span>
+<span class="a">            : true,</span>
+<span class="a">        ),</span>
+    }),
+    defineField({
+      name: "categories",
+      title: "Categorie",
+<span class="a">      description: "Niet meer gebruikt voor de navigatie van de website; enkel als label.",</span>
+      …
+    }),</code></pre>
+<p>The reserved list should come from one shared constant, exported from <code>lib/artist/categories.ts</code> as <code>OLD_CATEGORY_SLUGS</code>, so <code>next.config.ts</code> and the schema can't drift (next.config can import from <code>./lib/…</code>).</p>
+<p>Cover field description "Op de lijst van de categorie en bovenaan de projectpagina." → "Op de kaart in de carrousel en bovenaan de projectpagina."</p>
+
+<h3>Optional (not default): manual order</h3>
+<p>Only if Milo wants a non-chronological lead project. Options: a <code>pinned: boolean</code> field and <code>|order(coalesce(pinned,false) desc, date desc)</code> in home + project slugs queries (cheapest), or <code>@sanity/orderable-document-list</code> with an <code>orderRank</code> field (drag &amp; drop; one more dependency).</p>
+
+<!-- ================================================================ -->
+<h2 id="p7">7. SEO</h2>
+
+<h3><span class="pill edit">edit</span> <code>lib/artist/jsonld.ts</code></h3>
+<pre><code><span class="d">import { artistCategoryPath, artistPath, artistProjectPath, entryPath } from "@/lib/routes";</span>
+<span class="a">import { artistPath, artistProjectPath, entryPath } from "@/lib/routes";</span>
+
+<span class="d">export function artistHomeJsonLd(lang: Locale, categories: { slug: string | null; name: L }[]) {</span>
+<span class="a">export function artistHomeJsonLd(lang: Locale, projects: { slug: string | null; title: string | null }[]) {</span>
+  return graph(website(lang), person(lang), {
+    "@type": "CollectionPage",
+    url: url(artistPath(lang)),
+    name: "Milo Weiler — Artist",
+    inLanguage: lang,
+    isPartOf: { "@id": WEBSITE_ID },
+<span class="d">    hasPart: categories.flatMap(…artistCategoryPath…),</span>
+<span class="a">    author: { "@id": ARTIST_PERSON_ID },</span>
+<span class="a">    mainEntity: {</span>
+<span class="a">      "@type": "ItemList",</span>
+<span class="a">      itemListElement: projects.flatMap((p, i) =&gt;</span>
+<span class="a">        p.slug ? [{ "@type": "ListItem" as const, position: i + 1, name: p.title ?? "", url: url(artistProjectPath(lang, p.slug)) }] : [],</span>
+<span class="a">      ),</span>
+<span class="a">    },</span>
+  });
+}
+
+<span class="d">export function artistCollectionJsonLd(…) { … }   // delete</span>
+
+export function artistProjectJsonLd(
+  lang: Locale,
+<span class="d">  category: string,</span>
+<span class="d">  categoryName: string,</span>
+  slug: string,
+  p: { … },
+) {
+<span class="d">  const pageUrl = url(artistProjectPath(lang, category, slug));</span>
+<span class="a">  const pageUrl = url(artistProjectPath(lang, slug));</span>
+  …
+<span class="d">    breadcrumb(lang, [</span>
+<span class="d">      { name: categoryName, path: artistCategoryPath(lang, category) },</span>
+<span class="d">      { name: title, path: artistProjectPath(lang, category, slug) },</span>
+<span class="d">    ]),</span>
+<span class="a">    breadcrumb(lang, [{ name: title, path: artistProjectPath(lang, slug) }]),</span></code></pre>
+<p>The resulting breadcrumb is Home › Artist › &lt;Project&gt;.</p>
+
+<h3><span class="pill edit">edit</span> <code>app/(frontend)/[lang]/artist/page.tsx</code></h3>
+<pre><code>  const data = await loadHome(lang);
+<span class="d">  const first = data?.categories?.[0];</span>
+<span class="a">  const first = data?.projects?.[0];</span>
+  return artistMetadata(lang, artistPath, data?.seo, {
+    title: "Milo Weiler — Photographer",
+<span class="d">    description: pick(first?.description, lang),</span>
+<span class="a">    description: plainExcerpt(pick(first?.description, lang), 160),</span>
+    image: first?.cover?.image?.asset?.url,
+  });
+  …
+<span class="d">      &lt;script … artistHomeJsonLd(lang, categories) … /&gt;</span>
+<span class="d">      &lt;ArtistHome categories={categories} /&gt;</span>
+<span class="a">      &lt;script … artistHomeJsonLd(lang, projects) … /&gt;</span>
+<span class="a">      &lt;ArtistHome projects={projects} /&gt;</span></code></pre>
+<div class="note">The <code>artistPage.seo</code> description is the real fix; a project excerpt is a weak home description. After deploy, ask Milo to fill "Google &amp; delen" on Artist website → Overzicht. The old category descriptions (<code>artistCategory.description</code>) are a good source to copy from.</div>
+
+<h3><span class="pill edit">edit</span> <code>app/sitemap.ts</code></h3>
+<pre><code><span class="d">import { artistCategoryByKey } from "@/lib/artist/categories";</span>
+  …
+  const artistPaths = [
+    { path: "/artist" },
+<span class="d">    ...(artist?.categories ?? []).flatMap(…),</span>
+    ...(artist?.projects ?? []).flatMap((p) =&gt; {
+<span class="d">      const cat = artistCategoryByKey(p.cat ?? "");</span>
+<span class="d">      if (!cat || !p.slug) return [];</span>
+<span class="a">      if (!p.slug) return [];</span>
+      const images = …unchanged…;
+<span class="d">      return [{ path: `/artist/${cat.slug}/${p.slug}`, images, lastModified: p._updatedAt }];</span>
+<span class="a">      return [{ path: `/artist/${p.slug}`, images, lastModified: p._updatedAt }];</span>
+    }),
+  ];
+  …
+<span class="d">    priority: path === "/artist" ? 1 : path.split("/").length &lt;= 3 ? 0.8 : 0.6,</span>
+<span class="a">    priority: path === "/artist" ? 1 : 0.7,</span></code></pre>
+<p>The result: 22 artist entries (1 home + 21 projects), each with nl/en/fr alternates. That's down from 24, and the 2 category URLs are gone.</p>
+<p>Canonicals and hreflang come from <code>artistMetadata</code>, unchanged; the path fn is now <code>(l) =&gt; artistProjectPath(l, slug)</code>.</p>
+
+<!-- ================================================================ -->
+<h2 id="p8">8. Tests</h2>
+
+<h3><span class="pill new">new</span> <code>lib/artist/excerpt.test.ts</code> (Vitest)</h3>
+<pre><code>import { describe, expect, it } from "vitest";
+import { plainExcerpt } from "./excerpt";
+
+describe("plainExcerpt", () =&gt; {
+  it("empty", () =&gt; { expect(plainExcerpt(null)).toBe(""); expect(plainExcerpt("")).toBe(""); });
+  it("strips markdown + links", () =&gt; { expect(plainExcerpt("**Bold** _it_ [site](https://x.be) &gt; q")).toBe("Bold it site q"); });
+  it("short text untouched", () =&gt; { expect(plainExcerpt("Hello world", 50)).toBe("Hello world"); });
+  it("cuts at word boundary + ellipsis", () =&gt; {
+    const r = plainExcerpt("one two three four five six", 12);
+    expect(r).toBe("one two…"); expect(r.length).toBeLessThanOrEqual(13);
+  });
+  it("collapses whitespace", () =&gt; { expect(plainExcerpt("a\n\n  b")).toBe("a b"); });
+});</code></pre>
+
+<h3><span class="pill edit">edit</span> <code>e2e/artist.spec.ts</code> — rewrite the navigation tests</h3>
+<pre><code>import { expect, test, type Page } from "@playwright/test";
+
+const errorsOf = (page: Page) =&gt; { … unchanged … };
+const srLinks = (page: Page, lang: string) =&gt; page.locator(`main nav.sr-only a[href^="/${lang}/artist/"]`);
+
+for (const lang of ["nl", "en", "fr"] as const) {
+  test(`${lang}: home lists every project, front card opens the project`, async ({ page }) =&gt; {
+    const errs = errorsOf(page);
+    await page.goto(`/${lang}/artist`);
+    await expect(page.locator("h1")).toHaveCount(1);
+    const links = srLinks(page, lang);
+    expect(await links.count()).toBeGreaterThanOrEqual(15); // 21 today; don't pin the exact number
+    const firstHref = await links.first().getAttribute("href");
+    await page.waitForTimeout(1200); // initial reveal
+    await page.locator('[data-transition="front-card"] a').click();
+    await expect(page).toHaveURL(new RegExp(`${firstHref}$`));
+    await expect(page.locator("h1")).toBeVisible();
+    expect(errs).toEqual([]);
+  });
+}
+
+test("carousel: wheel + keys move one card; rail jumps", async ({ page, isMobile }) =&gt; {
+  test.skip(isMobile, "wheel/keys are desktop");
+  await page.goto("/en/artist");
+  await page.waitForTimeout(1200);
+  const active = () =&gt; page.locator('[data-transition="rail"] button[aria-current="true"]').textContent();
+  const a0 = await active();
+  await page.mouse.move(700, 450); await page.mouse.wheel(0, 120); await page.waitForTimeout(1000);
+  const a1 = await active(); expect(a1).not.toBe(a0);
+  await page.keyboard.press("ArrowUp"); await page.waitForTimeout(1000);
+  expect(await active()).toBe(a0);
+  // far jump via rail: click the label 2 below the focal (visible within WINDOW)
+  const target = page.locator('[data-transition="rail"] button').nth(2);
+  const label = await target.textContent();
+  await target.click(); await page.waitForTimeout(1200);
+  expect(await active()).toBe(label);
+});
+
+test("back link reopens the carousel on that project (?p=)", async ({ page }) =&gt; {
+  await page.goto("/en/artist");
+  const href = (await srLinks(page, "en").nth(4).getAttribute("href"))!;
+  await page.goto(href);
+  await page.getByRole("link", { name: /all projects/i }).first().click();
+  await expect(page).toHaveURL(/\/en\/artist$/); // ?p= stripped after apply
+  await page.waitForTimeout(1200);
+  const slug = href.split("/").pop()!;
+  await page.locator('[data-transition="front-card"] a').click();
+  await expect(page).toHaveURL(new RegExp(`/en/artist/${slug}$`));
+});
+
+test("prev/next walk all projects (across old categories)", async ({ page, isMobile }) =&gt; {
+  test.skip(isMobile, "prev/next hidden &lt; md");
+  await page.goto("/en/artist");
+  const hrefs = await srLinks(page, "en").evaluateAll((as) =&gt; as.map((a) =&gt; a.getAttribute("href")));
+  await page.goto(hrefs[0]!);
+  await page.getByRole("link", { name: /next/i }).first().click();
+  await expect(page).toHaveURL(new RegExp(`${hrefs[1]}$`));
+  await page.goto(hrefs[0]!);
+  await page.getByRole("link", { name: /prev/i }).first().click();
+  await expect(page).toHaveURL(new RegExp(`${hrefs.at(-1)}$`)); // wraps
+});
+
+test("308 from old category URLs", async ({ request }) =&gt; {
+  for (const [from, to] of [
+    ["/nl/artist/set-photography", "/nl/artist"],
+    ["/en/artist/personal-work", "/en/artist"],
+    ["/nl/artist/set-photography/talvez-ao", "/nl/artist/talvez-ao"],
+    ["/fr/artist/personal-work/platonic-twins?photo=2", "/fr/artist/platonic-twins?photo=2"],
+  ]) {
+    const r = await request.get(from, { maxRedirects: 0 });
+    expect(r.status(), from).toBe(308);
+    expect(r.headers()["location"], from).toBe(to);
+  }
+});
+
+test("sitemap: no category URLs, every artist URL is 200", async ({ request }) =&gt; {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  expect(xml).not.toMatch(/\/artist\/(set-photography|personal-work)(\/|&lt;)/);
+  const locs = [...xml.matchAll(/&lt;loc&gt;([^&lt;]*\/nl\/artist[^&lt;]*)&lt;\/loc&gt;/g)].map((m) =&gt; new URL(m[1]).pathname);
+  expect(locs.length).toBeGreaterThanOrEqual(16);
+  for (const p of locs) expect((await request.get(p)).status(), p).toBe(200);
+});
+
+test("lightbox: deep link, Escape, Back closes, arrows move one photo", async ({ page, isMobile }) =&gt; {
+<span class="d">  await page.goto("/en/artist/set-photography/talvez-ao?photo=3");</span>
+<span class="a">  await page.goto("/en/artist/talvez-ao?photo=3");</span>
+  … rest unchanged …
+});
+
+<span class="c">// "dark mode persists" + "no style leak": /en/artist/set-photography → /en/artist/talvez-ao</span>
+
+test("metadata: canonical, hreflang, JSON-LD", async ({ page }) =&gt; {
+<span class="a">  await page.goto("/fr/artist/platonic-twins");</span>
+<span class="a">  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/artist\/platonic-twins$/);</span>
+<span class="a">  await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute("href", /\/nl\/artist\/platonic-twins$/);</span>
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent())!);
+  expect(ld["@graph"][0]["@type"]).toBe("CreativeWork");
+<span class="a">  const crumbs = ld["@graph"].find((n: { "@type": string }) =&gt; n["@type"] === "BreadcrumbList").itemListElement;</span>
+<span class="a">  expect(crumbs).toHaveLength(3); // Home › Artist › Project</span>
+});
+
+<span class="a">test("perf: ≤ 7 large card images on first home load", async ({ page }) =&gt; {</span>
+<span class="a">  const big: string[] = [];</span>
+<span class="a">  page.on("request", (r) =&gt; { const u = r.url(); const w = Number(new URL(u).searchParams.get("w")); if (u.includes("cdn.sanity.io/images") &amp;&amp; w &gt;= 1000) big.push(u); });</span>
+<span class="a">  await page.goto("/en/artist"); await page.waitForTimeout(2500);</span>
+<span class="a">  expect(big.length).toBeLessThanOrEqual(7);</span>
+<span class="a">});</span></code></pre>
+<p>The perf test depends on the loader's <code>w</code> param (<code>lib/sanity-image-loader.ts</code>). Check the param name before relying on it.</p>
+
+<!-- ================================================================ -->
+<h2 id="verify">Verification checklist</h2>
+<ul class="check">
+  <li><code>npm run typegen</code> → no type errors; <code>git diff sanity/types.ts</code> shows <code>ARTIST_CATEGORY_QUERY_RESULT</code> removed</li>
+  <li><code>npm run lint &amp;&amp; npx tsc --noEmit &amp;&amp; npm test</code> (36 migration tests + zoomMath + excerpt)</li>
+  <li><code>npm run build</code> → route list shows <code>/[lang]/artist/[slug]</code> with 63 paths (21 × 3) and no <code>[category]</code></li>
+  <li><code>npm run e2e</code> (Playwright, <code>--trace off</code>) on desktop 1440 + phone projects</li>
+  <li><strong>Playwright screenshots</strong> for review (playwright-cli skill): home card 1, card 7 (via rail), mobile home, project page header with "All projects", <code>/nl</code> selection screen (the Artist panel image is unchanged)</li>
+  <li>Manual feel check: fast wheel through 21 cards (bg colour flashing?), rail far jump, keyboard ←/→/Enter, touch swipe on phone</li>
+  <li><code>grep -rn "categor" components/artist app/\(frontend\)/\[lang\]/artist lib/artist/jsonld.ts</code> → only harmless hits</li>
+  <li>Studio (<code>/studio</code>): "Categorieën" gone; project list newest first; slug <code>set-photography</code> rejected; Overzicht shows the "Foto op het keuzescherm" field</li>
+  <li>After Milo's manual Netlify deploy: <code>curl -sI</code> the 308s on the real host; submit the sitemap in Search Console</li>
+</ul>
+
+<!-- ================================================================ -->
+<h2 id="files">Files touched</h2>
+<div class="grid2">
+<div>
+<p><strong>edit</strong></p>
+<ul>
+  <li><code>sanity/lib/queries.ts</code>, <code>sanity/types.ts</code>, <code>schema.json</code> (typegen)</li>
+  <li><code>lib/routes.ts</code>, <code>next.config.ts</code>, <code>app/sitemap.ts</code></li>
+  <li><code>lib/artist/jsonld.ts</code>, <code>lib/artist/categories.ts</code> (+ <code>OLD_CATEGORY_SLUGS</code>)</li>
+  <li><code>app/(frontend)/[lang]/artist/{page,load,layout}.tsx</code></li>
+  <li><code>components/artist/carousel/{ArtistHome,CardCarousel,CarouselCard,AsciiMarkers}.tsx</code></li>
+  <li><code>components/artist/project/{ProjectPage,ProjectHeader}.tsx</code></li>
+  <li><code>components/artist/shell/{ArtistShell,Navigation,NavigationMobile,Footer}.tsx</code></li>
+  <li><code>components/artist/context/ArtistApp.tsx</code></li>
+  <li><code>lib/ui-strings/artist/{home,project}.ts</code></li>
+  <li><code>sanity/structure.ts</code>, <code>sanity/schemaTypes/documents/{artistPageType,artistProjectType}.ts</code></li>
+  <li><code>e2e/artist.spec.ts</code></li>
+</ul>
+</div>
+<div>
+<p><strong>new</strong></p>
+<ul><li><code>lib/artist/excerpt.ts</code>, <code>lib/artist/excerpt.test.ts</code></li></ul>
+<p><strong>move</strong></p>
+<ul>
+  <li><code>[category]/[slug]/page.tsx</code> → <code>[slug]/page.tsx</code></li>
+  <li><code>carousel/CategoryList.tsx</code> → <code>carousel/CarouselRail.tsx</code></li>
+</ul>
+<p><strong>delete</strong></p>
+<ul>
+  <li><code>app/(frontend)/[lang]/artist/[category]/page.tsx</code></li>
+  <li><code>components/artist/CategoryPage.tsx</code>, <code>ProjectRow.tsx</code>, <code>GalleryTitle.tsx</code></li>
+</ul>
+<p><strong>untouched</strong></p>
+<ul>
+  <li>Sanity data (except the optional <code>artistPage.cover</code> patch)</li>
+  <li>The <code>artistCategory</code> docs and schema</li>
+  <li><code>scripts/migrate/artist-import.ts</code></li>
+  <li>The old repo and studio</li>
+  <li>Corporate and privé</li>
+</ul>
+</div>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="risks">Risks &amp; rollback</h2>
+<table>
+<tr><th>Risk</th><th>Mitigation</th></tr>
+<tr><td>Carousel feel with 21 cards: the depth stack was tuned for 2 (×2 duplicated)</td><td><code>BACK_VISIBLE</code> (§4d), tuned visually between 4 and 7. <code>Z_DISTANCE</code> 150 and the lerp stay unchanged.</td></tr>
+<tr><td>Background colour changes every step (0.8s transition); fast wheel → flicker</td><td>The Observer <code>tolerance: 50</code> + 800ms <code>isAnimating</code> lock already caps the rate to ~1 card/0.8s. If it still flashes, raise the transition to 1.2s.</td></tr>
+<tr><td>21 full-size images</td><td>Image window ±3 + lqip (§4e), and the perf test (§8)</td></tr>
+<tr><td>Project slug = old category slug → redirect hijacks it</td><td>Studio validation + shared <code>OLD_CATEGORY_SLUGS</code> (§6)</td></tr>
+<tr><td>Netlify not applying next.config redirects</td><td>Verify with curl after deploy. Fallback: the same rules in <code>netlify.toml</code> <code>[[redirects]]</code> with <code>status = 308</code> and <code>force = true</code>.</td></tr>
+<tr><td>Long titles in the desktop rail</td><td>Ellipsis + <code>title</code> attribute (§4 rail)</td></tr>
+<tr><td>Selection-screen image changes</td><td><code>artistPage.cover</code> patched to the current bts cover (§6)</td></tr>
+</table>
+<p><strong>Rollback:</strong> all changes live on <code>ccr-2efd6b23-ev7csz</code>, and nothing reaches main until explicitly requested. If it's rejected after merge, revert the merge commit. The Sanity data is still compatible with the old code because category docs and fields remain; only the optional <code>artistPage.cover</code> field is extra, and the old code ignores it.</p>
+</main>
+</div>
+</body>
+</html>
