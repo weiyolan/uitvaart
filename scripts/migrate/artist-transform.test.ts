@@ -112,6 +112,7 @@ describe("corporate", () => {
   it("matches by old slug; the 2024 Blendclub is not matched", () => {
     expect(corporateMatch({ ...base, slug: { current: "blendclub-xl-2026" } }, cases)?._id).toBe("corporateCase-3");
     expect(corporateMatch({ ...base, slug: { current: "blendclub-xl-2024" } }, cases)).toBeUndefined();
+    expect(corporateMatch({ ...base, slug: { current: "sporza-news-anchors" } }, [{ _id: "corporateCase-5", slug: "sporza-character-portraits" }])?._id).toBe("corporateCase-5");
   });
   it("patches with setIfMissing only", () => {
     expect(corporateSeoPatch({ ...base, seoDescription: { nl: "D" } }, "corporateCase-3")).toEqual({

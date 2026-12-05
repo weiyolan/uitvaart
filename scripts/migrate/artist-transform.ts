@@ -244,6 +244,9 @@ export const CORPORATE_MATCH: Record<string, string> = {
   "mnm-back-to-the-90s": "mnm-back-to-the-90-s",
   "bar-auguste-vrt-zomerbar": "vrt-padel-final-at-bar-august",
   "foodmaker-keynote-vrt": "foodmaker-vrt-plan-vrt-foodmaker-keynote",
+  // docu projects that are corporate cases on the new site (same shoot: the old file names say so)
+  "sporza-news-anchors": "sporza-character-portraits",
+  "portraits-of-the-lidl-belgium-team": "lidl-studio-portraits",
 };
 
 export function corporateMatch(p: OldProject, cases: { _id: string; slug?: string }[]) {

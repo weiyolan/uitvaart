@@ -4,7 +4,8 @@
  *   npm run migrate:artist -- --out tmp/artist.ndjson   also write the docs (+ stub assets) for the attrs gate
  *   npm run migrate:artist -- --apply               upload images + write artist docs
  *   npm run migrate:artist -- --apply --only <slug> one project (and its photos) only
- *   npm run migrate:artist -- --apply --corporate-seo   also: SEO texts of events/corp → existing corporateCases
+ *   npm run migrate:artist -- --apply --corporate-seo   also: SEO texts of events/corp/docu → existing corporateCases (matched only)
+ *   npm run migrate:artist -- --apply --corporate-seo-only   only the corporateCase SEO patches (no artist writes)
  *   --cats bts,art (default)   later: --cats docu,studio (needs the category in lib/artist/categories.ts)
  *   --corporate-photos / --corporate-new   reserved for later (not implemented on purpose: refuse)
  *
@@ -44,7 +45,8 @@ const opt = (n: string) => {
 const APPLY = flag("apply");
 const ONLY = opt("only");
 const OUT = opt("out");
-const CORP_SEO = flag("corporate-seo");
+const CORP_SEO_ONLY = flag("corporate-seo-only");
+const CORP_SEO = flag("corporate-seo") || CORP_SEO_ONLY;
 const CATS = (opt("cats") ?? "bts,art").split(",").map((s) => s.trim()).filter(Boolean);
 if (flag("corporate-photos") || flag("corporate-new")) {
   console.error("--corporate-photos / --corporate-new are reserved for a later port and not implemented yet.");
@@ -152,7 +154,7 @@ async function main() {
   const corpPatches: { from: string; to?: string; patch?: Patch }[] = [];
   if (CORP_SEO || !APPLY) {
     const [corpOld, cases] = await Promise.all([
-      OLD.fetch<OldProject[]>(`*[_type == "project" && cat in ["events","corp"]]|order(title){_id, title, slug, date, seoTitle, seoDescription}`),
+      OLD.fetch<OldProject[]>(`*[_type == "project" && cat in ["events","corp","docu"]]|order(title){_id, title, slug, date, seoTitle, seoDescription}`),
       NEW.fetch<{ _id: string; slug?: string }[]>(`*[_type == "corporateCase" && !(_id in path("drafts.**"))]{_id, "slug": slug.current}`),
     ]);
     for (const p of corpOld) {
@@ -186,6 +188,27 @@ async function main() {
     console.log(`\nWrote ${all.length} docs to ${OUT}`);
   }
   if (!APPLY) return;
+
+  // setIfMissing on the published case and on its draft, if one is open (else publishing the draft would drop it).
+  async function patchCorporateSeo() {
+    const ps = corpPatches.filter((r) => r.patch).map((r) => r.patch!);
+    const drafts = new Set(await NEW.fetch<string[]>(`*[_id in $ids]._id`, { ids: ps.map((p) => `drafts.${p.id}`) }));
+    let tx = NEW.transaction();
+    for (const p of ps) {
+      const { seo, ...nested } = p.setIfMissing;
+      for (const id of [p.id, ...(drafts.has(`drafts.${p.id}`) ? [`drafts.${p.id}`] : [])]) {
+        tx = tx.patch(id, (q) => q.setIfMissing({ seo }));
+        tx = tx.patch(id, (q) => q.setIfMissing(nested));
+      }
+    }
+    if (ps.length) await tx.commit();
+    console.log(`  ✓ corporateCase SEO: ${ps.length}${drafts.size ? ` (+ ${drafts.size} drafts)` : ""}`);
+  }
+  if (CORP_SEO_ONLY) {
+    console.log("\nPatching corporateCase SEO only");
+    await patchCorporateSeo();
+    return;
+  }
 
   // ---- 1. upload assets (resumable)
   const ids = [...assetsById.keys()];
@@ -247,17 +270,7 @@ async function main() {
   if (pageDoc) await writeAll("artistPage", [pageDoc]);
 
   // ---- 3. patches on existing docs (never overwrite)
-  if (CORP_SEO) {
-    const ps = corpPatches.filter((r) => r.patch).map((r) => r.patch!);
-    let tx = NEW.transaction();
-    for (const p of ps) {
-      const { seo, ...nested } = p.setIfMissing;
-      tx = tx.patch(p.id, (q) => q.setIfMissing({ seo }));
-      tx = tx.patch(p.id, (q) => q.setIfMissing(nested));
-    }
-    if (ps.length) await tx.commit();
-    console.log(`  ✓ corporateCase SEO: ${ps.length}`);
-  }
+  if (CORP_SEO) await patchCorporateSeo();
   if (!ONLY) {
     const cover = catDocs.find((d) => d._id === "artistCategory-bts")?.cover;
     const entry = await NEW.fetch<string | null>(`*[_id == "entryPage"][0]._id`);
