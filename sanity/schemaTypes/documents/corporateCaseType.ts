@@ -2,6 +2,7 @@ import { defineArrayMember, defineField, defineType } from "sanity";
 import { ProjectsIcon } from "@sanity/icons";
 import { enValue, requireEn } from "../utils";
 import { slugify } from "../../../lib/slug";
+import { photoOptions } from "../photoFilter";
 
 export const CASE_CATEGORIES = [
   { title: "Event", value: "ev" },
@@ -17,6 +18,10 @@ export const corporateCaseType = defineType({
   title: "Project",
   type: "document",
   icon: ProjectsIcon,
+  // New project → at the end of the list (drag to move it: Corporate website → Projecten).
+  initialValue: async (_params, { getClient }) => ({
+    order: ((await getClient({ apiVersion: "2025-02-19" }).fetch<number | null>(`math::max(*[_type == "corporateCase"].order)`)) ?? 0) + 1,
+  }),
   fieldsets: [
     {
       name: "card",
@@ -99,9 +104,10 @@ export const corporateCaseType = defineType({
       name: "cover",
       fieldset: "photos",
       title: "Hoofdfoto",
-      description: "Op de kaart en bovenaan de projectpagina.",
+      description: "Op de kaart en bovenaan de projectpagina. Je ziet enkel foto's van de corporate website en nog ongebruikte foto's.",
       type: "reference",
       to: [{ type: "photo" }],
+      options: photoOptions("corporate"),
     }),
     defineField({
       name: "photos",
@@ -110,7 +116,7 @@ export const corporateCaseType = defineType({
       description:
         "Alle foto's van de projectpagina, in volgorde. Leeg = de kaart toont “Images to add”.",
       type: "array",
-      of: [defineArrayMember({ type: "reference", to: [{ type: "photo" }] })],
+      of: [defineArrayMember({ type: "reference", to: [{ type: "photo" }], options: photoOptions("corporate") })],
       options: { layout: "grid" },
     }),
     defineField({
@@ -122,7 +128,7 @@ export const corporateCaseType = defineType({
     defineField({
       name: "order",
       title: "Volgorde",
-      description: "Lager = eerder in de lijst.",
+      description: "Lager = eerder in de lijst. Makkelijker: sleep in Corporate website → Projecten.",
       type: "number",
       validation: (r) => r.required().integer(),
     }),

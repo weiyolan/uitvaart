@@ -12,6 +12,25 @@ import { structure } from "./sanity/structure";
 import { resolve } from "./sanity/presentation/resolve";
 import { StudioField, StudioItem } from "./sanity/components/StudioFields";
 import { LOCALES } from "./lib/i18n";
+import { DashboardIcon, CaseIcon, HomeIcon, ImagesIcon } from "@sanity/icons";
+import { Dashboard } from "./sanity/components/Dashboard";
+import { BulkAltAction } from "./sanity/components/BulkAltAction";
+
+/* Live preview, one tool per website (opens on that site's homepage). */
+const preview = (name: string, title: string, initial: string, icon: typeof HomeIcon) =>
+  presentationTool({
+    name,
+    title,
+    icon,
+    resolve,
+    previewUrl: {
+      initial,
+      previewMode: {
+        enable: "/api/draft-mode/enable",
+        disable: "/api/draft-mode/disable",
+      },
+    },
+  });
 
 /* Types that are created/ordered by the seed + structure, not via the
    "new document" menu. */
@@ -24,17 +43,13 @@ export default defineConfig({
   title: "Milo Weiler",
   projectId,
   dataset,
+  // First tool = the start screen: deploy button, to-do counts, new messages.
+  tools: (prev) => [{ name: "overzicht", title: "Overzicht", icon: DashboardIcon, component: Dashboard }, ...prev],
   plugins: [
-    structureTool({ structure }),
-    presentationTool({
-      resolve,
-      previewUrl: {
-        previewMode: {
-          enable: "/api/draft-mode/enable",
-          disable: "/api/draft-mode/disable",
-        },
-      },
-    }),
+    structureTool({ structure, title: "Inhoud" }),
+    preview("prive", "Privé", "/prive", HomeIcon),
+    preview("artist", "Artist", "/artist", ImagesIcon),
+    preview("corporate", "Corporate", "/corporate", CaseIcon),
     visionTool({ defaultApiVersion: apiVersion }),
     internationalizedArray({
       languages: [...LOCALES],
@@ -53,17 +68,6 @@ export default defineConfig({
   ],
   schema: {
     types: schemaTypes,
-    // "New project" inside Artist website → Projecten → <categorie> pre-fills that category.
-    templates: (prev) => [
-      ...prev,
-      {
-        id: "artistProject-cat",
-        title: "Project (artist) in categorie",
-        schemaType: "artistProject",
-        parameters: [{ name: "cat", type: "string" }],
-        value: (p: { cat: string }) => ({ categories: [p.cat] }),
-      },
-    ],
   },
   form: {
     components: {
@@ -80,7 +84,9 @@ export default defineConfig({
     newDocumentOptions: (prev) =>
       prev.filter((item) => !LOCKED_TYPES.includes(item.templateId)),
     actions: (prev, context) =>
-      SINGLETON_TYPES.includes(context.schemaType)
+      ["corporateCase", "artistProject"].includes(context.schemaType)
+        ? [...prev, BulkAltAction]
+        : SINGLETON_TYPES.includes(context.schemaType)
         ? prev.filter((action) => !["delete", "duplicate", "unpublish"].includes(action.action ?? ""))
         : // Messages come from the website form only: no copies (a copy would get a public id).
           context.schemaType === "contactMessage"

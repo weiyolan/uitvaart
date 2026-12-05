@@ -1,9 +1,12 @@
 import type { StructureResolver } from "sanity/structure";
-import { CaseIcon, CogIcon, CommentIcon, DocumentIcon, EnvelopeIcon, HomeIcon, ImagesIcon, InboxIcon, ProjectsIcon, SplitVerticalIcon, BillIcon } from "@sanity/icons";
+import { CaseIcon, CogIcon, CommentIcon, DocumentIcon, EnvelopeIcon, HomeIcon, ImagesIcon, InboxIcon, ProjectsIcon, SplitVerticalIcon, BillIcon, TaskIcon } from "@sanity/icons";
 import { PhotoLibraryPane } from "./components/PhotoLibraryPane";
+import { CaseOrderPane } from "./components/CaseOrderPane";
+import { TODOS } from "./todo";
 
 /* Follows the website, most-used first (see SANITY.md → "Studio UX"):
    1. Berichten — what came in (inbox), newest first; corporate requests apart
+      + Te doen — drafts, photos without alt, unused photos, … (sanity/todo.ts)
    2. Startpagina — the choice between the two websites
    3. Privé website — one item per page, in site order, then "Op elke pagina"
    4. Artist website — overzicht, categorieën, projecten per categorie
@@ -32,6 +35,7 @@ export const structure: StructureResolver = (S) =>
     .title("Inhoud")
     .items([
       S.listItem()
+        .id("newMessages")
         .title("Nieuwe berichten")
         .icon(InboxIcon)
         .child(messageList(S, "Nieuwe berichten", `coalesce(status, "new") == "new"`)),
@@ -43,6 +47,30 @@ export const structure: StructureResolver = (S) =>
         .title("Zakelijke aanvragen")
         .icon(CaseIcon)
         .child(messageList(S, "Zakelijke aanvragen", `site == "corporate"`)),
+      S.listItem()
+        .id("todo")
+        .title("Te doen")
+        .icon(TaskIcon)
+        .child(
+          S.list()
+            .title("Te doen")
+            .items(
+              TODOS.map((t) =>
+                S.listItem()
+                  .id(t.id)
+                  .title(t.title)
+                  .child(
+                    (t.type ? S.documentList().schemaType(t.type) : S.documentList())
+                      .id(t.id)
+                      .title(t.title)
+                      .filter(t.filter)
+                      .params(t.params ?? {})
+                      .apiVersion("2025-02-19")
+                      .defaultOrdering([{ field: "_updatedAt", direction: "desc" }]),
+                  ),
+              ),
+            ),
+        ),
       S.divider().title("Startpagina"),
       S.listItem()
         .id("entryPage")
@@ -89,9 +117,12 @@ export const structure: StructureResolver = (S) =>
         .title("Projecten")
         .icon(ProjectsIcon)
         .child(
-          S.documentTypeList("corporateCase")
+          // Drag-and-drop order (writes `order`); a row opens the standard form.
+          S.component(CaseOrderPane)
+            .id("caseOrder")
             .title("Projecten")
-            .defaultOrdering([{ field: "order", direction: "asc" }]),
+            .child((documentId) => S.document().documentId(documentId).schemaType("corporateCase"))
+            .canHandleIntent((intent, params) => ["create", "edit"].includes(intent) && params?.type === "corporateCase"),
         ),
       S.listItem()
         .id("corporateQuote")

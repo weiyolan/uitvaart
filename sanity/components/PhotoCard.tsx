@@ -8,17 +8,21 @@ import type { SanityImageSource } from "@sanity/image-url";
 import { urlFor } from "../lib/image";
 import { nlValue } from "../schemaTypes/utils";
 import type { PhotoRow } from "./usePhotos";
+import type { Usage } from "./usePhotoUsage";
+import { SITES } from "../sites";
 
 /* One photo tile: thumbnail (click opens the standard document form in the next
    pane), a select checkbox, a one-click bin button, the title and the NL alt —
    both ellipsised — or a "Geen alt" badge when the SEO alt is still missing. */
 export function PhotoCard({
   photo,
+  usage,
   isSelected,
   onToggle,
   onDelete,
 }: {
   photo: PhotoRow;
+  usage?: Usage;
   isSelected: boolean;
   onToggle: () => void;
   onDelete: () => void;
@@ -85,17 +89,28 @@ export function PhotoCard({
         <Text size={1} weight="medium" textOverflow="ellipsis">
           {photo.title || "Naamloos"}
         </Text>
-        {nlAlt ? (
+        {nlAlt && (
           <Text size={0} muted textOverflow="ellipsis">
             {nlAlt}
           </Text>
-        ) : (
-          <Flex>
+        )}
+        <Flex gap={1} wrap="wrap">
+          {!nlAlt && (
             <Badge tone="caution" fontSize={0}>
               Geen alt
             </Badge>
-          </Flex>
-        )}
+          )}
+          {SITES.filter((s) => usage?.sites.includes(s.key)).map((s) => (
+            <Badge key={s.key} tone={s.tone} fontSize={0}>
+              {s.title}
+            </Badge>
+          ))}
+          {usage && !usage.used && (
+            <Badge tone="default" fontSize={0}>
+              Niet gebruikt
+            </Badge>
+          )}
+        </Flex>
       </Stack>
     </Card>
   );

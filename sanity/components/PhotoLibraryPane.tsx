@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   Box,
   Button,
@@ -8,27 +8,60 @@ import {
   Dialog,
   Flex,
   Grid,
+  Select,
   Spinner,
   Stack,
   Text,
+  TextInput,
   useToast,
 } from "@sanity/ui";
-import { TrashIcon, UploadIcon } from "@sanity/icons";
+import { SearchIcon, TrashIcon, UploadIcon } from "@sanity/icons";
 import { useClient } from "sanity";
 import { apiVersion } from "../env";
 import { usePhotos } from "./usePhotos";
 import { PhotoCard } from "./PhotoCard";
 import { uploadMany } from "./photoUpload";
 import { deleteMany, deleteOne } from "./photoDelete";
+import { usePhotoUsage, whereUsed } from "./usePhotoUsage";
+import { SITES } from "../sites";
+import { nlValue } from "../schemaTypes/utils";
+
+/* Filter values: a site key, "none" (used nowhere) or "" (all). */
+type SiteFilter = "" | "none" | (typeof SITES)[number]["key"];
 
 /* Custom Beeldbibliotheek pane: a thumbnail gallery with multi-file upload
    (picker + drag-drop), per-tile one-click delete, and multi-select + bulk
-   delete. Editing a single photo reuses the standard document form via the
+   delete. Filters: search (title/alt), site (where the photo is used, or not
+   used) and "zonder alt-tekst"; each tile shows a badge per site. Editing a single photo reuses the standard document form via the
    list item's .child() resolver (see sanity/structure.ts). */
 export function PhotoLibraryPane() {
   const client = useClient({ apiVersion });
   const toast = useToast();
   const photos = usePhotos();
+  const { usage, refresh } = usePhotoUsage();
+  const [query, setQuery] = useState("");
+  const [site, setSite] = useState<SiteFilter>("");
+  const [noAlt, setNoAlt] = useState(false);
+  const [usedBy, setUsedBy] = useState<string[] | null>(null);
+
+  const visible = useMemo(() => {
+    if (!photos) return null;
+    const q = query.trim().toLowerCase();
+    return photos.filter((p) => {
+      if (noAlt && nlValue(p.alt)) return false;
+      if (
+        q &&
+        !`${p.title ?? ""} ${nlValue(p.alt) ?? ""}`.toLowerCase().includes(q)
+      )
+        return false;
+      if (site) {
+        const u = usage?.get(p._id);
+        if (!u) return false;
+        if (site === "none" ? u.used : !u.sites.includes(site)) return false;
+      }
+      return true;
+    });
+  }, [photos, query, site, noAlt, usage]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -43,6 +76,7 @@ export function PhotoLibraryPane() {
       setUploading(true);
       try {
         await uploadMany(client, list);
+        refresh();
         toast.push({
           status: "success",
           title: "Geüpload",
@@ -58,7 +92,7 @@ export function PhotoLibraryPane() {
         setUploading(false);
       }
     },
-    [client, toast],
+    [client, toast, refresh],
   );
 
   const toggle = useCallback((id: string) => {
@@ -73,13 +107,14 @@ export function PhotoLibraryPane() {
   const handleDeleteOne = useCallback(
     async (id: string) => {
       await deleteOne(client, id, toast);
+      refresh();
       setSelected((prev) => {
         const next = new Set(prev);
         next.delete(id);
         return next;
       });
     },
-    [client, toast],
+    [client, toast, refresh],
   );
 
   const handleDeleteSelected = useCallback(async () => {
@@ -87,7 +122,14 @@ export function PhotoLibraryPane() {
     const ids = [...selected];
     setSelected(new Set());
     await deleteMany(client, ids, toast);
-  }, [client, toast, selected]);
+    refresh();
+  }, [client, toast, selected, refresh]);
+
+  const openConfirm = useCallback(() => {
+    setUsedBy(null);
+    setConfirmOpen(true);
+    whereUsed(client, [...selected]).then(setUsedBy, () => setUsedBy([]));
+  }, [client, selected]);
 
   return (
     <Flex direction="column" height="fill" style={{ minHeight: 0 }}>
@@ -109,9 +151,48 @@ export function PhotoLibraryPane() {
               text={`Verwijder ${selected.size}`}
               tone="critical"
               mode="ghost"
-              onClick={() => setConfirmOpen(true)}
+              onClick={openConfirm}
             />
           )}
+        </Flex>
+        <Flex gap={2} marginTop={3} align="center" wrap="wrap">
+          <Box flex={1} style={{ minWidth: 160 }}>
+            <TextInput
+              icon={SearchIcon}
+              placeholder="Zoek op titel of alt-tekst"
+              value={query}
+              onChange={(e) => setQuery(e.currentTarget.value)}
+              fontSize={1}
+            />
+          </Box>
+          <Box style={{ width: 180 }}>
+            <Select
+              value={site}
+              onChange={(e) => setSite(e.currentTarget.value as SiteFilter)}
+              fontSize={1}
+              aria-label="Website"
+            >
+              <option value="">Alle websites</option>
+              {SITES.map((s) => (
+                <option key={s.key} value={s.key}>
+                  {s.title}
+                </option>
+              ))}
+              <option value="none">Nergens gebruikt</option>
+            </Select>
+          </Box>
+          <Button
+            text="Zonder alt-tekst"
+            mode={noAlt ? "default" : "ghost"}
+            tone={noAlt ? "caution" : "default"}
+            fontSize={1}
+            onClick={() => setNoAlt((v) => !v)}
+            selected={noAlt}
+          />
+          <Text size={1} muted>
+            {visible ? `${visible.length} foto's` : ""}
+            {site && !usage ? " (laden…)" : ""}
+          </Text>
         </Flex>
         <input
           ref={fileInputRef}
@@ -130,7 +211,12 @@ export function PhotoLibraryPane() {
       <Box
         flex={1}
         padding={3}
-        style={{ overflowY: "auto", ...(dragging ? { outline: "2px dashed #8899ff", outlineOffset: -8 } : {}) }}
+        style={{
+          overflowY: "auto",
+          ...(dragging
+            ? { outline: "2px dashed #8899ff", outlineOffset: -8 }
+            : {}),
+        }}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -146,6 +232,12 @@ export function PhotoLibraryPane() {
           <Flex align="center" justify="center" padding={5}>
             <Spinner muted />
           </Flex>
+        ) : photos.length > 0 && visible?.length === 0 ? (
+          <Flex align="center" justify="center" padding={5}>
+            <Text muted size={1}>
+              {`Geen foto's voor deze filter.`}
+            </Text>
+          </Flex>
         ) : photos.length === 0 ? (
           <Flex align="center" justify="center" padding={5}>
             <Text muted size={1}>
@@ -154,10 +246,11 @@ export function PhotoLibraryPane() {
           </Flex>
         ) : (
           <Grid columns={[2, 2, 3, 4]} gap={3}>
-            {photos.map((photo) => (
+            {(visible ?? []).map((photo) => (
               <PhotoCard
                 key={photo._id}
                 photo={photo}
+                usage={usage?.get(photo._id)}
                 isSelected={selected.has(photo._id)}
                 onToggle={() => toggle(photo._id)}
                 onDelete={() => handleDeleteOne(photo._id)}
@@ -176,17 +269,36 @@ export function PhotoLibraryPane() {
           onClose={() => setConfirmOpen(false)}
           footer={
             <Flex justify="flex-end" gap={2} padding={2}>
-              <Button text="Annuleren" mode="ghost" onClick={() => setConfirmOpen(false)} />
-              <Button text={`Verwijder ${selected.size}`} tone="critical" onClick={handleDeleteSelected} />
+              <Button
+                text="Annuleren"
+                mode="ghost"
+                onClick={() => setConfirmOpen(false)}
+              />
+              <Button
+                text={`Verwijder ${selected.size}`}
+                tone="critical"
+                onClick={handleDeleteSelected}
+              />
             </Flex>
           }
         >
           <Box padding={4}>
             <Stack space={3}>
               <Text>{`Weet je zeker dat je ${selected.size} foto('s) wilt verwijderen?`}</Text>
-              <Text muted size={1}>
-                {`Foto's die nog op de site gebruikt worden, blijven behouden.`}
-              </Text>
+              {usedBy === null ? (
+                <Spinner muted />
+              ) : usedBy.length ? (
+                <Stack space={2}>
+                  <Text muted size={1}>
+                    {`Sommige foto's worden nog gebruikt en blijven behouden. Gebruikt in:`}
+                  </Text>
+                  <Text size={1}>{usedBy.join(", ")}</Text>
+                </Stack>
+              ) : (
+                <Text muted size={1}>
+                  {`Geen van deze foto's wordt nog gebruikt.`}
+                </Text>
+              )}
             </Stack>
           </Box>
         </Dialog>

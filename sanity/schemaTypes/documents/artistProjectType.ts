@@ -2,6 +2,7 @@ import { defineArrayMember, defineField, defineType } from "sanity";
 import { ImagesIcon, UsersIcon } from "@sanity/icons";
 import { nlValue } from "../utils";
 import { slugify } from "../../../lib/slug";
+import { photoOptions } from "../photoFilter";
 import { ARTIST_CATEGORIES, CREDIT_ROLES, OLD_CATEGORY_SLUGS } from "../../../lib/artist/categories";
 
 export const CREDIT_ROLE_TITLES: Record<(typeof CREDIT_ROLES)[number], string> = {
@@ -32,7 +33,7 @@ export const artistShotType = defineType({
   title: "Foto in de galerij",
   type: "object",
   fields: [
-    defineField({ name: "photo", title: "Foto", type: "reference", to: [{ type: "photo" }], validation: (r) => r.required() }),
+    defineField({ name: "photo", title: "Foto", type: "reference", to: [{ type: "photo" }], options: photoOptions("artist"), validation: (r) => r.required() }),
     defineField({ name: "border", title: "Kader rond de foto", type: "boolean", initialValue: false }),
     defineField({
       name: "position",
@@ -73,7 +74,8 @@ export const artistProjectType = defineType({
     defineField({
       name: "categories",
       title: "Categorie",
-      description: "Niet meer gebruikt voor de navigatie (alle projecten staan in de carousel).",
+      description: "Niet meer gebruikt (alle projecten staan in de carousel). Verborgen; de data blijft.",
+      hidden: true,
       type: "array",
       of: [defineArrayMember({ type: "string" })],
       options: { list: ARTIST_CATEGORIES.map((c) => ({ title: c.title, value: c.key })), layout: "grid" },
@@ -85,9 +87,10 @@ export const artistProjectType = defineType({
     defineField({
       name: "cover",
       title: "Hoofdfoto",
-      description: "Op de lijst van de categorie en bovenaan de projectpagina.",
+      description: "In de carousel en bovenaan de projectpagina.",
       type: "reference",
       to: [{ type: "photo" }],
+      options: photoOptions("artist"),
       validation: (r) => r.required(),
     }),
     defineField({

@@ -1,6 +1,7 @@
 import type { SanityClient } from "@sanity/client";
 import type { ToastContextValue } from "@sanity/ui";
 import { getDraftId, getPublishedId } from "sanity";
+import { whereUsed } from "./usePhotoUsage";
 
 type DeleteOutcome = "deleted" | "blocked" | "failed";
 
@@ -32,10 +33,11 @@ export async function deleteOne(
 ): Promise<void> {
   const outcome = await deletePhoto(client, id);
   if (outcome === "blocked") {
+    const names = await whereUsed(client, [id]).catch(() => []);
     toast.push({
       status: "warning",
       title: "Kan niet verwijderen",
-      description: "Deze foto wordt nog gebruikt op de site. Verwijder eerst de verwijzingen.",
+      description: `Deze foto wordt nog gebruikt${names.length ? `: ${names.join(", ")}` : " op de site"}. Haal hem daar eerst weg.`,
     });
   } else if (outcome === "failed") {
     toast.push({ status: "error", title: "Verwijderen mislukt", description: "Probeer het opnieuw." });

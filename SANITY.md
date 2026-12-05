@@ -90,6 +90,18 @@ Adopted from the yoga Studio UX guide (`weiyolan/yoga`, branch `sanity-ui-guide`
 
 Rules for new schema: Dutch titles named after what the visitor sees (“Kleine regel boven de titel”, not “Overline”); write a `description` saying *where on the site* and *what for*; add the field to the page map in `overviews.tsx` (+ "bv. …" / "Leeg = …"); only the default language is `required`; previews use `nlValue()` (never select an i18n array raw as `title`).
 
+### Studio tools (Overzicht, Te doen, per-site preview)
+
+- **Overzicht** (first tool, `sanity/components/Dashboard.tsx`): "Site bijwerken" button, Te doen counts, latest new messages, the three websites (open / edit live).
+- **Site bijwerken** → `app/api/deploy/route.ts` → Netlify build hook. Needs **`NETLIFY_BUILD_HOOK_URL`** on Netlify (Site configuration → Build & deploy → Build hooks → add hook → copy URL → Environment variables). Server-side only. Auth without a browser secret: the logged-in Studio first writes a private `deploy.<uuid>` doc (`_type: "deployRequest"`), the route only calls the hook for a doc younger than 2 min (read with `SANITY_API_READ_TOKEN`). Status: `app/api/build-info` is prerendered at build time, so its `builtAt` only changes with a new deploy; the dashboard shows "Bezig…" while the latest request is newer than the live build (gives up after 20 min).
+- **Inhoud → Te doen** (`sanity/todo.ts`, same filters as the dashboard counts): niet gepubliceerd, foto's zonder alt-tekst, ongebruikte foto's, corporate projecten zonder (hoofd)foto, vertalingen ontbreken. Filters run in the `drafts` perspective (use `_originalId` for "is a draft").
+- **Corporate → Projecten** is a drag-and-drop pane (`CaseOrderPane.tsx`, also ↑ ↓): writes `order` 1…n on the published case + its draft, live after the next deploy. New cases get `order = max + 1`.
+- **Beeldbibliotheek**: search, filter per website / "nergens gebruikt" / "zonder alt-tekst", a badge per site on each tile (`usePhotoUsage.ts`, one query, refreshed after upload/delete). Delete warnings name where a photo is still used.
+- **Photo pickers** on corporate cases and artist projects only offer photos of that site + unused ones (`schemaTypes/photoFilter.ts`, sites in `sanity/sites.ts`).
+- **Project → ⋯ → Alt-tekst voor alle foto's** (`BulkAltAction.tsx`): one alt per language on every photo of the project that has none (optionally replace existing).
+- **Privé / Artist / Corporate** in the top bar: one Presentation tool per site, opening on its homepage.
+- `artistProject.categories` is hidden (no longer used; data kept).
+
 ## Mailing & messaging
 
 Owner / default recipient: `milo.weiler@gmail.com` (`lib/mail-config.ts`).
