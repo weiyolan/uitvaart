@@ -12,11 +12,11 @@ const counter = (page: Page, n: number, total = 21) => page.getByText(`${String(
 
 /** slugs (date-desc) from the visually-hidden nav */
 async function homeSlugs(page: Page) {
-  await page.goto("/nl/artist");
+  await page.goto("/artist");
   const hrefs = await page.locator('nav[aria-label="Projecten"] a').evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
   return hrefs.map((h) => h.split("/").pop()!);
 }
-const openHome = async (page: Page, url = "/nl/artist") => {
+const openHome = async (page: Page, url = "/artist") => {
   await page.goto(url);
   await expect(page.locator('[data-transition="front-card"]').first()).toBeVisible();
   await page.waitForTimeout(1500); // intro animation + input lock
@@ -25,13 +25,14 @@ const openHome = async (page: Page, url = "/nl/artist") => {
 for (const lang of ["nl", "en", "fr"] as const) {
   test(`${lang}: home → project, no console errors`, async ({ page }) => {
     const errs = errorsOf(page);
-    await page.goto(`/${lang}/artist`);
+    const pre = lang === "nl" ? "" : `/${lang}`; // Dutch has no URL prefix
+    await page.goto(`${pre}/artist`);
     await expect(page.locator(".artist")).toBeVisible();
     await expect(page.locator("h1")).toHaveCount(1);
-    const first = page.locator(`a[href^="/${lang}/artist/"]`).first();
+    const first = page.locator(`a[href^="${pre}/artist/"]`).first();
     await expect(first).toBeAttached();
     await page.goto((await first.getAttribute("href"))!);
-    await expect(page).toHaveURL(new RegExp(`/${lang}/artist/[a-z0-9-]+$`));
+    await expect(page).toHaveURL(new RegExp(`^https?://[^/]+${pre}/artist/[a-z0-9-]+$`));
     await expect(page.locator("h1")).toHaveCount(1);
     expect(errs).toEqual([]);
   });
@@ -50,7 +51,7 @@ test("front card click opens the project", async ({ page }) => {
   await openHome(page);
   const front = page.locator('[data-transition="front-card"]').first();
   await front.click();
-  await expect(page).toHaveURL(/\/nl\/artist\/alive$/);
+  await expect(page).toHaveURL(/\/artist\/alive$/);
   await expect(page.locator("h1")).toContainText(/alive/i);
   expect(errs).toEqual([]);
 });
@@ -70,7 +71,7 @@ test("keyboard: ArrowDown → 02 / 21, Enter opens 2nd project", async ({ page, 
   await expect(counter(page, 2)).toBeVisible();
   await page.waitForTimeout(1000);
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(new RegExp(`/nl/artist/${slugs[1]}$`));
+  await expect(page).toHaveURL(new RegExp(`/artist/${slugs[1]}$`));
   await expect(page.locator("h1")).toBeVisible();
 });
 
@@ -133,33 +134,33 @@ test("rail: click neighbours (incl. wrap-around) jumps to that project", async (
   await expect(counter(page, 21)).toBeVisible();
   await page.waitForTimeout(1500);
   await page.locator('[data-transition="front-card"]').first().click();
-  await expect(page).toHaveURL(new RegExp(`/nl/artist/${slugs[20]}$`));
+  await expect(page).toHaveURL(new RegExp(`/artist/${slugs[20]}$`));
 });
 
 test("?p=<slug> opens on that project and strips the query", async ({ page }) => {
-  await openHome(page, "/nl/artist?p=sunflower");
+  await openHome(page, "/artist?p=sunflower");
   await expect(counter(page, 16)).toBeVisible();
   await expect(page).not.toHaveURL(/\?p=/);
-  expect(new URL(page.url()).pathname).toBe("/nl/artist");
+  expect(new URL(page.url()).pathname).toBe("/artist");
   await page.locator('[data-transition="front-card"]').first().click();
-  await expect(page).toHaveURL(/\/nl\/artist\/sunflower$/);
+  await expect(page).toHaveURL(/\/artist\/sunflower$/);
 });
 
 test("back link: href carries ?p=<slug>, hard load of it opens on that card", async ({ page }) => {
-  await page.goto("/nl/artist/talvez-ao");
+  await page.goto("/artist/talvez-ao");
   await expect(page.locator("h1")).toContainText(/talvez/i);
   const back = page.getByRole("link", { name: "Alle projecten" }).first();
-  await expect(back).toHaveAttribute("href", "/nl/artist?p=talvez-ao");
+  await expect(back).toHaveAttribute("href", "/artist?p=talvez-ao");
   await page.goto((await back.getAttribute("href"))!);
   await expect(counter(page, 9)).toBeVisible(); // talvez-ao is 9th
   await expect(page).not.toHaveURL(/\?p=/);
 });
 
 test("back link round trip (client-side nav) returns to the same card", async ({ page }) => {
-  await page.goto("/nl/artist/talvez-ao");
+  await page.goto("/artist/talvez-ao");
   await page.waitForTimeout(1000);
   await page.getByRole("link", { name: "Alle projecten" }).first().click();
-  await expect(page).toHaveURL(/\/nl\/artist(\?p=talvez-ao)?$/);
+  await expect(page).toHaveURL(/\/artist(\?p=talvez-ao)?$/);
   await expect(counter(page, 9)).toBeVisible({ timeout: 4000 });
   await expect(page).not.toHaveURL(/\?p=/);
 });
@@ -169,7 +170,7 @@ test("prev/next cross the old category boundary and wrap", async ({ page, isMobi
   const slugs = await homeSlugs(page);
   const prev = page.getByRole("link", { name: "Vorige" });
   const next = page.getByRole("link", { name: "Volgende" });
-  const hrefOf = (s: string) => `/nl/artist/${s}`;
+  const hrefOf = (s: string) => `/artist/${s}`;
   // middle: neighbours in date-desc order
   await page.goto(hrefOf(slugs[3]));
   await expect(prev).toHaveAttribute("href", hrefOf(slugs[2]));
@@ -189,13 +190,18 @@ test("prev/next cross the old category boundary and wrap", async ({ page, isMobi
 
 test.describe("redirects (308)", () => {
   const cases: [string, string][] = [
-    ["/nl/artist/set-photography", "/nl/artist"],
-    ["/nl/artist/personal-work", "/nl/artist"],
-    ["/nl/artist/portraits", "/nl/artist"],
-    ["/nl/artist/products", "/nl/artist"],
-    ["/nl/artist/set-photography/talvez-ao", "/nl/artist/talvez-ao"],
+    ["/artist/set-photography", "/artist"],
+    ["/nl/artist/personal-work", "/artist"],
+    ["/artist/portraits", "/artist"],
+    ["/nl/artist/products", "/artist"],
+    ["/artist/set-photography/talvez-ao", "/artist/talvez-ao"],
     ["/en/artist/personal-work/platonic-twins", "/en/artist/platonic-twins"],
-    ["/nl/artist/set-photography/talvez-ao?photo=3", "/nl/artist/talvez-ao?photo=3"],
+    ["/nl/artist/set-photography/talvez-ao?photo=3", "/artist/talvez-ao?photo=3"],
+    // Dutch has no prefix: old /nl links → the same page without it.
+    ["/nl", "/"],
+    ["/nl/prive", "/prive"],
+    ["/nl/artist/talvez-ao?photo=3", "/artist/talvez-ao?photo=3"],
+    ["/nl/diensten/uitvaart", "/diensten/uitvaart"],
     ["/fr/artist/products/alive?x=1&y=2", "/fr/artist/alive?x=1&y=2"],
   ];
   for (const [from, to] of cases) {
@@ -211,9 +217,9 @@ test.describe("redirects (308)", () => {
 test("sitemap: artist urls only, all 200, no categories", async ({ request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
   const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-  const artist = paths.filter((p) => /^\/nl\/artist(\/|$)/.test(p));
-  expect(artist).toContain("/nl/artist");
-  expect(artist.filter((p) => p !== "/nl/artist")).toHaveLength(21);
+  const artist = paths.filter((p) => /^\/artist(\/|$)/.test(p));
+  expect(artist).toContain("/artist");
+  expect(artist.filter((p) => p !== "/artist")).toHaveLength(21);
   for (const p of paths) for (const c of CATEGORIES) expect(p).not.toContain(`/artist/${c}`);
   for (const p of paths.filter((p) => /\/artist(\/|$)/.test(p))) {
     const res = await request.get(p);
@@ -222,7 +228,7 @@ test("sitemap: artist urls only, all 200, no categories", async ({ request }) =>
 });
 
 test("project page: BreadcrumbList has 3 items", async ({ page }) => {
-  await page.goto("/nl/artist/talvez-ao");
+  await page.goto("/artist/talvez-ao");
   const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
   const nodes = blocks.flatMap((b) => {
     const j = JSON.parse(b);
@@ -235,7 +241,7 @@ test("project page: BreadcrumbList has 3 items", async ({ page }) => {
 });
 
 test("home JSON-LD: CollectionPage with 21 ListItems", async ({ page }) => {
-  await page.goto("/nl/artist");
+  await page.goto("/artist");
   const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
   const nodes = blocks.flatMap((b) => {
     const j = JSON.parse(b);
@@ -248,13 +254,13 @@ test("home JSON-LD: CollectionPage with 21 ListItems", async ({ page }) => {
   expect(col.mainEntity.itemListElement[0]["@type"]).toBe("ListItem");
 });
 
-test("perf: first load of /nl/artist requests ≤ 7 large sanity images", async ({ page }) => {
+test("perf: first load of /artist requests ≤ 7 large sanity images", async ({ page }) => {
   const big: string[] = [];
   page.on("request", (r) => {
     const u = new URL(r.url());
     if (u.hostname === "cdn.sanity.io" && u.pathname.includes("/images/") && Number(u.searchParams.get("w") ?? 0) >= 1000) big.push(r.url());
   });
-  await page.goto("/nl/artist");
+  await page.goto("/artist");
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(2500);
   expect(big.length, big.join("\n")).toBeLessThanOrEqual(7);
@@ -309,7 +315,7 @@ test("no style leak: private → artist → corporate", async ({ page }) => {
 test("metadata: canonical, hreflang, JSON-LD", async ({ page }) => {
   await page.goto("/fr/artist/platonic-twins");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/artist\/platonic-twins$/);
-  await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute("href", /\/nl\/artist\/platonic-twins$/);
+  await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute("href", /\/artist\/platonic-twins$/);
   const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
   const types = blocks.flatMap((b) => {
     const j = JSON.parse(b);

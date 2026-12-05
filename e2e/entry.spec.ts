@@ -2,10 +2,10 @@ import { expect, test } from "@playwright/test";
 
 /* Selection screen with 3 panels: Privé · Artist · Corporate. */
 test("three panels in order, each a real link", async ({ page }) => {
-  await page.goto("/nl");
+  await page.goto("/");
   const links = page.locator(".swx a.sw-p");
   await expect(links).toHaveCount(3);
-  expect(await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["/nl/prive", "/nl/artist", "/nl/corporate"]);
+  expect(await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["/prive", "/artist", "/corporate"]);
   await expect(page.locator(".sw-or")).toHaveCount(2);
 });
 

@@ -13,7 +13,7 @@ export const artistPageType = defineType({
     defineField({
       name: "cover",
       title: "Cover (keuzescherm)",
-      description: "Foto voor het Artist-paneel op het keuzescherm (/nl). Leeg = cover van het nieuwste project.",
+      description: "Foto voor het Artist-paneel op het keuzescherm (/). Leeg = cover van het nieuwste project.",
       type: "reference",
       to: [{ type: "photo" }],
     }),

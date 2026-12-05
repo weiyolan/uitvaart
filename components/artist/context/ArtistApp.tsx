@@ -4,7 +4,7 @@
      const { locale, isMobile, businessInfo, … } = useAppContext();
      const router = useRouter(); router.push("/come-back")
    Old paths are locale-less and relative to the portfolio root; `href()` maps
-   them to /<lang>/artist/… . */
+   them to /artist/… (en/fr: /<lang>/artist/…) via artistPath. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, usePathname, useRouter as useNextRouter } from "next/navigation";
 import type { Locale } from "@/lib/i18n";
@@ -26,7 +26,7 @@ type Ctx = {
   keepScroll: React.MutableRefObject<number>;
   businessInfo: BusinessInfo;
   t: ArtistStrings;
-  /** "/come-back" → "/nl/artist/come-back"; "/?p=x" → "/nl/artist?p=x" */
+  /** "/come-back" → "/artist/come-back" (en: "/en/artist/come-back"); "/?p=x" → "/artist?p=x" */
   href: (oldPath: string) => string;
 };
 

@@ -1,15 +1,15 @@
 "use client";
-/* Port of the old LangSwitch: keeps the current path, switches the /<lang>/ prefix. */
+/* Port of the old LangSwitch: keeps the current path, switches the language prefix (Dutch has none). */
 import React from "react";
 import { usePathname } from "next/navigation";
 import { useAppContext } from "../context/ArtistApp";
+import { switchLangPath } from "@/lib/routes";
 
 const ORDER = ["en", "nl", "fr"] as const;
 
 export default function LangSwitch({ className = "", ...props }: React.ComponentPropsWithoutRef<"div">) {
   const { locale: active, t } = useAppContext();
   const path = usePathname();
-  const rest = path.replace(/^\/[a-z]{2}(?=\/|$)/, "");
   const labels = { en: t.langEn, nl: t.langNl, fr: t.langFr };
 
   return (
@@ -27,7 +27,7 @@ export default function LangSwitch({ className = "", ...props }: React.Component
             </span>
           ) : (
             // Plain <a>: a language switch is a full navigation (the locale layout re-renders from scratch).
-            <a href={`/${code}${rest}`} hrefLang={code} lang={code} title={labels[code]} className="text-foreground/70 hover:text-foreground transition-colors">
+            <a href={switchLangPath(path, code)} hrefLang={code} lang={code} title={labels[code]} className="text-foreground/70 hover:text-foreground transition-colors">
               {code.toUpperCase()}
             </a>
           )}

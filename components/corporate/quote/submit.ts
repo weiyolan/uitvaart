@@ -2,6 +2,7 @@
    site's form (components/form/contact-schema.ts). The thank-you screen shows
    right away; only a failed send is reported, with a direct-contact fallback.
    (Port of the design's submit.js — payload shape and labels unchanged.) */
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
 
 type FieldType = "short-text" | "email" | "tel" | "single-choice" | "date" | "multi-choice" | "long-text";
 
@@ -58,7 +59,8 @@ export function submitQuote(
   values: Record<string, string>,
   opts: { lang?: string; estimate?: string; hp?: string; contact: { disp: string; mail: string }; onFail: (msg: string) => void },
 ) {
-  const lang = opts.lang || location.pathname.split("/")[1] || "en";
+  const first = location.pathname.split("/")[1];
+  const lang = opts.lang || (isLocale(first) ? first : DEFAULT_LOCALE);
   const body = quotePayload(values, { lang, estimate: opts.estimate, hp: opts.hp });
   return fetch("/api/contact", {
     method: "POST",

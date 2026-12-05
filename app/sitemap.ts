@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { LOCALE_IDS, type Locale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/jsonld";
-import { languageAlternates } from "@/lib/routes";
+import { langPrefix, languageAlternates } from "@/lib/routes";
 import { latest, loadSiteIndex } from "@/lib/site-index";
 
 type Page = { path: string; lastModified?: Date; priority: number; images?: string[] };
@@ -36,7 +36,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   return pages.flatMap(({ path, lastModified, priority, images }) => {
-    const at = (l: Locale) => `${SITE_URL}/${l}${path}`;
+    // Dutch without prefix (lib/routes.ts): https://…/prive, https://…/en/prive
+    const at = (l: Locale) => `${SITE_URL}${langPrefix(l) + path || "/"}`;
     return LOCALE_IDS.map((lang) => ({
       url: at(lang),
       lastModified,

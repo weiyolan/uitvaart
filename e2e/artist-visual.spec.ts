@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
    Baselines: `E2E_BASE_URL=... npx playwright test e2e/artist-visual.spec.ts --update-snapshots`. */
 test.use({ reducedMotion: "reduce" });
 const SHOT = { animations: "disabled", maxDiffPixelRatio: 0.02 } as const;
-const URL = "/nl/artist/talvez-ao";
+const URL = "/artist/talvez-ao";
 
 async function load(page: Page) {
   await page.goto(URL);

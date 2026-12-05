@@ -18,7 +18,7 @@ export default function NotFound() {
       <div>
         <p style={{ fontSize: "clamp(40px,8vw,96px)", margin: 0 }}>404</p>
         <p style={{ margin: "12px 0 24px" }}>Deze pagina bestaat niet (meer).</p>
-        <Link href="/nl" style={{ color: "inherit" }}>
+        <Link href="/" style={{ color: "inherit" }}>
           Naar de startpagina
         </Link>
       </div>

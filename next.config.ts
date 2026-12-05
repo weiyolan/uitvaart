@@ -14,8 +14,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     const cat = ":cat(set-photography|personal-work|portraits|products)";
     return [
-      { source: `/:lang(nl|en|fr)/artist/${cat}`, destination: "/:lang/artist", permanent: true },
-      { source: `/:lang(nl|en|fr)/artist/${cat}/:slug`, destination: "/:lang/artist/:slug", permanent: true },
+      // Dutch has no URL prefix (proxy.ts): /artist/…, and old /nl/artist/… links straight to it.
+      { source: `/:nl(nl)?/artist/${cat}`, destination: "/artist", permanent: true },
+      { source: `/:nl(nl)?/artist/${cat}/:slug`, destination: "/artist/:slug", permanent: true },
+      { source: `/:lang(en|fr)/artist/${cat}`, destination: "/:lang/artist", permanent: true },
+      { source: `/:lang(en|fr)/artist/${cat}/:slug`, destination: "/:lang/artist/:slug", permanent: true },
     ];
   },
 };

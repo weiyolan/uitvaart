@@ -10,12 +10,12 @@ async function links(page: Page, scope: string) {
 }
 
 test("same phone + e-mail in the private, service and corporate footers and the artist window", async ({ page }) => {
-  await page.goto("/nl/prive");
+  await page.goto("/prive");
   const prive = await links(page, "footer.foot");
   expect(prive.tel).toMatch(/^tel:\+\d{8,}$/);
   expect(prive.mail).toMatch(/^mailto:.+@.+/);
 
-  await page.goto("/nl/diensten/uitvaart");
+  await page.goto("/diensten/uitvaart");
   expect(await links(page, "footer.foot")).toEqual(prive);
 
   await page.goto("/en/corporate");

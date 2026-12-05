@@ -30,7 +30,7 @@ const side = (name: string, title: string, where: string, group: string) =>
   });
 
 /* Singleton (_id: "entryPage") — the full-screen choice between the private, the artist and
-   the corporate website at /nl, /en, /fr. */
+   the corporate website at /, /en, /fr. */
 export const entryPageType = defineType({
   name: "entryPage",
   title: "Keuzescherm",
