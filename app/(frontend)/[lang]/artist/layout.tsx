@@ -12,7 +12,7 @@ export default async function ArtistLayout({ children, params }: { children: Rea
   if (!isLocale(lang)) notFound();
   const shell = await loadShell(lang);
   return (
-    <div className={`artist ${artistFonts}`} data-mode="light">
+    <div className={`artist ${artistFonts}`} data-mode="light" suppressHydrationWarning>
       <SiteArrived site="artist" />
       <ArtistShell locale={lang} categories={shell?.categories ?? []} businessInfo={shell?.business ?? {}}>
         {children}

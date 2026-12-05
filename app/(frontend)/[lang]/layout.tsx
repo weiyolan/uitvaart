@@ -33,8 +33,8 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
 }
 
 /* Sets the stored theme before paint so dark mode never flashes: the private
-   site's on <html>, the corporate site's on .corp as soon as it is parsed. */
-const NO_FLASH_THEME = `try{if(localStorage.getItem('mw-theme')==='nacht')document.documentElement.setAttribute('data-theme','nacht');var m=localStorage.getItem('mw6-mode');if(m){var o=new MutationObserver(function(){var c=document.querySelector('.corp');if(c){c.dataset.mode=m;o.disconnect()}});o.observe(document.documentElement,{childList:true,subtree:true});addEventListener('DOMContentLoaded',function(){o.disconnect()})}}catch(e){}`;
+   site's on <html>, the corporate site's on .corp and the artist chapter's on .artist as soon as they are parsed. */
+const NO_FLASH_THEME = `try{if(localStorage.getItem('mw-theme')==='nacht')document.documentElement.setAttribute('data-theme','nacht');var m=localStorage.getItem('mw6-mode');if(m){var o=new MutationObserver(function(){var c=document.querySelector('.corp');if(c){c.dataset.mode=m;o.disconnect()}});o.observe(document.documentElement,{childList:true,subtree:true});addEventListener('DOMContentLoaded',function(){o.disconnect()})}if(/^\\/[a-z]{2}\\/artist(\\/|$)/.test(location.pathname)){var a=localStorage.getItem('mw-artist-mode');var d=a?a==='dark':matchMedia('(prefers-color-scheme:dark)').matches;var q=new MutationObserver(function(){var r=document.querySelector('.artist');if(r){r.dataset.mode=d?'dark':'light';q.disconnect()}});q.observe(document.documentElement,{childList:true,subtree:true});addEventListener('DOMContentLoaded',function(){q.disconnect()})}}catch(e){}`;
 
 /* Shared shell for the switcher, the private site and the corporate site.
    Fonts, stylesheets and smooth scroll live in each site's own layout. */
