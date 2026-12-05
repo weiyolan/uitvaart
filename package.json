@@ -15,7 +15,8 @@
     "migrate:b-cleanup": "tsx --env-file-if-exists=.env.local scripts/migrate/b-cleanup.ts",
     "test": "vitest run",
     "e2e": "playwright test --trace off",
-    "migrate:artist": "tsx --env-file-if-exists=.env.local scripts/migrate/artist-import.ts"
+    "migrate:artist": "tsx --env-file-if-exists=.env.local scripts/migrate/artist-import.ts",
+    "migrate:corporate-photos": "tsx --env-file-if-exists=.env.local scripts/migrate/corporate-photos.ts"
   },
   "overrides": {
     "jsdom": "24.1.0",
