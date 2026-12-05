@@ -253,7 +253,7 @@ export default function ProjectCarousel({
       aria-label={dialogLabel}
       // While closed, keep its buttons out of the Tab order and away from screen readers.
       inert={!open}
-      className={`carouselContainer focus:outline-hidden w-full h-[100dvh] z-[100] fixed overscroll-y-none overflow-y-hidden top-0 invisible opacity-0 text-foreground ${open ? "pointer-events-auto" : "pointer-events-none"}`}
+      className={`carouselContainer focus:outline-hidden w-full h-[100dvh] z-[100] fixed overscroll-y-none overflow-y-hidden top-0 left-0 invisible opacity-0 text-foreground ${open ? "pointer-events-auto" : "pointer-events-none"}`}
       onPointerDownCapture={(e) => {
         pointerStartRef.current = { x: e.clientX, y: e.clientY };
       }}
@@ -262,7 +262,7 @@ export default function ProjectCarousel({
         const moved = p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10;
         if (!moved && (e.target === sheetRef.current || e.target === backdropRef.current)) animatedClose();
       }}>
-      <div ref={backdropRef} aria-hidden className="absolute inset-0 bg-background/95 " />
+      <div ref={backdropRef} aria-hidden className="absolute inset-0 bg-background/80 " />
       {/* Thin hairline framing the top edge of the modal */}
       <div aria-hidden className="absolute top-0 inset-x-0 h-px bg-foreground opacity-20 z-[4] pointer-events-none" />
       <Layout cardSection className="carouselContainer relative h-full flex items-center justify-center ">
