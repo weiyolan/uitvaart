@@ -15,9 +15,9 @@ import { LOCALES } from "./lib/i18n";
 
 /* Types that are created/ordered by the seed + structure, not via the
    "new document" menu. */
-const LOCKED_TYPES = ["siteSettings", "homePage", "service", "mailSettings", "contactMessage"];
+const LOCKED_TYPES = ["siteSettings", "homePage", "service", "mailSettings", "contactMessage", "artistCategory", "artistPage"];
 /* Singletons should not be deleted or duplicated from the Studio. */
-const SINGLETON_TYPES = ["siteSettings", "homePage", "mailSettings", "corporatePage", "corporateQuote", "entryPage"];
+const SINGLETON_TYPES = ["siteSettings", "homePage", "mailSettings", "corporatePage", "corporateQuote", "entryPage", "artistPage"];
 
 export default defineConfig({
   basePath: "/studio",
@@ -53,6 +53,17 @@ export default defineConfig({
   ],
   schema: {
     types: schemaTypes,
+    // "New project" inside Artist website → Projecten → <categorie> pre-fills that category.
+    templates: (prev) => [
+      ...prev,
+      {
+        id: "artistProject-cat",
+        title: "Project (artist) in categorie",
+        schemaType: "artistProject",
+        parameters: [{ name: "cat", type: "string" }],
+        value: (p: { cat: string }) => ({ categories: [p.cat] }),
+      },
+    ],
   },
   form: {
     components: {

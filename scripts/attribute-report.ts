@@ -1,5 +1,6 @@
 /* Counts Sanity "attributes" (unique path + JSON datatype, arrays as `path[]`).
- * Usage: attribute-report.ts (--file export.json|ndjson | --project <id>) [--schema schema.json] [--depth 2] */
+ * Usage: attribute-report.ts (--file export.json|ndjson | --project <id>) [--merge more.ndjson]… [--schema schema.json] [--depth 2]
+ * --merge (repeatable) adds the docs of another export before counting; a doc with the same _id replaces the earlier one. */
 import fs from 'node:fs'
 
 type Doc = { _type: string; [k: string]: unknown }
@@ -16,17 +17,31 @@ const arg = (n: string) => {
   return i > -1 ? process.argv[i + 1] : undefined
 }
 
-async function load(): Promise<Doc[]> {
-  const file = arg('file')
-  if (file) {
-    const raw = fs.readFileSync(file, 'utf8')
-    try {
-      const j = JSON.parse(raw)
-      return Array.isArray(j) ? j : j.result
-    } catch {
-      return raw.split('\n').filter(Boolean).map((l) => JSON.parse(l))
-    }
+const args = (n: string) => process.argv.flatMap((a, i) => (a === `--${n}` && process.argv[i + 1] ? [process.argv[i + 1]] : []))
+
+function readDocs(file: string): Doc[] {
+  const raw = fs.readFileSync(file, 'utf8')
+  try {
+    const j = JSON.parse(raw)
+    return Array.isArray(j) ? j : j.result ?? [j]
+  } catch {
+    return raw.split('\n').filter(Boolean).map((l) => JSON.parse(l))
   }
+}
+
+async function load(): Promise<Doc[]> {
+  const base = await loadBase()
+  const extra = args('merge').flatMap(readDocs)
+  if (!extra.length) return base
+  const byId = new Map<string, Doc>()
+  for (const d of [...base, ...extra]) byId.set(String(d._id ?? Math.random()), d)
+  console.error(`(merged ${extra.length} docs from ${args('merge').join(', ')})`)
+  return [...byId.values()]
+}
+
+async function loadBase(): Promise<Doc[]> {
+  const file = arg('file')
+  if (file) return readDocs(file)
   const project = arg('project')
   if (!project) throw new Error('Pass --file <export> or --project <id>')
   const token = process.env.SANITY_API_READ_TOKEN || process.env.SANITY_API_WRITE_TOKEN

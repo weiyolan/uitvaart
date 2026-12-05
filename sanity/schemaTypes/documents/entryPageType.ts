@@ -1,5 +1,5 @@
 import { defineField, defineType } from "sanity";
-import { CaseIcon, HeartIcon, SearchIcon, SplitVerticalIcon, TextIcon } from "@sanity/icons";
+import { CaseIcon, HeartIcon, ImagesIcon, SearchIcon, SplitVerticalIcon, TextIcon } from "@sanity/icons";
 import { EntryOverviewInput } from "../../components/overviews";
 
 const side = (name: string, title: string, where: string, group: string) =>
@@ -29,7 +29,7 @@ const side = (name: string, title: string, where: string, group: string) =>
     ],
   });
 
-/* Singleton (_id: "entryPage") — the full-screen choice between the private and
+/* Singleton (_id: "entryPage") — the full-screen choice between the private, the artist and
    the corporate website at /nl, /en, /fr. */
 export const entryPageType = defineType({
   name: "entryPage",
@@ -39,17 +39,19 @@ export const entryPageType = defineType({
   components: { input: EntryOverviewInput },
   groups: [
     { name: "private", title: "1. Links · Privé", icon: HeartIcon, default: true },
-    { name: "corporate", title: "2. Rechts · Corporate", icon: CaseIcon },
-    { name: "texts", title: "3. Kleine teksten", icon: TextIcon },
+    { name: "artist", title: "2. Midden · Artist", icon: ImagesIcon },
+    { name: "corporate", title: "3. Rechts · Corporate", icon: CaseIcon },
+    { name: "texts", title: "4. Kleine teksten", icon: TextIcon },
     { name: "seo", title: "Google & delen", icon: SearchIcon },
   ],
   fields: [
     side("privateSide", "Linkerhelft — privé website", "De linkerhelft (op gsm: bovenaan)", "private"),
+    side("artistSide", "Midden — artist website", "Het middelste deel (op gsm: in het midden)", "artist"),
     side("corporateSide", "Rechterhelft — corporate website", "De rechterhelft (op gsm: onderaan)", "corporate"),
     defineField({
       name: "centerWord",
       title: "Woordje op de schuine lijn",
-      description: "Staat in het midden, op de lijn tussen beide helften. bv. “of”.",
+      description: "Staat in het midden, op de lijnen tussen de delen. bv. “of”.",
       type: "internationalizedArrayString",
       group: "texts",
     }),

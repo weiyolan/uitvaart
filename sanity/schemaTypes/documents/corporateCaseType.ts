@@ -114,6 +114,12 @@ export const corporateCaseType = defineType({
       options: { layout: "grid" },
     }),
     defineField({
+      name: "seo",
+      title: "Google & delen",
+      description: "Optioneel. Leeg = klant + titel en de korte beschrijving.",
+      type: "seo",
+    }),
+    defineField({
       name: "order",
       title: "Volgorde",
       description: "Lager = eerder in de lijst.",

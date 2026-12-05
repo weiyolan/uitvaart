@@ -337,6 +337,18 @@ const ENTRY_SECTIONS: Section[] = [
     ],
   },
   {
+    title: "Midden · artist website",
+    icon: ImagesIcon,
+    where: "Het middelste deel (op gsm in het midden). Klik = naar de artist website (set-fotografie, persoonlijk werk).",
+    spots: [
+      text("Kleine regel", "artistSide.overline"),
+      text("Titel", "artistSide.title"),
+      text("Zin", "artistSide.line"),
+      text("Knop", "artistSide.cta"),
+      photo("Foto", "artistSide.photo"),
+    ],
+  },
+  {
     title: "Rechterhelft · corporate website",
     icon: CaseIcon,
     where: "De rechterhelft (op gsm onderaan). Klik = naar de corporate website (events, bedrijven).",
@@ -352,7 +364,7 @@ const ENTRY_SECTIONS: Section[] = [
     title: "Kleine teksten",
     icon: MenuIcon,
     optional: true,
-    where: "Woordje op de schuine lijn, label ‘laatst bezocht’ en de onzichtbare paginatitel.",
+    where: "Woordje op de schuine lijnen, label ‘laatst bezocht’ en de onzichtbare paginatitel.",
     spots: [text("Op de lijn", "centerWord"), text("Laatst bezocht", "lastVisited"), text("Paginatitel", "heading")],
   },
   seo("de standaard uit Op elke pagina"),
@@ -523,3 +535,21 @@ const QUOTE_SECTIONS: Section[] = [
 ];
 
 export const CorporateQuoteOverviewInput = overviewInput({ label: "Offerte-instellingen", sections: QUOTE_SECTIONS, storageKey: "overview-corporate-quote", baseLocale: "en" });
+
+/* ---------- Artist website (/nl/artist) ---------- */
+
+const artistCat = (key: string, title: string): DocRef => ({ id: `artistCategory-${key}`, type: "artistCategory", title });
+const ARTIST_SECTIONS: Section[] = [
+  {
+    title: "1. Kaarten per categorie",
+    icon: ImagesIcon,
+    where: "De startpagina is een carrousel met één kaart per categorie: naam, beschrijving, foto en achtergrondkleur. De projecten zelf staan onder Artist website → Projecten.",
+    spots: [
+      there("Set-fotografie", artistCat("bts", "Set-fotografie"), "name"),
+      there("Persoonlijk werk", artistCat("art", "Persoonlijk werk"), "name"),
+    ],
+  },
+  seo("de naam en beschrijving van de eerste categorie"),
+];
+
+export const ArtistOverviewInput = overviewInput({ label: "Artist website", sections: ARTIST_SECTIONS, storageKey: "overview-artist", baseLocale: "en" });

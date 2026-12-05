@@ -15,6 +15,25 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type Position = {
+  lg?: Lg;
+  sm?: Sm;
+};
+
+export type Lg = {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+};
+
+export type Sm = {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+};
+
 export type ContactMessage = {
   _id: string;
   _type: "contactMessage";
@@ -374,6 +393,73 @@ export type Geopoint = {
   lat?: number;
   lng?: number;
   alt?: number;
+};
+
+export type ArtistProject = {
+  _id: string;
+  _type: "artistProject";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  discipline?: string;
+  slug?: Slug;
+  categories?: Array<string>;
+  date?: string;
+  location?: InternationalizedArrayString;
+  description?: InternationalizedArrayText;
+  cover?: PhotoReference;
+  gallery?: Array<
+    {
+      _key: string;
+    } & ArtistShot
+  >;
+  gridCols?: {
+    lg?: number;
+    sm?: number;
+  };
+  credits?: Array<{
+    role?:
+      | "by"
+      | "artist"
+      | "album"
+      | "directed"
+      | "produced"
+      | "designed"
+      | "created"
+      | "developed"
+      | "commissioned";
+    names?: Array<string>;
+    _type: "credit";
+    _key: string;
+  }>;
+  partnerLink?: string;
+  seo?: Seo;
+};
+
+export type ArtistCategory = {
+  _id: string;
+  _type: "artistCategory";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  slug?: Slug;
+  name?: InternationalizedArrayString;
+  shortName?: InternationalizedArrayString;
+  description?: InternationalizedArrayText;
+  cover?: PhotoReference;
+  bgColor?: string;
+  order?: number;
+  seo?: Seo;
+};
+
+export type ArtistPage = {
+  _id: string;
+  _type: "artistPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  seo?: Seo;
 };
 
 export type CorporateQuote = {
@@ -890,6 +976,7 @@ export type CorporateCase = {
       _key: string;
     } & PhotoReference
   >;
+  seo?: Seo;
   order?: number;
 };
 
@@ -900,6 +987,13 @@ export type EntryPage = {
   _updatedAt: string;
   _rev: string;
   privateSide?: {
+    overline?: InternationalizedArrayString;
+    title?: InternationalizedArrayString;
+    line?: InternationalizedArrayString;
+    cta?: InternationalizedArrayString;
+    photo?: PhotoReference;
+  };
+  artistSide?: {
     overline?: InternationalizedArrayString;
     title?: InternationalizedArrayString;
     line?: InternationalizedArrayString;
@@ -917,6 +1011,13 @@ export type EntryPage = {
   lastVisited?: InternationalizedArrayString;
   heading?: InternationalizedArrayString;
   seo?: Seo;
+};
+
+export type ArtistShot = {
+  _type: "artistShot";
+  photo?: PhotoReference;
+  border?: boolean;
+  position?: Position;
 };
 
 export type FormStep = {
@@ -1104,6 +1205,9 @@ export type SanityImageAsset = {
 };
 
 export type AllSanitySchemaTypes =
+  | Position
+  | Lg
+  | Sm
   | ContactMessage
   | MailSettings
   | ServiceReference
@@ -1117,11 +1221,15 @@ export type AllSanitySchemaTypes =
   | Slug
   | SiteSettings
   | Geopoint
+  | ArtistProject
+  | ArtistCategory
+  | ArtistPage
   | CorporateQuote
   | CorporateCaseReference
   | CorporatePage
   | CorporateCase
   | EntryPage
+  | ArtistShot
   | FormStep
   | LocalizedParagraph
   | LocalizedItem

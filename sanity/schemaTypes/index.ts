@@ -15,6 +15,9 @@ import { entryPageType } from "./documents/entryPageType";
 import { corporatePageType } from "./documents/corporatePageType";
 import { corporateCaseType } from "./documents/corporateCaseType";
 import { corporateQuoteType } from "./documents/corporateQuoteType";
+import { artistProjectType, artistShotType } from "./documents/artistProjectType";
+import { artistCategoryType } from "./documents/artistCategoryType";
+import { artistPageType } from "./documents/artistPageType";
 
 export const schemaTypes: SchemaTypeDefinition[] = [
   // objects
@@ -24,12 +27,16 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   localizedItemType,
   localizedParagraphType,
   formStepType,
+  artistShotType,
   // documents
   photoType,
   entryPageType,
   corporatePageType,
   corporateCaseType,
   corporateQuoteType,
+  artistPageType,
+  artistCategoryType,
+  artistProjectType,
   siteSettingsType,
   homePageType,
   serviceType,

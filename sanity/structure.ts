@@ -1,12 +1,14 @@
 import type { StructureResolver } from "sanity/structure";
-import { CaseIcon, CogIcon, CommentIcon, DocumentIcon, EnvelopeIcon, HomeIcon, ImagesIcon, InboxIcon, ProjectsIcon, SplitVerticalIcon, BillIcon } from "@sanity/icons";
+import { CaseIcon, CogIcon, FolderIcon, CommentIcon, DocumentIcon, EnvelopeIcon, HomeIcon, ImagesIcon, InboxIcon, ProjectsIcon, SplitVerticalIcon, BillIcon } from "@sanity/icons";
 import { PhotoLibraryPane } from "./components/PhotoLibraryPane";
+import { ARTIST_CATEGORIES } from "../lib/artist/categories";
 
 /* Follows the website, most-used first (see SANITY.md → "Studio UX"):
    1. Berichten — what came in (inbox), newest first; corporate requests apart
    2. Startpagina — the choice between the two websites
    3. Privé website — one item per page, in site order, then "Op elke pagina"
-   4. Corporate website — homepagina, projecten, offerte (page order)
+   4. Artist website — overzicht, categorieën, projecten per categorie
+   5. Corporate website — homepagina, projecten, offerte (page order)
    5. Beeldbibliotheek (shared by both websites)
    6. Mail & berichten
    Every page is one click away; every document at most two. Each page
@@ -66,6 +68,59 @@ export const structure: StructureResolver = (S) =>
         .title("Op elke pagina")
         .icon(CogIcon)
         .child(S.document().schemaType("siteSettings").documentId("siteSettings").title("Op elke pagina — menu, contact, footer")),
+      S.divider().title("Artist website"),
+      S.listItem()
+        .id("artistPage")
+        .title("Overzicht")
+        .icon(ImagesIcon)
+        .child(S.document().schemaType("artistPage").documentId("artistPage").title("Artist website — overzicht")),
+      S.listItem()
+        .id("artistCategories")
+        .title("Categorieën")
+        .icon(FolderIcon)
+        .child(
+          S.list()
+            .title("Categorieën")
+            .items(
+              ARTIST_CATEGORIES.map((c) =>
+                S.listItem()
+                  .id(`artistCategory-${c.key}`)
+                  .title(c.title)
+                  .icon(FolderIcon)
+                  .child(S.document().schemaType("artistCategory").documentId(`artistCategory-${c.key}`).title(c.title)),
+              ),
+            ),
+        ),
+      S.listItem()
+        .id("artistProjects")
+        .title("Projecten")
+        .icon(ProjectsIcon)
+        .child(
+          S.list()
+            .title("Projecten (artist)")
+            .items([
+              ...ARTIST_CATEGORIES.map((c) =>
+                S.listItem()
+                  .id(`artistProjects-${c.key}`)
+                  .title(c.title)
+                  .icon(ProjectsIcon)
+                  .child(
+                    S.documentList()
+                      .title(c.title)
+                      .schemaType("artistProject")
+                      .filter(`_type == "artistProject" && $cat in categories`)
+                      .params({ cat: c.key })
+                      .initialValueTemplates([S.initialValueTemplateItem("artistProject-cat", { cat: c.key })])
+                      .defaultOrdering([{ field: "date", direction: "desc" }]),
+                  ),
+              ),
+              S.divider(),
+              S.listItem()
+                .id("artistProjects-all")
+                .title("Alle projecten")
+                .child(S.documentTypeList("artistProject").title("Alle projecten").defaultOrdering([{ field: "date", direction: "desc" }])),
+            ]),
+        ),
       S.divider().title("Corporate website"),
       S.listItem()
         .id("corporatePage")

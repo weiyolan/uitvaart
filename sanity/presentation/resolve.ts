@@ -11,6 +11,9 @@ export const resolve: PresentationPluginOptions["resolve"] = {
     { route: "/:lang/prive", filter: `_type == "homePage" && _id == "homePage"` },
     { route: "/:lang/corporate", filter: `_type == "corporatePage" && _id == "corporatePage"` },
     { route: "/:lang/corporate/work/:slug", filter: `_type == "corporateCase" && slug.current == $slug` },
+    { route: "/:lang/artist", filter: `_type == "artistPage" && _id == "artistPage"` },
+    { route: "/:lang/artist/:category", filter: `_type == "artistCategory" && slug.current == $category` },
+    { route: "/:lang/artist/:category/:slug", filter: `_type == "artistProject" && slug.current == $slug` },
     { route: "/:lang/diensten/:slug", filter: `_type == "service" && slug.current == $slug` },
   ]),
 };
