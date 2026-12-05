@@ -118,3 +118,11 @@ Data today: 21 projects (18 `bts`, 3 `art`), all w/ cover + description + 5–51
 - Carousel feel w/ 21 cards: the stacked-depth look was tuned for few cards (`Z_DISTANCE 150`, back-fade over `halfTotal`). With N=21 `halfTotal` is large → back cards stay visible longer; may need `backDepth` relative to a fixed depth (e.g. 6 cards) instead of `halfTotal`. Tune visually in Phase 3.
 - Background colour per project changes on every scroll step (0.8s transition) — fine, but check flashing on fast wheel.
 - Old miloweiler.com stays as is → no redirects from that domain needed now.
+
+## Phase 9 — visual testing (screenshots + Playwright)
+Detail in `docs/artist-flat-navigation-plan.html` §9:
+- **A. Baseline:** screenshots of the current site before the work starts.
+- **B. Screenshot suite:** 17 states × 5 viewports (1440 / 1180 / 1024 / iPhone 13 / 360), saved as a contact sheet and checked against pass criteria.
+- **C. Frame strips:** capture one scroll step, a fast wheel and a far jump to tune `BACK_VISIBLE`.
+- **D. Visual regression:** a committed `e2e/artist-visual.spec.ts` with `toHaveScreenshot` on the stable parts (project header, nav, mobile menu, footer). The carousel is excluded because it's animated.
+- **Per-commit gate:** every commit must pass its functional and screenshot checks. Repeat B and the e2e run against the Netlify host after deploy.

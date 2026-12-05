@@ -60,6 +60,12 @@
   <a href="#p6">6. Studio</a>
   <a href="#p7">7. SEO</a>
   <a href="#p8">8. Tests</a>
+  <a href="#p9">9. Visual testing (screenshots)</a>
+  <a class="sub" href="#p9-before">Baseline (before)</a>
+  <a class="sub" href="#p9-shots">Screenshot suite</a>
+  <a class="sub" href="#p9-tune">Tuning loop</a>
+  <a class="sub" href="#p9-regress">Visual regression</a>
+  <a class="sub" href="#p9-percommit">Per-commit gate</a>
   <a href="#verify">Verification checklist</a>
   <a href="#files">Files touched</a>
   <a href="#risks">Risks &amp; rollback</a>
@@ -67,7 +73,7 @@
 
 <main>
 <h1>Artist chapter — flat navigation</h1>
-<div class="meta">Implementation plan v1.1 · repo <code>weiyolan/uitvaart</code> · branch <code>ccr-2efd6b23-ev7csz</code> · companion to <code>docs/artist-flat-navigation-plan.md</code><br>
+<div class="meta">Implementation plan v1.2 · repo <code>weiyolan/uitvaart</code> · branch <code>ccr-2efd6b23-ev7csz</code> · companion to <code>docs/artist-flat-navigation-plan.md</code><br>
 Stack: Next 16.2.8 (App Router, SSG) · React 19.2 · Sanity 5.30 · gsap 3 (Observer, SplitText) · Lenis · Tailwind 4 · Playwright · Vitest · Netlify (<code>@netlify/plugin-nextjs</code>)</div>
 
 <!-- ================================================================ -->
@@ -106,9 +112,9 @@ Stack: Next 16.2.8 (App Router, SSG) · React 19.2 · Sanity 5.30 · gsap 3 (Obs
 <tr><td>3</td><td><code>artist: drop category nav from shell</code></td><td>1 (shell query), 3</td></tr>
 <tr><td>4</td><td><code>artist: SEO for flat structure (JSON-LD, sitemap)</code></td><td>7</td></tr>
 <tr><td>5</td><td><code>studio: hide artist categories, artistPage.cover, slug guard</code></td><td>6</td></tr>
-<tr><td>6</td><td><code>test: artist e2e for flat navigation</code></td><td>8</td></tr>
+<tr><td>6</td><td><code>test: artist e2e + visual regression for flat navigation</code></td><td>8, 9</td></tr>
 </table>
-<p>Then run <code>npm run typegen</code> after every query change (commits 1–5) and commit <code>sanity/types.ts</code> + <code>schema.json</code> with it.</p>
+<p>Each commit passes its <a href="#p9-percommit">test gate</a> (functional + screenshots) before the next starts. Then run <code>npm run typegen</code> after every query change (commits 1–5) and commit <code>sanity/types.ts</code> + <code>schema.json</code> with it.</p>
 
 <!-- ================================================================ -->
 <h2 id="p1">1. Queries — <code>sanity/lib/queries.ts</code></h2>
@@ -904,7 +910,233 @@ test("metadata: canonical, hreflang, JSON-LD", async ({ page }) =&gt; {
 <span class="a">  await page.goto("/en/artist"); await page.waitForTimeout(2500);</span>
 <span class="a">  expect(big.length).toBeLessThanOrEqual(7);</span>
 <span class="a">});</span></code></pre>
-<p>The perf test depends on the loader's <code>w</code> param (<code>lib/sanity-image-loader.ts</code>). Check the param name before relying on it.</p>
+<p>The perf test relies on the loader's <code>w</code> param, which is confirmed: <code>lib/sanity-image-loader.ts:13</code> sets <code>w</code> = rendered width.</p>
+
+<!-- ================================================================ -->
+<h2 id="p9">9. Visual testing — screenshots + Playwright</h2>
+<p>The functional e2e tests (§8) prove that navigation works, but not that it looks right. The main risk of this change is visual: how the depth stack feels with 21 cards, long titles, the rail, and the mobile layout. So every phase that touches UI is checked with screenshots taken by Playwright. CLAUDE.md asks for the <em>playwright-cli</em> skill; when that skill isn't available in the session, use the Playwright scripts below with the pre-installed Chromium. Never run <code>playwright install</code>.</p>
+
+<table>
+<tr><th>Layer</th><th>What</th><th>When</th><th>Output</th></tr>
+<tr><td>A. Baseline</td><td>Screenshots of the <em>current</em> site before any change</td><td>once, before commit 1</td><td><code>scratchpad/shots/before/*.png</code></td></tr>
+<tr><td>B. Screenshot suite</td><td>Fixed set of states × viewports on the new build</td><td>after each UI commit (2, 3, 5) + final</td><td><code>scratchpad/shots/after/*.png</code> + a contact sheet <code>index.html</code></td></tr>
+<tr><td>C. Tuning loop</td><td>Frame strips of a scroll step / far jump for <code>BACK_VISIBLE</code>, bg flashing</td><td>during Phase 4</td><td><code>scratchpad/shots/tune/*.png</code></td></tr>
+<tr><td>D. Visual regression</td><td><code>toHaveScreenshot()</code> on stable pages (project page, nav, footer)</td><td>committed; every <code>npm run e2e</code></td><td><code>e2e/artist-visual.spec.ts-snapshots/</code></td></tr>
+<tr><td>E. Functional e2e</td><td>§8 spec</td><td>every commit</td><td>pass/fail</td></tr>
+</table>
+
+<h3>Setup (all layers)</h3>
+<pre><code>npm run build                               # SSG build = what Netlify serves
+npx next start -p 3100 &amp;                    # or let playwright.config's webServer start it
+SHOTS=/tmp/claude-0/…/scratchpad/shots      # session scratchpad; never commit screenshots of layer A–C</code></pre>
+<ul>
+  <li><strong>Viewports:</strong> the same as <code>playwright.config.ts</code>, desktop 1440×900 and "iPhone 13" (390×844), plus 3 extras for layout breakpoints: 1024×768 (the wheel breakpoint), 1180×800 (where the rail <code>| 01</code> suffix kicks in) and 360×740 (small Android).</li>
+  <li><strong>Pixel density:</strong> screenshots meant for review by people (shared with Milo) use <code>deviceScaleFactor: 2</code>; internal checks use 1.</li>
+  <li><strong>Determinism:</strong> <code>reducedMotion: "reduce"</code> for static states (the rail snaps, the description shows immediately). For the reveal and feel checks, use normal motion and fixed waits (<code>waitForTimeout(1500)</code> ≈ initial reveal + 0.8s step lock). Also wait for <code>document.fonts.ready</code> and for front-card images (<code>img.complete</code>).</li>
+</ul>
+
+<h3 id="p9-before">A. Baseline (before)</h3>
+<p>Capture the same states as B on the current build: home with category cards 1–2, a category page, a project page, the mobile menu and the <code>/nl</code> selection screen. This gives a side-by-side for review and is the reference for "unchanged" pages (project page body, footer, selection screen panel image).</p>
+
+<h3 id="p9-shots">B. Screenshot suite — <code>scripts/shots.artist.tmp.ts</code></h3>
+<p>This is a temporary script (not committed; deleted after the work), run with <code>npx tsx scripts/shots.artist.tmp.ts before|after</code>.</p>
+<pre><code>import { chromium, devices, type Page } from "playwright";
+import { mkdirSync, writeFileSync } from "node:fs";
+
+const BASE = process.env.BASE ?? "http://localhost:3100";
+const OUT = `${process.env.SHOTS}/${process.argv[2] ?? "after"}`;
+mkdirSync(OUT, { recursive: true });
+
+const VIEWPORTS = {
+  desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
+  laptop:  { viewport: { width: 1180, height: 800 }, deviceScaleFactor: 1 },
+  tablet:  { viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 },
+  phone:   { ...devices["iPhone 13"] },
+  small:   { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+} as const;
+
+const settle = async (page: Page, ms = 1500) =&gt; {
+  await page.evaluate(() =&gt; document.fonts.ready);
+  await page.waitForTimeout(ms);
+};
+const wheel = async (page: Page, n: number) =&gt; {
+  for (let i = 0; i &lt; Math.abs(n); i++) { await page.mouse.wheel(0, n &gt; 0 ? 120 : -120); await page.waitForTimeout(900); }
+};
+const key = async (page: Page, k: string, n = 1) =&gt; { for (let i = 0; i &lt; n; i++) { await page.keyboard.press(k); await page.waitForTimeout(900); } };
+
+type Shot = { name: string; path: string; act?: (p: Page) =&gt; Promise&lt;void&gt;; full?: boolean; only?: (keyof typeof VIEWPORTS)[] };
+const SHOTS: Shot[] = [
+  { name: "home-01",            path: "/nl/artist" },
+  { name: "home-02",            path: "/nl/artist", act: (p) =&gt; key(p, "ArrowDown") },
+  { name: "home-07",            path: "/nl/artist", act: (p) =&gt; key(p, "ArrowDown", 6) },
+  { name: "home-21-wrap",       path: "/nl/artist", act: (p) =&gt; key(p, "ArrowUp") },          // wrap-around to last
+  { name: "home-longest-title", path: "/nl/artist?p=what-remains-the-derniere" },              // confirm slug from data
+  { name: "home-en",            path: "/en/artist" },
+  { name: "home-fr",            path: "/fr/artist" },                                           // longer strings
+  { name: "home-mid-step",      path: "/nl/artist", act: async (p) =&gt; { await p.keyboard.press("ArrowDown"); await p.waitForTimeout(250); } },
+  { name: "project-top",        path: "/nl/artist/talvez-ao" },
+  { name: "project-full",       path: "/nl/artist/talvez-ao", full: true },
+  { name: "project-lightbox",   path: "/nl/artist/talvez-ao?photo=3" },
+  { name: "project-back-hover", path: "/nl/artist/talvez-ao", act: (p) =&gt; p.getByRole("link", { name: /alle projecten/i }).first().hover(), only: ["desktop"] },
+  { name: "nav-mobile-open",    path: "/nl/artist/talvez-ao", act: (p) =&gt; p.locator('[data-transition="nav"] button').first().click(), only: ["phone", "small"] },
+  { name: "nav-desktop-hover",  path: "/nl/artist/talvez-ao", act: (p) =&gt; p.getByRole("link", { name: /^artist$/i }).first().hover(), only: ["desktop"] },
+  { name: "footer",             path: "/nl/artist/talvez-ao", act: (p) =&gt; p.evaluate(() =&gt; window.scrollTo(0, document.body.scrollHeight)) },
+  { name: "selection-screen",   path: "/nl" },
+  { name: "redirect-category",  path: "/nl/artist/set-photography" },                         // must show the carousel
+];
+
+(async () =&gt; {
+  const browser = await chromium.launch();
+  const rows: string[] = [];
+  for (const [vp, ctxOpts] of Object.entries(VIEWPORTS)) {
+    const ctx = await browser.newContext({ ...ctxOpts });
+    for (const s of SHOTS) {
+      if (s.only &amp;&amp; !s.only.includes(vp as keyof typeof VIEWPORTS)) continue;
+      const page = await ctx.newPage();
+      const errors: string[] = [];
+      page.on("pageerror", (e) =&gt; errors.push(String(e)));
+      page.on("console", (m) =&gt; m.type() === "error" &amp;&amp; errors.push(m.text()));
+      await page.goto(BASE + s.path, { waitUntil: "networkidle" });
+      await settle(page);
+      if (s.act) { await page.mouse.move(700, 450).catch(() =&gt; {}); await s.act(page); await settle(page, 600); }
+      const file = `${vp}--${s.name}.png`;
+      await page.screenshot({ path: `${OUT}/${file}`, fullPage: !!s.full });
+      rows.push(`&lt;figure&gt;&lt;img src="${file}" loading="lazy"&gt;&lt;figcaption&gt;${vp} · ${s.name}${errors.length ? ` · ⚠ ${errors.length} errors` : ""}&lt;/figcaption&gt;&lt;/figure&gt;`);
+      if (errors.length) console.warn(vp, s.name, errors);
+      await page.close();
+    }
+    await ctx.close();
+  }
+  writeFileSync(`${OUT}/index.html`, `&lt;!doctype html&gt;&lt;style&gt;body{font:13px system-ui;background:#111;color:#ddd;display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px;padding:16px}img{width:100%;border:1px solid #333}&lt;/style&gt;${rows.join("")}`);
+  await browser.close();
+})();</code></pre>
+<p><strong>Review:</strong> open <code>shots/after/index.html</code> (the contact sheet) next to <code>shots/before/index.html</code>. The key frames go to Milo for sign-off: desktop home-01, home-07, the longest title, phone home, project top and the mobile menu.</p>
+
+<h4>What to look for, per state</h4>
+<table>
+<tr><th>State</th><th>Pass criteria</th></tr>
+<tr><td>home-01 / 02 / 07</td><td>
+  <ul>
+    <li>4–6 cards visible behind the front card, fading smoothly (not ~10).</li>
+    <li>Front title fully revealed, kicker above it, "N foto's" top right.</li>
+    <li>Description ≤ 4 lines, not overlapping the title.</li>
+    <li>Background colour matches the cover.</li>
+  </ul>
+</td></tr>
+<tr><td>home-21-wrap</td><td>Counter <code>21 / 21</code>; the stack behind shows cards 20, 19, … with no gap or duplicate.</td></tr>
+<tr><td>home-longest-title</td><td>
+  <ul>
+    <li>Title ≤ 2 lines on phone and ≤ 2 on desktop.</li>
+    <li>Rail label truncated with "…", never overlapping the card (laptop 1180).</li>
+  </ul>
+</td></tr>
+<tr><td>home-fr</td><td>Strings fit (counter, location, kicker).</td></tr>
+<tr><td>home-mid-step</td><td>The front card is mid-transition with no blank frame, and the lqip shows instead of white on cards that are not yet loaded.</td></tr>
+<tr><td>phone / small home</td><td>
+  <ul>
+    <li>Rail strip under the card shows ≤ 3 titles, 2-line clamp.</li>
+    <li>Description below the strip, not clipped by the bottom bar.</li>
+    <li>Stars hidden at 360, counter visible.</li>
+  </ul>
+</td></tr>
+<tr><td>project-top</td><td>"Alle projecten" back link; prev/next visible ≥ md; no category text anywhere.</td></tr>
+<tr><td>project-full, lightbox, footer</td><td>Identical to the baseline except the footer portfolio column (single "Artist" link).</td></tr>
+<tr><td>nav-*</td><td>Desktop has no dropdown on hover; the mobile menu has no sub-items and "Artist" is underlined on the project page.</td></tr>
+<tr><td>selection-screen</td><td>Artist panel image identical to the baseline (after the <code>artistPage.cover</code> patch).</td></tr>
+<tr><td>redirect-category</td><td>Shows the carousel (URL <code>/nl/artist</code>).</td></tr>
+<tr><td>all</td><td>No ⚠ console errors in the contact sheet captions.</td></tr>
+</table>
+
+<h3 id="p9-tune">C. Tuning loop — frame strips (Phase 4)</h3>
+<p>A single screenshot can't show how motion feels, so capture <strong>frame strips</strong>: N screenshots at fixed intervals during one step, laid out side by side. This is used to pick <code>BACK_VISIBLE</code> (4–7) and to check the background-colour flash and the far-jump teleport.</p>
+<pre><code>// scripts/frames.artist.tmp.ts — npx tsx scripts/frames.artist.tmp.ts &lt;label&gt;
+import { chromium } from "playwright";
+const BASE = process.env.BASE ?? "http://localhost:3100", OUT = `${process.env.SHOTS}/tune`;
+const strip = async (page, name: string, trigger: () =&gt; Promise&lt;void&gt;, frames = 8, every = 110) =&gt; {
+  await trigger();
+  for (let f = 0; f &lt; frames; f++) { await page.screenshot({ path: `${OUT}/${name}-${f}.png` }); await page.waitForTimeout(every); }
+};
+(async () =&gt; {
+  const b = await chromium.launch(); const page = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(`${BASE}/nl/artist`); await page.waitForTimeout(1800); await page.mouse.move(700, 450);
+  const L = process.argv[2] ?? "x";
+  await strip(page, `${L}-step`,      () =&gt; page.mouse.wheel(0, 120));                                    // 1 step
+  await page.waitForTimeout(900);
+  await strip(page, `${L}-fastwheel`, async () =&gt; { for (let i = 0; i &lt; 5; i++) await page.mouse.wheel(0, 120); }); // spam → must still be 1 step
+  await page.waitForTimeout(900);
+  await strip(page, `${L}-farjump`,   () =&gt; page.locator('[data-transition="rail"] button').nth(2).click()); // rail far jump
+  await b.close();
+})();</code></pre>
+<p><strong>Procedure:</strong></p>
+<ol>
+  <li>Set <code>BACK_VISIBLE</code> (4, 5, 6, 7 in turn), rebuild with <code>next dev</code> (fine for tuning), and run with label <code>bv4</code>…<code>bv7</code>.</li>
+  <li>Compare frame 0 and frame 7 of each <code>*-step</code> strip in a contact sheet.</li>
+  <li>Choose the value where the back stack reads as depth without clutter. Default 6; record the choice in the commit message.</li>
+</ol>
+<p><strong>Also check:</strong></p>
+<ul>
+  <li><strong><code>fastwheel</code>:</strong> exactly one card moves. The 800ms lock holds, and the background colour changes once (no flashing between several colours).</li>
+  <li><strong><code>farjump</code>:</strong> frame 0 shows the teleport (one card before the target), and frames 1–7 show a single smooth step.</li>
+  <li><strong>Optional numeric check</strong>, alongside the frames:
+<pre><code>const visibleBehind = await page.$$eval('[data-transition="non-front-card"]', (els) =&gt;
+  els.filter((e) =&gt; getComputedStyle(e).visibility === "visible" &amp;&amp; Number(getComputedStyle(e).opacity) &gt; 0.05).length);
+// expect BACK_VISIBLE - 1 … BACK_VISIBLE + 1</code></pre></li>
+</ul>
+
+<h3 id="p9-regress">D. Visual regression — <code>e2e/artist-visual.spec.ts</code> (committed)</h3>
+<p>For pages that should stay pixel-stable after this work: the project page header, the nav, the footer and the mobile menu. The home carousel is <em>not</em> snapshotted, because its animation and cover colours make snapshots flaky. Layers B/C cover it.</p>
+<pre><code>import { expect, test } from "@playwright/test";
+
+test.use({ reducedMotion: "reduce" });
+const stable = async (page) =&gt; {
+  await page.evaluate(() =&gt; document.fonts.ready);
+  await page.addStyleTag({ content: "*{transition:none!important;animation:none!important;caret-color:transparent!important}" });
+  await page.waitForLoadState("networkidle");
+};
+
+test("project header", async ({ page }) =&gt; {
+  await page.goto("/nl/artist/talvez-ao"); await stable(page);
+  await expect(page.locator("main nav").first()).toHaveScreenshot("project-nav.png");
+  await expect(page.locator("main h1").first()).toHaveScreenshot("project-title.png", { maxDiffPixelRatio: 0.01 });
+});
+
+test("top nav (no dropdown)", async ({ page, isMobile }) =&gt; {
+  test.skip(isMobile);
+  await page.goto("/nl/artist/talvez-ao"); await stable(page);
+  await page.getByRole("link", { name: /^artist$/i }).first().hover();
+  await expect(page.locator('[data-transition="nav"]').first()).toHaveScreenshot("nav-hover.png");
+});
+
+test("mobile menu", async ({ page, isMobile }) =&gt; {
+  test.skip(!isMobile);
+  await page.goto("/nl/artist/talvez-ao"); await stable(page);
+  await page.locator('[data-transition="nav"] button').first().click(); await page.waitForTimeout(800);
+  await expect(page).toHaveScreenshot("mobile-menu.png", { maxDiffPixelRatio: 0.02 });
+});
+
+test("footer", async ({ page }) =&gt; {
+  await page.goto("/nl/artist/talvez-ao"); await stable(page);
+  const f = page.locator("footer, [class*='from-surface']").last(); await f.scrollIntoViewIfNeeded();
+  await expect(f).toHaveScreenshot("footer.png", { maxDiffPixelRatio: 0.01 });
+});</code></pre>
+<ul>
+  <li><strong>First run:</strong> <code>npx playwright test e2e/artist-visual.spec.ts --update-snapshots --trace off</code>. Review the generated PNGs (they must match the intended "after" design from layer B), then commit the <code>-snapshots/</code> dir.</li>
+  <li><strong>Platform:</strong> snapshots are platform-specific (<code>-chromium-linux</code> suffix), so generate them in the same container type as CI and local runs. On a Mac, regenerate locally and don't commit those.</li>
+  <li><strong>Photos:</strong> they come from Sanity and change when Milo edits content. That's why snapshots target chrome (nav, header text, footer) and not image areas. Use <code>mask: [page.locator("img")]</code> wherever an image is inside the snapshot area.</li>
+</ul>
+
+<h3 id="p9-percommit">Per-commit gate</h3>
+<table>
+<tr><th>Commit</th><th>Functional (§8)</th><th>Screenshots</th></tr>
+<tr><td>0 (before work)</td><td>current suite green</td><td>A: baseline</td></tr>
+<tr><td>1 routes + redirects</td><td>308 test, project URL tests, lightbox deep link</td><td>project-top, project-full, redirect-category (desktop + phone)</td></tr>
+<tr><td>2 home carousel</td><td>home/front-card, keys/rail, <code>?p=</code> back, perf ≤ 7 images</td><td>full B suite home-*; C tuning loop → pick <code>BACK_VISIBLE</code></td></tr>
+<tr><td>3 shell</td><td>no console errors on all pages</td><td>nav-*, footer; D snapshots generated + committed</td></tr>
+<tr><td>4 SEO</td><td>metadata/JSON-LD, sitemap 200s</td><td>none (no UI)</td></tr>
+<tr><td>5 Studio</td><td>none</td><td>selection-screen vs baseline; Studio desk screenshot (<code>/studio</code>, logged in via the token in <code>.env.local</code>, never committed)</td></tr>
+<tr><td>6 final</td><td><code>npm run e2e</code> full (desktop + phone) incl. D</td><td>full B suite on all 5 viewports → contact sheet shared for sign-off</td></tr>
+</table>
+<div class="note">After Milo's manual Netlify deploy, run layer B again with <code>BASE=https://&lt;netlify-host&gt;</code> and the functional suite with <code>E2E_BASE_URL=https://&lt;netlify-host&gt; npx playwright test --trace off</code>. This catches Netlify-only differences such as redirects and image CDN behaviour.</div>
 
 <!-- ================================================================ -->
 <h2 id="verify">Verification checklist</h2>
@@ -913,7 +1145,9 @@ test("metadata: canonical, hreflang, JSON-LD", async ({ page }) =&gt; {
   <li><code>npm run lint &amp;&amp; npx tsc --noEmit &amp;&amp; npm test</code> (36 migration tests + zoomMath + excerpt)</li>
   <li><code>npm run build</code> → route list shows <code>/[lang]/artist/[slug]</code> with 63 paths (21 × 3) and no <code>[category]</code></li>
   <li><code>npm run e2e</code> (Playwright, <code>--trace off</code>) on desktop 1440 + phone projects</li>
-  <li><strong>Playwright screenshots</strong> for review (playwright-cli skill): home card 1, card 7 (via rail), mobile home, project page header with "All projects", <code>/nl</code> selection screen (the Artist panel image is unchanged)</li>
+  <li>§9 layer B contact sheet reviewed on 5 viewports (all pass criteria met, no ⚠ errors); key frames shared for sign-off</li>
+  <li>§9 layer C: <code>BACK_VISIBLE</code> chosen from frame strips; fast wheel = 1 step; far jump = teleport + 1 step</li>
+  <li>§9 layer D: <code>artist-visual.spec.ts</code> snapshots reviewed + committed, and green</li>
   <li>Manual feel check: fast wheel through 21 cards (bg colour flashing?), rail far jump, keyboard ←/→/Enter, touch swipe on phone</li>
   <li><code>grep -rn "categor" components/artist app/\(frontend\)/\[lang\]/artist lib/artist/jsonld.ts</code> → only harmless hits</li>
   <li>Studio (<code>/studio</code>): "Categorieën" gone; project list newest first; slug <code>set-photography</code> rejected; Overzicht shows the "Foto op het keuzescherm" field</li>
@@ -941,7 +1175,7 @@ test("metadata: canonical, hreflang, JSON-LD", async ({ page }) =&gt; {
 </div>
 <div>
 <p><strong>new</strong></p>
-<ul><li><code>lib/artist/excerpt.ts</code>, <code>lib/artist/excerpt.test.ts</code></li></ul>
+<ul><li><code>lib/artist/excerpt.ts</code>, <code>lib/artist/excerpt.test.ts</code></li><li><code>e2e/artist-visual.spec.ts</code> + <code>-snapshots/</code></li><li>temp, not committed: <code>scripts/shots.artist.tmp.ts</code>, <code>scripts/frames.artist.tmp.ts</code></li></ul>
 <p><strong>move</strong></p>
 <ul>
   <li><code>[category]/[slug]/page.tsx</code> → <code>[slug]/page.tsx</code></li>
