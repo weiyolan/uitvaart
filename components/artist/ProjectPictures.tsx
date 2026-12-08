@@ -26,7 +26,7 @@ export default function ProjectPictures({ images, handleVisibility, visibleItem 
     const raf = requestAnimationFrame(() => {
       const items = gsap.utils.toArray<HTMLElement>(cont.querySelectorAll(".picture-thumb"));
       if (items.length < 2) return;
-      const totalW = items.reduce((s, el) => s + el.offsetWidth, 0) + (items.length - 1) * 4;
+      const totalW = items.reduce((s, el) => s + el.offsetWidth, 0) + (items.length - 1) * 6;
       if (totalW <= cont.offsetWidth + 4) return; // not enough to loop -> static centered
       // The loop needs normal left-aligned offsets; justify-center (used for the static
       // case) gives overflowing flex items odd offsetLeft values that break its math.
@@ -54,11 +54,11 @@ export default function ProjectPictures({ images, handleVisibility, visibleItem 
     const loop = loopRef.current;
     if (!loop) return;
     loop.closestIndex(true);
-    loop.toIndex(activeIndex, { duration: 0.55, ease: "power3.out" });
+    loop.toIndex(activeIndex, { duration: 0.9, ease: "expo.out" });
   }, [activeIndex]);
 
   return (
-    <div ref={container} data-lenis-prevent data-clickable="true" className="project-pictures relative flex justify-center w-full h-fit overflow-hidden select-none py-1 gap-1">
+    <div ref={container} data-lenis-prevent data-clickable="true" className="project-pictures relative flex justify-center items-end w-full h-fit overflow-hidden select-none pt-2 pb-3 gap-1.5">
       {images.map((image, i) => (
         <PictureThumb handleClick={() => handleVisibility(i)} visible={visibleItem[i]} image={image} index={i} key={i} alt={`Preview of picture ${i} of this project`} />
       ))}

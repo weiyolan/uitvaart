@@ -25,6 +25,9 @@ export const M = { STEP: 90, SLOT_W: 'min(22vw, 280px)', VIEW_H: 40, GAP_BELOW: 
 // Mobile-only: shift the card + strip up by this much (vh) to open room for the description below the strip
 export const MOBILE_CARD_UP_SHIFT_VH = 15
 
+// Keeps the titles readable where the scattered stack's back cards reach under the rail.
+const SHADOW = '[text-shadow:0_1px_2px_rgb(0_0_0/0.7),0_0_14px_rgb(0_0_0/0.75)]'
+
 const MASK_V = 'linear-gradient(to bottom, transparent 0%, #000 28%, #000 72%, transparent 100%)'
 const MASK_H = 'linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%)'
 
@@ -135,14 +138,16 @@ export default function CarouselRail({ labels, showIndex = false, activeIndex, o
           >
             {isMobile ? (
               <span
-                className="font-mono text-foreground"
+                className={`font-mono text-foreground ${SHADOW} transition-[scale,color] duration-500 ${i === activeIndex ? 'scale-110' : 'text-foreground/80'}`}
                 style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', width: M.SLOT_W, fontSize: 'clamp(9px, 2.8vw, 14px)', lineHeight: 1.15, letterSpacing: '-0.01em' }}
               >
                 {label}
               </span>
             ) : (
               // Long titles end in an ellipsis inside the gutter; the index stays visible.
-              <span className="flex max-w-full font-mono text-foreground text-xs md:text-sm whitespace-nowrap">
+              <span className={`flex items-center max-w-full font-mono text-xs md:text-sm whitespace-nowrap origin-right ${SHADOW} transition-[scale,color] duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${i === activeIndex ? 'text-foreground scale-[1.14]' : 'text-foreground/80'}`}>
+                {/* The active project gets a short leading rule. */}
+                <span aria-hidden className={`shrink-0 h-px bg-foreground mr-2 transition-[width] duration-500 ${i === activeIndex ? 'w-5' : 'w-0'}`} />
                 <span className="min-w-0 truncate">{label}</span>
                 {showIndex ? <span className="shrink-0">{`\u00a0| ${String(i + 1).padStart(2, '0')}`}</span> : null}
               </span>

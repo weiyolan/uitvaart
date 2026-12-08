@@ -3,31 +3,29 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AiFillCaretLeft, AiFillCaretRight } from "react-icons/ai";
 import SanityImage, { type ArtistImage } from "./SanityImage";
 import ZoomableImage, { type ZoomApi } from "./ZoomableImage";
-import useDimensions from "./project/useDimensions";
 import { useAppContext } from "./context/ArtistApp";
 
 type ImageWithMeta = ArtistImage & { asset?: { metadata?: { dimensions?: { aspectRatio?: number | null } | null } | null } | null };
 
 export default function ProjectPicture({
   images,
-  setMainPictureWidth,
   visibleItem,
   nextVisibility,
   prevVisibility,
   onZoomActiveChange,
   open,
+  immersive = false,
 }: {
   images: ArtistImage[];
-  setMainPictureWidth: (w?: number) => void;
   visibleItem: boolean[];
   nextVisibility: () => void;
   prevVisibility: () => void;
   onZoomActiveChange?: (active: boolean) => void;
   open: boolean;
+  /** Immersive mode: the zoom controls step aside too. */
+  immersive?: boolean;
 }) {
   const { width, t } = useAppContext();
-  const projectPictureContainerRef = useRef<HTMLDivElement>(null);
-  const { width: projectPictureContainerWidth } = useDimensions(projectPictureContainerRef);
   // zoom/focus mode is opt-in; it belongs to one photo and ends when the photo changes or the carousel closes
   const [focusIdx, setFocusIdx] = useState<number | null>(null);
   const [zoomed, setZoomed] = useState(false);
@@ -35,11 +33,6 @@ export default function ProjectPicture({
   const activeIndex = visibleItem ? visibleItem.indexOf(true) : 0;
   const focus = open && focusIdx === activeIndex;
   const setFocus = (on: boolean) => setFocusIdx(on ? activeIndex : null);
-
-  useEffect(() => {
-    setMainPictureWidth(projectPictureContainerWidth);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectPictureContainerWidth]);
 
   // Tell the carousel/page to suspend swipe-to-navigate + drag-to-dismiss while
   // focusing, so the whole screen is dedicated to zoom/pan.
@@ -49,7 +42,7 @@ export default function ProjectPicture({
   }, [focus]);
 
   return (
-    <div ref={projectPictureContainerRef} className="project-picture-container relative flex justify-center w-full h-full md:w-4/5  min-[2000px]:w-3/5 flex-1 mx-auto select-none  ">
+    <div className="project-picture-container relative flex justify-center w-full h-full flex-1 min-h-0 mx-auto select-none">
       {images.map((image, i) => (
         <ZoomableImage key={i} ref={i === activeIndex ? zoomApi : null} active={i === activeIndex} focus={focus} ar={(image as ImageWithMeta)?.asset?.metadata?.dimensions?.aspectRatio} onZoomChange={setZoomed}>
           <MainPicture index={i} image={image} alt={`Project image ${i}`} />
@@ -64,7 +57,7 @@ export default function ProjectPicture({
             role="button"
             tabIndex={0}
             aria-label={t.projectPrevImage}
-            className=" group absolute left-0 bottom-0 flex items-center cursor-pointer w-1/2 lg:relative lg:w-[37%] xl:w-[50%] h-[100%] lg:pt-1 z-[1] focus:outline-hidden"
+            className="group absolute left-0 bottom-0 flex items-center cursor-pointer w-1/2 h-full lg:pl-2 z-[1] focus:outline-hidden"
             onClick={prevVisibility}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
@@ -78,7 +71,7 @@ export default function ProjectPicture({
             role="button"
             tabIndex={0}
             aria-label={t.projectNextImage}
-            className="group absolute right-0 bottom-0 flex items-center justify-end cursor-pointer w-1/2 lg:relative lg:w-[37%] xl:w-[50%] h-[100%] lg:pt-1 z-[1] focus:outline-hidden"
+            className="group absolute right-0 bottom-0 flex items-center justify-end cursor-pointer w-1/2 h-full lg:pr-2 z-[1] focus:outline-hidden"
             onClick={nextVisibility}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
@@ -93,7 +86,7 @@ export default function ProjectPicture({
 
       {/* Focus / zoom controls for the active photo. Sit above everything so they
           stay clickable over the navigation halves. */}
-      <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 z-[5] flex flex-col items-center gap-1.5 pointer-events-auto">
+      <div className={`absolute bottom-2 right-2 sm:bottom-3 sm:right-3 z-[5] flex flex-col items-center gap-1.5 transition-opacity duration-300 ${immersive && !focus ? "opacity-0 pointer-events-none" : "pointer-events-auto"}`} inert={immersive && !focus}>
         {!focus ? (
           <Ctl label={t.projectZoom} onClick={() => setFocus(true)}>
             <circle cx="9" cy="9" r="6" />
@@ -149,7 +142,7 @@ function MainPicture({ image, alt, index }: { image: ArtistImage; alt: string; i
   return (
     <SanityImage
       className={`mainPicture-${index} will-change-transform opacity-0 invisible drop-shadow-[0_20px_38px_rgba(0,0,0,0.45)] `} // box-shadow ignores object-fit letterboxing on portrait images; drop-shadow follows the rendered pixels
-      sizes="(max-width: 700px) 95vw, 60vw"
+      sizes="(max-width: 700px) 100vw, 85vw"
       // width/height:auto + max 100% makes the image itself the contained element so it never exceeds the 80vh / 1500px box
       style={{ objectFit: "contain", transform: "translate3d(0,0,0)", width: "auto", height: "auto", maxWidth: "100%", maxHeight: "100%" }}
       image={image}

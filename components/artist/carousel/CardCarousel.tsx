@@ -8,7 +8,8 @@ import type { ArtistImage } from "../SanityImage";
 import CarouselCard from "./CarouselCard";
 import ScrollHint from "./ScrollHint";
 import CarouselRail, { M as STRIP_M, MOBILE_CARD_UP_SHIFT_VH } from "./CarouselRail";
-import AsciiMarkers from "./AsciiMarkers";
+import ProjectScale from "./ProjectScale";
+import HomeContact from "./HomeContact";
 import FlowBackground, { FlowOverlay } from "./flow/FlowBackground";
 import FlowTuner from "./flow/FlowTuner";
 import PhotoTrail, { type TrailPhoto } from "./PhotoTrail";
@@ -532,13 +533,18 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
         cardHeight={cardHeight}
         cardUpShiftPx={cardUpShiftPx}
       />
-    <div data-transition="bottom-bar" className="fixed bottom-0 left-0 right-0 z-40 flex justify-between items-center pl-1 pr-6 sm:px-6 md:px-10 pb-5 md:pb-7 pointer-events-none">
-        <AsciiMarkers activeIndex={activeIndex} total={TOTAL_REAL} visible={1} />
-      <span className="font-mono text-xs md:text-sm text-foreground/60 whitespace-nowrap">
-        <span className="hidden sm:inline">{t.homeLocation}</span>
-        <span className="sm:hidden">{t.homeLocationShort}</span>
-        </span>
-    </div>
+      <div data-transition="bottom-bar" className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none px-5 sm:px-6 md:px-10 pb-5 md:pb-7">
+        <div className="sm:hidden mb-4">
+          <HomeContact compact />
+        </div>
+        <div className="flex justify-between items-end gap-6 sm:gap-10">
+          <ProjectScale activeIndex={activeIndex} labels={railLabels} onSelect={goToIndex} />
+          <span className="sm:hidden font-mono text-xs text-foreground/45 whitespace-nowrap">{t.homeLocationShort}</span>
+          <div className="hidden sm:block">
+            <HomeContact />
+          </div>
+        </div>
+      </div>
       <ScrollHint visible={scrollHintVisible} />
     </div>
   )

@@ -321,7 +321,7 @@ export default function ZoomableImage({
     <div
       ref={frameRef}
       style={{ zIndex: active && focus ? 2 : 0 }}
-      className="absolute inset-0 flex justify-center items-center max-w-[1500px] max-h-[80vh] w-full h-full mx-auto px-2 xs:px-4 pointer-events-none">
+      className="absolute inset-0 flex justify-center items-center w-full h-full mx-auto pointer-events-none">
       <div ref={contentRef} style={{ transformOrigin: "0 0", willChange: "transform" }} className="relative w-full h-full flex justify-center items-center">
         {children}
       </div>

@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import ProjectPictures from "./ProjectPictures";
 import ProjectPicture from "./ProjectPicture";
-import PictureIndicator from "./PictureIndicator";
 import Layout from "./Layout";
 import { gsap, Draggable, InertiaPlugin } from "./lib/gsap";
 import { useAppContext } from "./context/ArtistApp";
@@ -41,7 +40,11 @@ export default function ProjectCarousel({
   const sheetRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<Draggable | null>(null);
-  const [mainPictureWidth, setMainPictureWidth] = useState<number | null | undefined>(null);
+  // Immersive mode (top-right toggle / F): only the photo and the toggle stay; the choice holds while the page is open.
+  const [immersiveOn, setImmersive] = useState(false);
+  const immersive = open && immersiveOn;
+  const immersiveRef = useRef(immersive);
+  immersiveRef.current = immersive;
 
   // While a photo is zoomed: suspend the sheet's vertical drag-to-dismiss and let
   // the page suspend its swipe-to-navigate, so pan gestures stay on the image.
@@ -109,8 +112,10 @@ export default function ProjectCarousel({
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
         e.preventDefault();
-        animatedCloseRef.current();
-      } else if (e.key === "ArrowLeft") navRef.current.prevVisibility();
+        // Esc first brings the controls back, a second Esc closes.
+        if (immersiveRef.current) setImmersive(false);
+        else animatedCloseRef.current();
+      } else if ((e.key === "f" || e.key === "F") && !e.metaKey && !e.ctrlKey && !e.altKey) setImmersive((v) => !v); else if (e.key === "ArrowLeft") navRef.current.prevVisibility();
       else if (e.key === "ArrowRight") navRef.current.nextVisibility();
       else if (e.key === "Tab") {
         const c = containerRef.current;
@@ -262,39 +267,78 @@ export default function ProjectCarousel({
         const moved = p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10;
         if (!moved && (e.target === sheetRef.current || e.target === backdropRef.current)) animatedClose();
       }}>
-      <div ref={backdropRef} aria-hidden className="absolute inset-0 bg-background/80 " />
+      <div ref={backdropRef} aria-hidden className="absolute inset-0 bg-background/90" />
+      <div aria-hidden className="absolute inset-0 bg-black pointer-events-none transition-opacity duration-500" style={{ opacity: immersive ? 1 : 0 }} />
       {/* Thin hairline framing the top edge of the modal */}
-      <div aria-hidden className="absolute top-0 inset-x-0 h-px bg-foreground opacity-20 z-[4] pointer-events-none" />
-      <Layout cardSection className="carouselContainer relative h-full flex items-center justify-center ">
-        <div className="carouselContainer relative w-[100%] h-full xl:w-[100%] max-w-[1700px] border-0 ">
-          <div ref={sheetRef} id="carouselContainer" className="relative flex flex-col justify-end overflow-x-hidden w-full h-full  pb-0 pt-10 mobm:pt-14  lg:py-8  ">
+      <div aria-hidden className={`absolute top-0 inset-x-0 h-px bg-foreground z-[4] pointer-events-none transition-opacity duration-300 ${immersive ? "opacity-0" : "opacity-20"}`} />
+      <Layout cardSection className={`carouselContainer relative h-full flex items-center justify-center transition-[padding] duration-500 ${immersive ? "!px-0" : "lg:!px-6"}`}>
+        <div className="carouselContainer relative w-full h-full border-0">
+          <div ref={sheetRef} id="carouselContainer" className={`relative flex flex-col justify-end overflow-x-hidden w-full h-full transition-[padding] duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${immersive ? "pt-0 pb-0" : "pt-10 mobm:pt-12 lg:pt-11 pb-2 lg:pb-3"}`}>
             {/* Drag affordance: grows from a round dot into a rounded grabber bar on open */}
-            <div ref={handleRef} aria-hidden className="absolute top-2 mobm:top-3 left-1/2 -translate-x-1/2 w-10 mobm:w-12 h-1.5 rounded-full bg-foreground/40 z-[2] pointer-events-none" />
+            <div aria-hidden className={`absolute top-2 mobm:top-3 left-1/2 -translate-x-1/2 z-[2] pointer-events-none transition-opacity duration-300 ${immersive ? "opacity-0" : ""}`}>
+              <div ref={handleRef} className="w-10 mobm:w-12 h-1.5 rounded-full bg-foreground/40" />
+            </div>
             {/* Subtle photo metadata (number · year · dimensions) */}
             {metaText && (
-              <div aria-hidden className="absolute top-2.5 mobm:top-4 left-3 sm:left-4 z-[2] font-mono text-[10px] sm:text-xs tracking-wide text-foreground/50 pointer-events-none">
+              <div aria-hidden className={`absolute top-2.5 mobm:top-4 left-3 sm:left-4 z-[2] font-mono text-[10px] sm:text-xs tracking-wide text-foreground/50 pointer-events-none transition-opacity duration-300 ${immersive ? "opacity-0" : ""}`}>
                 {metaText}
               </div>
             )}
             <ProjectPicture
-              setMainPictureWidth={setMainPictureWidth}
               images={images}
               visibleItem={visibleItem}
               nextVisibility={nextVisibility}
               prevVisibility={prevVisibility}
               onZoomActiveChange={handleZoomActive}
               open={open}
+              immersive={immersive}
             />
-            <PictureIndicator mainPictureWidth={mainPictureWidth} handleVisibility={handleVisibility} visibleItem={visibleItem} />
-            <ProjectPictures images={images} handleVisibility={handleVisibility} visibleItem={visibleItem} />
+            {/* The thumbnail strip folds away in immersive mode, so the photo grows into its space. */}
+            <div
+              className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${immersive ? "opacity-0 pointer-events-none" : ""}`}
+              style={{ gridTemplateRows: immersive ? "0fr" : "1fr" }}
+              inert={immersive}
+            >
+              <div className="min-h-0 overflow-hidden">
+                <ProjectPictures images={images} handleVisibility={handleVisibility} visibleItem={visibleItem} />
+              </div>
+            </div>
           </div>
 
-          <button title={t.projectClose} aria-label={t.projectClose} onClick={animatedClose} className="flex justify-center items-center w-[50px] h-[50px] fixed top-0 right-0 z-[3] ">
-            <svg className="w-[17px] sm:w-[20px]" viewBox="0 0 23 23">
-              <path d="M 3 16.5 L 17 2.5" fill="transparent" strokeWidth="2.5" stroke="currentColor" strokeLinecap="round" />
-              <path d="M 3 2.5 L 17 16.346" fill="transparent" strokeWidth="2.5" stroke="currentColor" strokeLinecap="round" />
-            </svg>
-          </button>
+          <div className="fixed top-0 right-0 z-[3] flex">
+            <button
+              type="button"
+              title={immersive ? t.projectImmersiveExit : t.projectImmersive}
+              aria-label={immersive ? t.projectImmersiveExit : t.projectImmersive}
+              aria-pressed={immersive}
+              data-immersive-toggle=""
+              onClick={() => setImmersive((v) => !v)}
+              className={`flex justify-center items-center w-[50px] h-[50px] transition-opacity duration-300 focus:outline-hidden focus-visible:opacity-100 ${immersive ? "opacity-40 hover:opacity-100" : "opacity-70 hover:opacity-100"}`}
+            >
+              <svg className="w-[17px] sm:w-[19px]" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                {immersive ? (
+                  // Corners pointing in: bring the controls back.
+                  <path d="M7 2.5V7H2.5M13 2.5V7h4.5M7 17.5V13H2.5M13 17.5V13h4.5" />
+                ) : (
+                  // Corners pointing out: immersive.
+                  <path d="M2.5 7V2.5H7M17.5 7V2.5H13M2.5 13v4.5H7M17.5 13v4.5H13" />
+                )}
+              </svg>
+            </button>
+            <button
+              title={t.projectClose}
+              aria-label={t.projectClose}
+              onClick={animatedClose}
+              tabIndex={immersive ? -1 : undefined}
+              aria-hidden={immersive || undefined}
+              className={`flex justify-center items-center w-[50px] h-[50px] transition-opacity duration-300 ${immersive ? "opacity-0 pointer-events-none" : ""}`}
+            >
+              <svg className="w-[17px] sm:w-[20px]" viewBox="0 0 23 23">
+                <path d="M 3 16.5 L 17 2.5" fill="transparent" strokeWidth="2.5" stroke="currentColor" strokeLinecap="round" />
+                <path d="M 3 2.5 L 17 16.346" fill="transparent" strokeWidth="2.5" stroke="currentColor" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
         </div>
       </Layout>
     </div>
