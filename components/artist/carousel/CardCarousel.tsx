@@ -9,6 +9,10 @@ import CarouselCard from "./CarouselCard";
 import ScrollHint from "./ScrollHint";
 import CarouselRail, { M as STRIP_M, MOBILE_CARD_UP_SHIFT_VH } from "./CarouselRail";
 import AsciiMarkers from "./AsciiMarkers";
+import FlowBackground, { FlowOverlay } from "./flow/FlowBackground";
+import FlowTuner from "./flow/FlowTuner";
+import { useFlowSettings } from "./flow/settings";
+import { buildLanes, place, exitOpacity } from "./flow/path";
 
 /** One project card (localized). */
 export type CarouselItem = {
@@ -40,16 +44,7 @@ const MAX_AHEAD = 4
 const WHEEL_SNAP_MS = 140
 // A gesture that moved at least this fraction of a card always lands on the next card in that direction.
 const SNAP_BIAS = 0.2
-const PERSPECTIVE = 1200
 const WHEEL_BREAKPOINT = 1024
-// The stack recedes along a different diagonal per card ("scattered" depth): per card depth step, as a
-// share of the card size (x, y), and a slight tilt (deg) that straightens out at the front.
-const DRIFT_X = 0.11
-const DRIFT_Y = 0.13
-const DRIFT_X_MOBILE = 0.05
-const DRIFT_Y_MOBILE = 0.09
-const TILT_MAX = 1.8
-const GOLDEN_ANGLE = 2.39996 // rad: consecutive cards head off in well-separated directions
 // Fewer real cards than this → repeat them so the wrap-around loop has depth (2 → 6 …).
 const MIN_LOOP = 6
 // Cards behind the front that stay visible; deeper cards fade to 0 (was: fade over half the loop).
@@ -58,10 +53,6 @@ const BACK_VISIBLE = 6
 const IMAGE_WINDOW = 3
 // Rail jumps farther than this teleport to one card before the target, then animate one step.
 const FAR_JUMP = 3
-
-function easeOutQuint(t: number) {
-  return 1-Math.pow(1-t,5)
-}
 
 function darkenColor(hex: string, lightness = 12, satBoost = 10) {
   const r = parseInt(hex.slice(1, 3), 16) / 255
@@ -91,46 +82,19 @@ function darkenColor(hex: string, lightness = 12, satBoost = 10) {
   else if (h < 240) { r1 = 0; g1 = x; b1 = c }
   else if (h < 300) { r1 = x; g1 = 0; b1 = c }
   else { r1 = c; g1 = 0; b1 = x }
-  return `rgb(${Math.round((r1 + m) * 255)}, ${Math.round((g1 + m) * 255)}, ${Math.round((b1 + m) * 255)})`
-}
-
-/** Small seeded PRNG (mulberry32): the scatter is new on every visit, stable while on the page. */
-function rng(seed: number) {
-  let a = seed >>> 0
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0
-    let t = a
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
-/** Unit drift direction + tilt per card. Biased upward (behind cards peek out above the front one). */
-function makeDrift(n: number, seed: number) {
-  const r = rng(seed)
-  const start = r() * Math.PI * 2
-  return Array.from({ length: n }, (_, i) => {
-    const a = start + i * GOLDEN_ANGLE + (r() - 0.5) * 0.6
-    const x = Math.cos(a)
-    const y = Math.sin(a) * 0.75 - 0.45 // mostly up (-y), sometimes slightly down
-    const len = Math.hypot(x, y) || 1
-    return { x: x / len, y: y / len, tilt: (r() - 0.5) * 2 * TILT_MAX }
-  })
+  return [Math.round((r1 + m) * 255), Math.round((g1 + m) * 255), Math.round((b1 + m) * 255)] as [number, number, number]
 }
 
 function wrap(value: number, total: number) {
   return ((value % total) + total) % total
 }
 
-/** Opacity of a card at wrapped depth z (z > 0 = in front of the focal card). Shared by the ticker + the intro. */
-function cardOpacity(wrappedZ: number, halfTotal: number) {
-  if (wrappedZ > 0) {
-    const frontDepth = Math.min(wrappedZ / Z_DISTANCE, 1)
-    return Math.max(0, 1 - easeOutQuint(frontDepth))
-  }
+/** Opacity of a card at depth `passedZ` (> 0 = already passed, on its way out; < 0 = waiting behind the
+    focal card). Note wrappedZ itself is > 0 for the NEXT cards, so callers pass -wrappedZ. Shared by the ticker + the intro. */
+function cardOpacity(passedZ: number, halfTotal: number, exitU = 0, fadeAt = 0) {
+  if (passedZ > 0) return exitOpacity(exitU, fadeAt)
   const span = Math.min(halfTotal, BACK_VISIBLE * Z_DISTANCE)
-  const back = Math.abs(wrappedZ) / span
+  const back = Math.abs(passedZ) / span
   // Short loops (span = halfTotal): the old look. Long loops: also fade the last card to 0 before the cut-off.
   const tail = span < halfTotal ? Math.min(1, Math.max(0, (1 - back) / 0.15)) : 1
   return Math.max(0, 1 - Math.min(back, 1) * 0.8) * tail
@@ -161,7 +125,7 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
   const [scrollHintVisible, setScrollHintVisible] = useState(true)
   const [titleVisible, setTitleVisible] = useState(true)
 
-  const bgColor = useMemo(() => darkenColor(items[activeIndex]?.bgColor || '#1a1a1a'), [activeIndex, items])
+  const { values: flow } = useFlowSettings()
 
   const wrapperRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
@@ -228,15 +192,17 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
   const cardWidth = useMemo(() => {
     if (!width || !height) return 800
     const maxW = width < 768 ? width * 0.9 : width * 0.84
-    const maxH = height * (width < 768 ? 0.7 : 0.76)
+    const maxH = height * (width < 768 ? 0.7 : flow.cardSize)
     return Math.min(maxW, maxH * (16 / 9))
-  }, [width, height])
+  }, [width, height, flow.cardSize])
   const cardHeight = cardWidth * (9 / 16)
 
-  // Per-card drift (px per card of depth) + tilt.
-  const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31))
-  const xStep = cardWidth * (isMobileWheel ? DRIFT_X_MOBILE : DRIFT_X)
-  const yStep = cardHeight * (isMobileWheel ? DRIFT_Y_MOBILE : DRIFT_Y)
+  // The two lanes of the double flow (even cards → lane A, odd → lane B), px around the card box centre.
+  const narrow = !!width && !!height && width < 768 && height > width
+  const lanes = useMemo(() => buildLanes(width || 1280, height || 800, flow.bend, narrow), [width, height, flow.bend, narrow])
+  // Background: darkened palette colour + lqip per (duplicated) card.
+  const bgColors = useMemo(() => duplicated.map((it) => darkenColor(it.bgColor || '#1a1a1a')), [duplicated])
+  const lqips = useMemo(() => duplicated.map((it) => it.image.asset?.metadata?.lqip), [duplicated])
 
   // Left edge of the centered card — keep the project rail beside it on big screens
   const cardLeft = width ? Math.max(0, (width - cardWidth) / 2) : 0
@@ -365,7 +331,6 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
 
   // GSAP ticker render loop
   const lastIdx = useRef({ active: startIndex, front: startIndex, resting: true })
-  const drift = useMemo(() => makeDrift(totalCards, seed), [totalCards, seed])
   useGSAP(() => {
     // Last written style per card: only touch the DOM when a value changes (no work while at rest).
     const last = cardRefs.current.map(() => ({ t: '', z: -1, o: -1, p: '' }))
@@ -395,24 +360,17 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
         const rawZ = i * Z_DISTANCE - currentValue.current
         const wrappedZ = wrap(rawZ + halfTotal, totalZDistance) - halfTotal
 
-        // Perspective scale — cards further back appear smaller
-        const perspectiveScale = PERSPECTIVE / (PERSPECTIVE - wrappedZ)
+        // Double flow: waiting cards sit along their lane's incoming curve (smaller further back), the
+        // focal card is centred and level, a passed card leaves along the outgoing curve, fading out
+        // where flow.fadeAt says (0 = just after the centre … 1 = off screen).
+        const s = -wrappedZ / Z_DISTANCE // cards past the focus: > 0 leaving, < 0 waiting (the next ones)
+        const p = place(s, lanes[i % 2])
+        const opacity = Math.round(cardOpacity(-wrappedZ, halfTotal, p.u, flow.fadeAt) * 1000) / 1000
 
-        // Each card travels its own straight diagonal: in from the back on one side, out past the
-        // viewer on the other. Offsets shrink with depth (perspective), the tilt fades out at the front.
-        const cardDepth = wrappedZ / Z_DISTANCE
-        const d = drift[i]
-        const x = -cardDepth * xStep * d.x * perspectiveScale
-        const y = -cardDepth * yStep * d.y * perspectiveScale
-        const tilt = Math.max(-1, Math.min(1, -cardDepth)) * d.tilt
-
-        // Opacity — asymmetric: cards in front fade fast, cards behind fade gently (BACK_VISIBLE deep)
-        const opacity = Math.round(cardOpacity(wrappedZ, halfTotal) * 1000) / 1000
-
-        // z-index — front cards on top
-        const zIndex = totalCards - Math.abs(Math.round(wrappedZ / Z_DISTANCE))
-        const transform = opacity < 0.01 ? prev.t : `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg) scale(${perspectiveScale.toFixed(4)})`
-        const pe = wrappedZ < Z_DISTANCE * 0.1 && wrappedZ > -Z_DISTANCE * 0.5 ? 'auto' : 'none'
+        // z-index — a leaving card above everything, then the focal card, then the waiting ones by depth
+        const zIndex = s > 0 ? totalCards + 1 : totalCards - Math.abs(Math.round(s))
+        const transform = opacity < 0.01 ? prev.t : `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${p.rot.toFixed(4)}rad) scale(${p.scale.toFixed(4)})`
+        const pe = s < 0.1 && s > -0.5 ? 'auto' : 'none'
         if (transform !== prev.t) el.style.transform = prev.t = transform
         if (zIndex !== prev.z) el.style.zIndex = String((prev.z = zIndex))
         if (opacity !== prev.o) {
@@ -442,7 +400,7 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
 
     gsap.ticker.add(onTick)
     return () => gsap.ticker.remove(onTick)
-  }, { dependencies: [totalCards, totalZDistance, TOTAL_REAL, xStep, yStep, drift] })
+  }, { dependencies: [totalCards, totalZDistance, TOTAL_REAL, lanes, flow.fadeAt] })
 
   // Initial reveal: show wrapper, hide the chrome, then stagger cards in by depth while the chrome comes alive.
   // Selectors are scoped to the .artist root (the nav lives in the shell, outside this component).
@@ -469,7 +427,7 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
       const rawZ = i * Z_DISTANCE - cv
       const wrappedZ = wrap(rawZ + halfTotal, totalZDistance) - halfTotal
 
-      const opacity = cardOpacity(wrappedZ, halfTotal)
+      const opacity = cardOpacity(-wrappedZ, halfTotal, 1, flow.fadeAt) // passed cards: already gone
 
       if (opacity >= 0.01) {
         visibleCards.push({ el, wrappedZ, opacity })
@@ -477,8 +435,7 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
     })
 
     // Sort: front card first (wrappedZ closest to 0), then by depth behind
-    visibleCards.sort((a, b) => a.wrappedZ - b.wrappedZ)
-    visibleCards.reverse()
+    visibleCards.sort((a, b) => Math.abs(a.wrappedZ) - Math.abs(b.wrappedZ))
 
     const tl = gsap.timeline()
 
@@ -505,11 +462,22 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
       ref={wrapperRef}
       data-transition="carousel-wrapper"
       className="fixed inset-0 flex items-center justify-center invisible"
-      style={{ backgroundColor: bgColor, transition: 'background-color 0.8s ease' }}
     >
+      <FlowBackground
+        colors={bgColors}
+        lqips={lqips}
+        scrollRef={currentValue}
+        zDistance={Z_DISTANCE}
+        lanes={lanes}
+        width={width || 0}
+        height={height || 0}
+        offsetY={cardUpShiftPx}
+        glow={flow.glow}
+        lines={flow.lines}
+      />
       {/* Card container */}
       <div
-        className="relative"
+        className="relative isolate"
         style={{
           width: cardWidth,
           height: cardHeight,
@@ -544,6 +512,9 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
           })}
         </div>
       </div>
+
+      {flow.grain ? <FlowOverlay /> : null}
+      <FlowTuner />
 
       <CarouselRail
         labels={railLabels}

@@ -89,9 +89,39 @@ test("wheel: one gesture = one step", async ({ page, isMobile }) => {
   await expect(counter(page, 2)).toBeVisible();
   // a burst of ticks within the lock counts once
   await page.waitForTimeout(1000);
-  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 40);
+  // (dispatched in-page 30 ms apart: page.mouse.wheel waits for the renderer per tick, which under
+  // headless software rendering can exceed the snap window and turn the burst into separate gestures)
+  await page.evaluate(async () => {
+    for (let i = 0; i < 4; i++) {
+      window.dispatchEvent(new WheelEvent("wheel", { deltaY: 40, clientX: 720, clientY: 450, bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 30));
+    }
+  });
   await page.waitForTimeout(1200);
   await expect(counter(page, 3)).toBeVisible();
+});
+
+test("double flow: a passed card leaves to the top right, on top; tune panel only with ?tune", async ({ page, isMobile }) => {
+  test.skip(isMobile, "wheel is desktop only");
+  await openHome(page);
+  await expect(page.locator("[data-flow-tuner]")).toHaveCount(0);
+  const box = (sel: string) => page.locator(sel).first().evaluate((el) => { const b = el.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, z: Number((el as HTMLElement).style.zIndex), o: Number((el as HTMLElement).style.opacity) }; });
+  const vw = page.viewportSize()!;
+  const front = await box('[data-transition="front-card"]');
+  expect(Math.abs(front.x - vw.width / 2)).toBeLessThan(4);
+  await page.locator('[data-transition="front-card"]').first().evaluate((el) => (el.id = "leaving"));
+  await page.mouse.move(720, 450);
+  await page.mouse.wheel(0, 120);
+  await expect(counter(page, 2)).toBeVisible();
+  await expect.poll(async () => (await box("#leaving")).o).toBe(0);
+  const gone = await box("#leaving");
+  expect(gone.x).toBeGreaterThan(front.x + 100);
+  expect(gone.y).toBeLessThan(front.y - 60);
+  expect(gone.z).toBeGreaterThan((await box('[data-transition="front-card"]')).z);
+  await page.goto("/artist?tune");
+  await expect(page.locator("[data-flow-tuner]")).toBeVisible();
+  await page.locator("[data-flow-tuner]").getByRole("button", { name: "close" }).click();
+  await expect(page.locator("[data-flow-tuner]")).toHaveCount(0);
 });
 
 test("touch: short swipe = one card, long flick scrolls several (momentum)", async ({ page, isMobile }) => {

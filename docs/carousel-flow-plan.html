@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carousel plan — double flow, fly-out exit, integrated background</title>
+<style>
+  :root { --bg:#0d0d0e; --fg:#ecebe7; --mute:#9a9893; --line:#2a2a2c; --acc:#d9b36c; --a:#7fb3d5; --b:#e59a8a; }
+  * { box-sizing:border-box }
+  html,body { margin:0; background:var(--bg); color:var(--fg); }
+  body { font:15px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width:1080px; margin:0 auto; padding:56px 24px 96px; }
+  h1,h2 { font-family: ui-serif, Georgia, "Times New Roman", serif; font-weight:400; letter-spacing:-.01em; }
+  h1 { font-size:44px; line-height:1.05; margin:0 0 12px }
+  h2 { font-size:28px; margin:56px 0 12px; padding-top:20px; border-top:1px solid var(--line) }
+  h3 { font:600 12px/1.4 ui-monospace, "SF Mono", Menlo, monospace; text-transform:uppercase; letter-spacing:.14em; color:var(--acc); margin:28px 0 8px }
+  .mono, code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:.9em }
+  code { background:#1a1a1c; padding:1px 5px; border-radius:3px }
+  .kicker { font:12px ui-monospace, Menlo, monospace; text-transform:uppercase; letter-spacing:.16em; color:var(--mute) }
+  .lede { font-size:18px; color:#cfcdc8; max-width:760px }
+  ul { padding-left:20px } li { margin:4px 0 }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px }
+  .card { border:1px solid var(--line); border-radius:8px; padding:16px 18px; background:#121214 }
+  .card b { color:#fff }
+  table { width:100%; border-collapse:collapse; font-size:14px }
+  td,th { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top }
+  th { font:600 11px ui-monospace, Menlo, monospace; text-transform:uppercase; letter-spacing:.12em; color:var(--mute) }
+  .demo { position:relative; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#000 }
+  canvas#demo { display:block; width:100%; aspect-ratio:16/9; cursor:grab }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; padding:12px 14px; border-top:1px solid var(--line); background:#111; font:12px ui-monospace, Menlo, monospace }
+  .controls label { display:flex; gap:6px; align-items:center; color:#cfcdc8; cursor:pointer }
+  .controls input[type=range] { width:110px; accent-color:var(--acc) }
+  .controls input[type=checkbox], .controls input[type=radio] { accent-color:var(--acc) }
+  .controls .grp { display:flex; gap:10px; align-items:center; padding-right:14px; border-right:1px solid var(--line) }
+  .controls .grp:last-child { border-right:0 }
+  button { font:12px ui-monospace, Menlo, monospace; background:#1d1d20; color:var(--fg); border:1px solid #333; border-radius:4px; padding:5px 10px; cursor:pointer }
+  button:hover { border-color:var(--acc) }
+  .hint { font:12px ui-monospace, Menlo, monospace; color:var(--mute); margin:8px 2px 0 }
+  .diagram { display:grid; grid-template-columns: 340px 1fr; gap:24px; align-items:center }
+  @media (max-width:760px) { .diagram { grid-template-columns:1fr } }
+  canvas#clock { width:340px; height:340px; max-width:100% }
+  .tag { display:inline-block; font:11px ui-monospace, Menlo, monospace; padding:1px 7px; border-radius:10px; border:1px solid #444; color:#cfcdc8; margin-right:4px }
+  .q { border-left:2px solid var(--acc); padding:4px 0 4px 14px; margin:12px 0 }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:4px }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Artist site · home carousel · plan</div>
+  <h1>Double flow, fly-out exit, a background that moves with the cards</h1>
+  <p class="lede">The cards stop being a scattered pile. They travel along two curved paths that meet at the centre of the screen. A card that has had its turn now slides off the screen instead of fading out. The background is rebuilt in layers, and the layers move with the cards. You can try the prototype below with your mouse wheel, the arrow keys or by dragging.</p>
+
+  <h2>1 · Prototype</h2>
+  <div class="demo">
+    <canvas id="demo" tabindex="0" aria-label="Carousel prototype: scroll, drag or use arrow keys"></canvas>
+    <div class="controls">
+      <div class="grp">
+        <button id="prev">← prev</button><button id="next">next →</button><button id="play">▶ autoplay</button>
+      </div>
+      <div class="grp">
+        <label>fade out <span style="color:var(--mute)">mid-screen</span> <input type="range" id="fadeAt" min="0" max="1" step="0.01" value="0.55"> <span style="color:var(--mute)">off-screen</span></label>
+        <span id="fadeVal" style="color:var(--acc);min-width:9ch">0.55</span>
+      </div>
+      <div class="grp">
+        <span style="color:var(--mute)">bg</span>
+        <label><input type="checkbox" id="bgGlow" checked> photo glow</label>
+        <label><input type="checkbox" id="bgLines" checked> flow lines</label>
+        <label><input type="checkbox" id="bgGrain" checked> grain + vignette</label>
+      </div>
+      <div class="grp">
+        <label>card size <input type="range" id="size" min="0.5" max="0.82" step="0.01" value="0.66"></label>
+        <label>bend <input type="range" id="bend" min="0.1" max="0.9" step="0.01" value="0.5"></label>
+      </div>
+      <div class="grp">
+        <label><input type="checkbox" id="guides"> show paths</label>
+      </div>
+    </div>
+  </div>
+  <p class="hint">Placeholder cards stand in for photos; the motion maths is the same as planned for <code>CardCarousel.tsx</code>. Lane A = <span class="sw" style="background:var(--a)"></span>7 → 2 o'clock, lane B = <span class="sw" style="background:var(--b)"></span>8 → 1 o'clock.</p>
+
+  <h2>2 · The double flow</h2>
+  <div class="diagram">
+    <canvas id="clock" width="680" height="680"></canvas>
+    <div>
+      <p>Cards take turns between two lanes (even cards → A, odd cards → B). Here is how I read your clock positions:</p>
+      <ul>
+        <li><b>Lane A (lower):</b> comes in from <b>7 o'clock</b>, curves up into the centre, then leaves towards <b>2 o'clock</b>.</li>
+        <li><b>Lane B (upper):</b> comes in from <b>8 o'clock</b>, curves into the centre, then leaves towards <b>1 o'clock</b>.</li>
+      </ul>
+      <p>Both lanes pass through the centre in the same direction (towards the top right, along the 45° diagonal). That means they touch at the focus point and never cross. Each lane then curves back to its own side, so together they make an almond shape. The card in focus is always dead centre, level and full size.</p>
+      <p class="mono" style="color:var(--mute);font-size:13px">Each lane is two quadratic Bézier curves joined smoothly at the centre:<br>
+      in: entry → centre, control point = centre − T·bend·R<br>
+      out: centre → exit (off screen), control point = centre + T·bend·R<br>
+      T = the shared direction through the centre (the 45° diagonal)</p>
+    </div>
+  </div>
+
+  <h3>Mapping depth to a position on the path</h3>
+  <table>
+    <tr><th>Card state</th><th>Where it is on the path</th><th>Scale</th><th>Opacity</th><th>Rotation</th></tr>
+    <tr><td>Coming up (d cards behind)</td><td>On the incoming curve, <code>u = 1 − e^(−d/2.2)</code>. The cards bunch together near the entry point, which reads as distance.</td><td>Stronger perspective than now: <code>1 / (1 + 0.2·d)</code>, so the cards waiting in the lanes are smaller and you can see them</td><td>Fades with depth, as now (6 cards visible)</td><td>Follows the curve: ≈ 0.35 × how far the path turns away from the diagonal, capped at ±9°</td></tr>
+    <tr><td>In focus</td><td>Centre</td><td>1</td><td>1</td><td>0°</td></tr>
+    <tr><td>Leaving (0 → 1 card past)</td><td>On the outgoing curve, starting slowly and then speeding up (<code>u = 0.4t + 0.6t²</code>) until it is fully off screen</td><td>1 → 1.5</td><td>Set by one value, <b><code>FADE_AT</code></b> (0 → 1, the "fade out" slider): the point on its way out where the card has fully faded is <code>end = 0.08 + 0.6·FADE_AT</code> (the card is out of view at about 0.65), and the fade softens over a wider stretch the lower the value. 0 = gone just after leaving the centre (like now), 1 = fully visible until off screen.</td><td>Follows the curve</td></tr>
+  </table>
+  <p>Scrolling backwards plays the same paths in reverse: the last card comes back in from 1 or 2 o'clock and the current one slides back down its lane.</p>
+
+  <h2>3 · Exit: off the screen, not faded out</h2>
+  <div class="grid">
+    <div class="card"><b>Now.</b> A card that has passed you stays in the middle, grows, and fades out in less than one card step. You see it vanish on top of the next card, and the dissolve looks muddy.</div>
+    <div class="card"><b>New.</b> The card that was in focus moves off along its lane to the top right. It grows a little, as if it is passing you, and stays fully visible until it leaves the screen. Its pointer events turn off as soon as it starts moving, so a click always lands on the new card in focus.</div>
+  </div>
+  <p><b>Somewhere in between:</b> the <i>fade out</i> slider in the prototype picks where the card dissolves on its way out, anywhere from just after it leaves the centre (0) to fully off screen (1). It becomes one constant, <code>FADE_AT</code>, in <code>CardCarousel.tsx</code>. At about 0.4–0.6 the card visibly starts to leave, then dissolves around the edge of the card in focus.</p>
+  <p>The card that is leaving is drawn on top of everything else. In the second half of its exit it uncovers the incoming card, which is moving into focus underneath it. The handover looks like a hand passing photos from one pile to another.</p>
+
+  <h2>4 · Background, rethought</h2>
+  <p>Today the background is one flat colour (the darkest muted colour from the front photo's palette) that cross-fades over 0.8 s. It sits behind the cards but takes no part in the motion. I propose four cheap layers, from back to front:</p>
+  <table>
+    <tr><th>#</th><th>Layer</th><th>What it does</th><th>Cost</th></tr>
+    <tr><td>1</td><td><b>Base tone</b></td><td>Keep the palette colour as the base, but make it a little darker and blend it continuously with the next card's colour as you scroll, instead of a fixed 0.8 s fade. The colour then follows your hand.</td><td>Free</td></tr>
+    <tr><td>2</td><td><b>Photo glow</b></td><td>The front photo's <code>lqip</code> (the tiny blurred preview Sanity sends with each image, already loaded) is stretched to fill the screen at about 35% opacity. Stretching a ~20 px image already blurs it, so it needs no <code>filter: blur()</code>. Two copies swap as cards change, and the glow drifts a few px against the flow (parallax). The whole screen picks up the colours of the photo in focus.</td><td>Very low. No blur filter, and only opacity and transform change.</td></tr>
+    <tr><td>3</td><td><b>Flow lines</b></td><td>Hairline curves that trace the two lanes, plus a few parallel lines, at 6–8% white, in one SVG. They are dashed, and the dashes slide along the curves with the scroll position. Small dots mark the waiting spots of the cards coming up, matching the mono ASCII markers already at the bottom. The background then shows where the cards are going.</td><td>Low: a single SVG, and only <code>stroke-dashoffset</code> changes</td></tr>
+    <tr><td>4</td><td><b>Grain + vignette</b></td><td>A soft dark vignette towards the corners, so the far cards sink into the dark, and a fixed photographic grain at about 5%, so it reads as a print or darkroom rather than a web page.</td><td>Free (static)</td></tr>
+  </table>
+  <p>Each layer can be switched on and off in the prototype. My recommendation is all four, with the flow lines kept very faint. They should only show up when the cards move.</p>
+
+  <h2>5 · Implementation</h2>
+  <table>
+    <tr><th>File</th><th>Change</th></tr>
+    <tr><td><code>carousel/flowPath.ts</code> (new)</td><td>Pure maths: <code>lanes(width, height, bend)</code> → the curve points for each lane; <code>place(s, lane)</code> → <code>{x, y, scale, rot, opacity}</code>. Calculated once per resize, so each frame only evaluates a few points.</td></tr>
+    <tr><td><code>CardCarousel.tsx</code></td><td>Remove <code>makeDrift</code> / random seed / <code>DRIFT_*</code>. In the ticker, use <code>place()</code> instead of the drift maths; draw the leaving card on top; drop pointer events once it is past 0.1. The intro animation streams the cards in along their lanes from 7 and 8 o'clock, instead of only fading them in. Keep the "write styles only when they change" and "skip frames at rest" optimisations.</td></tr>
+    <tr><td><code>carousel/FlowBackground.tsx</code> (new)</td><td>Layers 1–4. Reads the same <code>currentValue</code> ref inside the GSAP ticker, as the rail already does, so it never causes a React re-render.</td></tr>
+    <tr><td><code>CarouselCard.tsx</code></td><td>No change to images (still capped at 2000 px). Optionally a cheaper pre-drawn shadow (a blurred PNG under the frame) so the leaving card stands out from the glow.</td></tr>
+    <tr><td><code>lib/pageTransition.ts</code></td><td>No change: the card in focus is still level and centred, so the grow-to-full-screen transition works as it does now.</td></tr>
+    <tr><td><code>e2e/artist.spec.ts</code></td><td>Check that the card in focus is centred, that a leaving card ends up off screen rather than at opacity 0 in the middle, that the background layers are present, and that reduced motion still works.</td></tr>
+  </table>
+
+  <h3>Edge cases</h3>
+  <ul>
+    <li><b>Phones (portrait):</b> the same idea, rotated to suit a tall screen. Lanes come in from about 6–7 o'clock and leave towards 12–1 o'clock, with a narrower almond so cards don't spill past the side edges. The space for the description under the card is unchanged.</li>
+    <li><b>Reduced motion:</b> the paths collapse into a short cross-fade in place (no movement across the screen); the flow lines stay still.</li>
+    <li><b>Odd number of projects</b> (e.g. 21): where the loop wraps round, two cards in a row land in the same lane. That happens far behind, where cards are nearly invisible, so it is acceptable. If it shows, I can repeat the list once to make the count even.</li>
+    <li><b>Rail, ASCII markers, ?p= back link, keyboard, drag/fling:</b> all of these keep working as they are, because only the drawing step changes.</li>
+    <li><b>Performance:</b> the same number of cards on screen as now (up to 7), plus one SVG and two stretched blurred previews. No per-frame blur, shadow or filter.</li>
+  </ul>
+
+  <h2>6 · Decisions for you</h2>
+  <div class="q"><b>Card size vs. visible flow.</b> At today's size (76% of the screen height) the card in focus covers most of the almond, so you mostly see the edges of the lanes. Around <b>66%</b> (the prototype default) shows the flow clearly, and the photo still fills most of the screen. Try the slider.</div>
+  <div class="q"><b>How strong the bend is.</b> The prototype default is 0.5. Higher values make a rounder almond and a more dramatic swing; lower values are closer to straight diagonals.</div>
+  <div class="q"><b>Flow lines</b>: always faintly visible, or only while the cards move (fading out when they stop)? I'd go with only while moving.</div>
+  <div class="q"><b>Lanes:</b> is 7→2 / 8→1 what you meant? The alternative is that the lanes swap sides (7→1, 8→2) and cross in an X at the centre. That would be busier and less calm.</div>
+  <p class="hint">Work estimate: one session. The work stays on <code>ccr-2efd6b23-ev7csz</code> until you say "push to main".</p>
+</div>
+
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  const clockDir = (h) => { const a = h / 12 * TAU; return [Math.sin(a), -Math.cos(a)]; };
+  const norm = ([x, y]) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+  const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
+  const quad = (p0, p1, p2, t) => { const m = 1 - t; return [m*m*p0[0] + 2*m*t*p1[0] + t*t*p2[0], m*m*p0[1] + 2*m*t*p1[1] + t*t*p2[1]]; };
+  const quadD = (p0, p1, p2, t) => [2*(1-t)*(p1[0]-p0[0]) + 2*t*(p2[0]-p1[0]), 2*(1-t)*(p1[1]-p0[1]) + 2*t*(p2[1]-p1[1])];
+  const LANES = [{ inH: 7, outH: 2, col: '#7fb3d5' }, { inH: 8, outH: 1, col: '#e59a8a' }];
+
+  function buildLanes(W, H, bend) {
+    const C = [W / 2, H / 2];
+    const half = Math.hypot(W, H) / 2;
+    const Rin = half * 0.7, Rout = half * 1.9;
+    return LANES.map((L) => {
+      const din = clockDir(L.inH), dout = clockDir(L.outH);
+      const T = norm(add([-din[0], -din[1]], dout));
+      const E = add(C, din, Rin), X = add(C, dout, Rout);
+      return { ...L, C, T, inSeg: [C, add(C, T, -bend * Rin), E], outSeg: [C, add(C, T, bend * Rout * 0.6), X] };
+    });
+  }
+  const ang = (v) => Math.atan2(v[1], v[0]);
+  const clamp = (a, lo, hi) => Math.max(lo, Math.min(hi, a));
+
+  function place(s, lane, fadeAt) {
+    const Ta = ang(lane.T);
+    if (s <= 0) {
+      const d = -s;
+      const u = 1 - Math.exp(-d / 2.2);
+      const p = quad(...lane.inSeg, u);
+      const tg = quadD(...lane.inSeg, u); // points away from centre
+      let da = ang([-tg[0], -tg[1]]) - Ta; da = Math.atan2(Math.sin(da), Math.cos(da));
+      const span = 6;
+      const back = Math.min(d / span, 1);
+      const tail = clamp((1 - back) / 0.15, 0, 1);
+      return { x: p[0], y: p[1], scale: 1 / (1 + 0.2 * d), rot: clamp(da * 0.35, -0.157, 0.157) * Math.min(d, 1), op: (1 - back * 0.8) * tail, z: -d };
+    }
+    const t = Math.min(s, 1.2);
+    const u = Math.min(1, 0.4 * t + 0.6 * t * t);
+    const p = quad(...lane.outSeg, u);
+    const tg = quadD(...lane.outSeg, u);
+    let da = ang(tg) - Ta; da = Math.atan2(Math.sin(da), Math.cos(da));
+    return { x: p[0], y: p[1], scale: 1 + 0.5 * u, rot: clamp(da * 0.35, -0.157, 0.157) * Math.min(t * 3, 1), op: exitOpacity(u, fadeAt), z: 100 + s };
+  }
+
+  // Fade window along the exit path (u = 0 centre → 1 off screen). fadeAt 0 = gone right after leaving the
+  // centre (today's look), 1 = fully visible until off screen; the window also widens towards 0 (softer dissolve).
+  function exitOpacity(u, fadeAt) {
+    // the card is out of view at u ≈ 0.65 (the exit path runs far off screen to keep the motion straight-ish)
+    const end = 0.08 + 0.6 * fadeAt;
+    const start = Math.max(0, end - (0.1 + 0.25 * (1 - fadeAt)));
+    const k = clamp((u - start) / (end - start), 0, 1);
+    return 1 - k * k * (3 - 2 * k);
+  }
+
+  // ---------- demo ----------
+  const cv = document.getElementById('demo');
+  const ctx = cv.getContext('2d');
+  const N = 12;
+  const HUES = [205, 18, 160, 340, 42, 265, 190, 8, 120, 300, 28, 225];
+  const cards = HUES.map((h, i) => {
+    // pre-rendered "photo": gradient sky + sun + horizon, at 480×270
+    const c = document.createElement('canvas'); c.width = 480; c.height = 270;
+    const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 0, 270);
+    gr.addColorStop(0, `hsl(${h} 45% 62%)`); gr.addColorStop(0.55, `hsl(${(h + 25) % 360} 50% 38%)`); gr.addColorStop(1, `hsl(${(h + 40) % 360} 40% 14%)`);
+    g.fillStyle = gr; g.fillRect(0, 0, 480, 270);
+    const sx = 90 + ((i * 97) % 300), sy = 70 + ((i * 53) % 80);
+    const sun = g.createRadialGradient(sx, sy, 0, sx, sy, 120);
+    sun.addColorStop(0, `hsla(${(h + 180) % 360} 80% 85% / .95)`); sun.addColorStop(1, 'hsla(0 0% 100% / 0)');
+    g.fillStyle = sun; g.fillRect(0, 0, 480, 270);
+    g.fillStyle = `hsl(${(h + 30) % 360} 35% 10%)`;
+    g.beginPath(); g.moveTo(0, 270);
+    for (let x = 0; x <= 480; x += 24) g.lineTo(x, 200 - 30 * Math.sin(x / 70 + i) - 18 * Math.sin(x / 23 + i * 2));
+    g.lineTo(480, 270); g.fill();
+    g.font = '600 15px ui-monospace, Menlo, monospace'; g.fillStyle = 'rgba(255,255,255,.9)';
+    g.fillText(String(i + 1).padStart(2, '0') + ' / ' + N, 18, 250);
+    // tiny "lqip"
+    const t = document.createElement('canvas'); t.width = 16; t.height = 9;
+    t.getContext('2d').drawImage(c, 0, 0, 16, 9);
+    return { img: c, lqip: t, hue: h, lane: i % 2 };
+  });
+  // grain
+  const grain = document.createElement('canvas'); grain.width = grain.height = 256;
+  { const g = grain.getContext('2d'); const id = g.createImageData(256, 256);
+    for (let i = 0; i < id.data.length; i += 4) { const v = Math.random() * 255; id.data[i] = id.data[i+1] = id.data[i+2] = v; id.data[i+3] = 255; }
+    g.putImageData(id, 0, 0); }
+
+  const ui = {
+    fadeAt: document.getElementById('fadeAt'),
+    glow: document.getElementById('bgGlow'), lines: document.getElementById('bgLines'), grain: document.getElementById('bgGrain'),
+    size: document.getElementById('size'), bend: document.getElementById('bend'), guides: document.getElementById('guides'),
+  };
+  const fadeVal = document.getElementById('fadeVal');
+  const showFade = () => { const v = +ui.fadeAt.value; fadeVal.textContent = v.toFixed(2) + (v < 0.15 ? ' (≈ now)' : v > 0.9 ? ' (fly-out)' : ''); };
+  ui.fadeAt.addEventListener('input', showFade); showFade();
+  let W = 0, H = 0, dpr = 1, lanes = [];
+  let target = 0, current = 0, settled = 0, wheelT = 0, playing = false, playT = 0, lastMove = 0, linesAlpha = 0;
+  function resize() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    lanes = buildLanes(W, H, +ui.bend.value);
+  }
+  ui.bend.addEventListener('input', () => { lanes = buildLanes(W, H, +ui.bend.value); });
+  addEventListener('resize', resize);
+
+  const step = (d) => { settled += d; target = settled; lastMove = performance.now(); };
+  document.getElementById('prev').onclick = () => step(-1);
+  document.getElementById('next').onclick = () => step(1);
+  const playBtn = document.getElementById('play');
+  playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? '❚❚ pause' : '▶ autoplay'; playT = performance.now(); };
+  cv.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    target = clamp(target + e.deltaY / 120, current - 4, current + 4);
+    lastMove = performance.now();
+    clearTimeout(wheelT);
+    wheelT = setTimeout(() => {
+      const off = target - settled;
+      settled = Math.abs(off) >= 0.2 ? settled + Math.sign(off) * Math.max(1, Math.round(Math.abs(off))) : settled;
+      target = settled;
+    }, 140);
+  }, { passive: false });
+  let drag = null;
+  cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, t0: target }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', (e) => { if (!drag) return; const d = (drag.x - e.clientX) + (drag.y - e.clientY); target = drag.t0 + d / 160; lastMove = performance.now(); });
+  cv.addEventListener('pointerup', () => { if (!drag) return; drag = null; cv.style.cursor = 'grab'; settled = Math.round(target); target = settled; });
+  cv.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'ArrowDown'].includes(e.key)) { e.preventDefault(); step(1); }
+    if (['ArrowLeft', 'ArrowUp'].includes(e.key)) { e.preventDefault(); step(-1); }
+  });
+
+  const wrap = (v, n) => ((v % n) + n) % n;
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function pathOf(lane, k = 1) {
+    // full lane (entry → centre → exit), scaled about the centre by k (parallel "contour" copies)
+    const C = lane.C, sc = (p) => [C[0] + (p[0] - C[0]) * k, C[1] + (p[1] - C[1]) * k];
+    const [a0, a1, a2] = lane.inSeg.map(sc), [b0, b1, b2] = lane.outSeg.map(sc);
+    ctx.beginPath(); ctx.moveTo(a2[0], a2[1]); ctx.quadraticCurveTo(a1[0], a1[1], a0[0], a0[1]); ctx.quadraticCurveTo(b1[0], b1[1], b2[0], b2[1]);
+  }
+
+  function frame(now) {
+    if (playing && now - playT > 2200) { playT = now; step(1); }
+    const delta = target - current;
+    current += delta * (drag ? 0.25 : 0.07);
+    if (Math.abs(delta) < 0.0005) current = target;
+    const moving = Math.abs(delta) > 0.002 || now - lastMove < 400;
+    linesAlpha += ((moving ? 1 : 0.45) - linesAlpha) * 0.05;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const fi = wrap(Math.floor(current), N), ni = wrap(fi + 1, N), f = current - Math.floor(current);
+    // 1 base tone, scrubbed between front and next card
+    const h = cards[fi].hue + (((cards[ni].hue - cards[fi].hue + 540) % 360) - 180) * f;
+    ctx.fillStyle = `hsl(${h} 35% 7%)`; ctx.fillRect(0, 0, W, H);
+    // 2 photo glow: upscaled lqip, crossfaded, slight counter-parallax
+    if (ui.glow.checked) {
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      const px = -f * 24, py = f * 24;
+      ctx.globalAlpha = 0.38 * (1 - f); ctx.drawImage(cards[fi].lqip, -60 + px, -40 + py, W + 120, H + 80);
+      ctx.globalAlpha = 0.38 * f; ctx.drawImage(cards[ni].lqip, -60 + px + 24, -40 + py - 24, W + 120, H + 80);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, W, H);
+    }
+    // 3 flow lines: lane hairlines + parallel copies, dashes travel with the scroll
+    if (ui.lines.checked) {
+      ctx.lineWidth = 1; ctx.setLineDash([2, 9]); ctx.lineDashOffset = -current * 60;
+      for (const lane of lanes) for (const k of [0.55, 0.8, 1, 1.25, 1.6]) {
+        ctx.strokeStyle = `rgba(255,255,255,${(k === 1 ? 0.24 : 0.1) * linesAlpha})`;
+        pathOf(lane, k); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      // stations of the next cards
+      ctx.fillStyle = `rgba(255,255,255,${0.35 * linesAlpha})`;
+      for (const lane of lanes) for (let d = 1; d <= 6; d++) {
+        const p = quad(...lane.inSeg, 1 - Math.exp(-d / 2.2)); ctx.beginPath(); ctx.arc(p[0], p[1], 1.6, 0, TAU); ctx.fill();
+      }
+    }
+    if (ui.guides.checked) {
+      ctx.lineWidth = 2;
+      for (const lane of lanes) { ctx.strokeStyle = lane.col; pathOf(lane); ctx.stroke(); }
+    }
+    // cards
+    const cw = Math.min(W * 0.84, H * +ui.size.value * 16 / 9), ch = cw * 9 / 16;
+    const mode = +ui.fadeAt.value;
+    const list = cards.map((c, i) => {
+      const s = -(wrap(i - current + N / 2, N) - N / 2); // s>0 = already passed
+      return { c, s, p: place(s, lanes[c.lane], mode) };
+    }).filter((o) => o.p.op > 0.01).sort((a, b) => a.p.z - b.p.z);
+    for (const { c, p } of list) {
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(p.scale, p.scale);
+      ctx.globalAlpha = p.op;
+      ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+      rr(-cw / 2, -ch / 2, cw, ch, 6); ctx.fillStyle = '#000'; ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.clip(); ctx.drawImage(c.img, -cw / 2, -ch / 2, cw, ch);
+      ctx.restore();
+    }
+    // 4 grain + vignette
+    if (ui.grain.checked) {
+      const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.6);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 0.06; ctx.globalCompositeOperation = 'overlay';
+      ctx.fillStyle = ctx.createPattern(grain, 'repeat'); ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+    // label
+    ctx.font = '11px ui-monospace, Menlo, monospace'; ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.fillText(`${String(wrap(Math.round(current), N) + 1).padStart(2, '0')} / ${N}   ·   wheel · drag · ← →`, 16, H - 16);
+    requestAnimationFrame(frame);
+  }
+  resize(); requestAnimationFrame(frame);
+
+  // ---------- static clock diagram ----------
+  const k = document.getElementById('clock').getContext('2d');
+  const S = 680, C = [S / 2, S / 2], R = 270;
+  k.fillStyle = '#0d0d0e'; k.fillRect(0, 0, S, S);
+  k.strokeStyle = '#333'; k.lineWidth = 2; k.beginPath(); k.arc(C[0], C[1], R, 0, TAU); k.stroke();
+  k.font = '22px ui-monospace, Menlo, monospace'; k.textAlign = 'center'; k.textBaseline = 'middle';
+  for (let hr = 1; hr <= 12; hr++) {
+    const d = clockDir(hr), hot = [1, 2, 7, 8].includes(hr);
+    k.fillStyle = hot ? '#ecebe7' : '#555';
+    k.fillText(String(hr), C[0] + d[0] * (R + 30), C[1] + d[1] * (R + 30));
+  }
+  const dl = buildLanes(S, S, 0.5).map((L) => {
+    // re-fit to the clock radius for the diagram
+    const din = clockDir(L.inH), dout = clockDir(L.outH);
+    return { ...L, inSeg: [C, add(C, L.T, -0.5 * R), add(C, din, R)], outSeg: [C, add(C, L.T, 0.5 * R), add(C, dout, R)] };
+  });
+  for (const L of dl) {
+    k.strokeStyle = L.col; k.lineWidth = 5; k.beginPath();
+    const [a0, a1, a2] = L.inSeg, [b0, b1, b2] = L.outSeg;
+    k.moveTo(a2[0], a2[1]); k.quadraticCurveTo(a1[0], a1[1], a0[0], a0[1]); k.quadraticCurveTo(b1[0], b1[1], b2[0], b2[1]); k.stroke();
+    // arrowhead at exit
+    const tg = norm(quadD(...L.outSeg, 1)), e = L.outSeg[2], n = [-tg[1], tg[0]];
+    k.fillStyle = L.col; k.beginPath(); k.moveTo(e[0] + tg[0] * 6, e[1] + tg[1] * 6);
+    k.lineTo(e[0] - tg[0] * 22 + n[0] * 12, e[1] - tg[1] * 22 + n[1] * 12); k.lineTo(e[0] - tg[0] * 22 - n[0] * 12, e[1] - tg[1] * 22 - n[1] * 12); k.fill();
+    // small cards along the incoming curve
+    for (let d = 1; d <= 3; d++) {
+      const p = quad(...L.inSeg, 1 - Math.exp(-d / 2.2)), sc = 1 / (1 + 0.2 * d);
+      k.strokeStyle = L.col; k.lineWidth = 2; k.strokeRect(p[0] - 32 * sc, p[1] - 18 * sc, 64 * sc, 36 * sc);
+    }
+  }
+  k.fillStyle = '#ecebe7'; k.fillRect(C[0] - 60, C[1] - 34, 120, 68);
+  k.fillStyle = '#0d0d0e'; k.font = '16px ui-monospace, Menlo, monospace'; k.fillText('focus', C[0], C[1]);
+  k.font = '18px ui-monospace, Menlo, monospace';
+  k.fillStyle = '#7fb3d5'; k.fillText('A  7 → 2', 110, 640);
+  k.fillStyle = '#e59a8a'; k.fillText('B  8 → 1', 260, 640);
+})();
+</script>
+</body>
+</html>
