@@ -4,6 +4,7 @@
    while scrolling, so the photos get the whole screen. */
 import { useEffect, useRef, useState } from "react";
 import { gsap, Observer, useGSAP } from "../lib/gsap";
+import { setNavHidden } from "../lib/navVisibility";
 import { useAppContext } from "../context/ArtistApp";
 import Contact from "./Contact";
 import { navTargets } from "./nav-links";
@@ -30,11 +31,13 @@ export default function NavigationMobile() {
     return () => {
       observer.kill();
       clearTimeout(scrollTimerRef.current);
+      setNavHidden(false);
     };
   }, []);
 
   useGSAP(
     () => {
+      setNavHidden(!visible);
       if (barRef.current) gsap.to(barRef.current, { autoAlpha: visible ? 1 : 0, duration: 0.2, ease: "power2.out" });
     },
     { dependencies: [visible] },

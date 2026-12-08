@@ -225,7 +225,18 @@ body:has(.artist) {
   -webkit-font-smoothing: auto;
 }
 /* Hide the navbar while a project carousel lightbox is open */
-.artist[data-lightbox] [data-transition="nav"] { display: none; }
+.artist[data-lightbox] [data-transition="nav"],
+.artist[data-lightbox] [data-follow-nav] { display: none; }
+
+/* Fixed UI that slides away with the navbar (navVisibility.ts): same timing as the desktop nav. */
+.artist [data-follow-nav] {
+  transition: opacity .3s ease-out, transform .3s ease-out, visibility .3s;
+}
+.artist[data-nav-hidden] [data-follow-nav] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-20px);
+}
 
 /* Skip link: off-screen until focused with Tab. */
 .artist .skip-link {

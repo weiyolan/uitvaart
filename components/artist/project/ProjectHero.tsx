@@ -51,6 +51,14 @@ export default function ProjectHero({
   const year = date?.slice(0, 4);
   const [ready, setReady] = useState(false);
   const [peek, setPeek] = useState<Peek>(null);
+  // Scrolled past the cover: the fixed project bar gets its dark fade (it sits over photos / text then).
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(() => {
+    const check = () => setPastHero(window.scrollY > window.innerHeight * 0.75);
+    check();
+    addEventListener("scroll", check, { passive: true });
+    return () => removeEventListener("scroll", check);
+  }, []);
   const peekRef = useRef<HTMLDivElement>(null);
 
   const reveal = useCallback(() => {
@@ -116,7 +124,11 @@ export default function ProjectHero({
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/55 to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
 
-      <nav aria-label={t.projectBack} className={`absolute left-0 right-0 top-[58px] md:top-[76px] flex items-center justify-between gap-6 px-5 md:px-12 ${label} ${shadow}`} style={fade(0.35)}>
+      {/* Back / previous / next: fixed under the navbar, sliding away and back with it while scrolling;
+          past the cover a soft dark fade keeps it readable over the photos and text. */}
+      <div data-follow-nav="" data-project-bar="" className="fixed z-40 inset-x-0 top-0 pointer-events-none">
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[120px] md:h-[150px] bg-gradient-to-b from-black/70 via-black/35 to-transparent transition-opacity duration-500" style={{ opacity: pastHero ? 1 : 0 }} />
+      <nav aria-label={t.projectBack} className={`pointer-events-none [&_a]:pointer-events-auto relative mt-[58px] md:mt-[76px] flex items-center justify-between gap-6 px-5 md:px-12 ${label} ${shadow}`} style={fade(0.35)}>
         <Link title={t.projectBack} className="group flex items-center gap-2 w-fit focus:outline-hidden" href={href(`/?p=${encodeURIComponent(slug)}`)}>
           <span aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-x-1">←</span>
           <span className={line}>{t.projectBack}</span>
@@ -153,6 +165,7 @@ export default function ProjectHero({
           </div>
         ) : null}
       </nav>
+      </div>
       {prev && next ? <CursorPeek ref={peekRef} active={peek} prev={prev} next={next} /> : null}
 
       <div className={`pointer-events-none absolute left-5 right-5 md:left-12 md:right-12 bottom-[max(1.5rem,env(safe-area-inset-bottom))] md:bottom-12 ${shadow}`}>

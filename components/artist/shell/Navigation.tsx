@@ -6,6 +6,7 @@ import { gsap, Observer, useGSAP } from "../lib/gsap";
 import { useAppContext } from "../context/ArtistApp";
 import Contact from "./Contact";
 import { navTargets } from "./nav-links";
+import { setNavHidden } from "../lib/navVisibility";
 
 export default function Navigation() {
   const { locale, t } = useAppContext();
@@ -32,12 +33,16 @@ export default function Navigation() {
       onUp: () => setHiding(false),
       lockAxis: true,
     });
-    return () => observer.kill();
+    return () => {
+      observer.kill();
+      setNavHidden(false);
+    };
   }, []);
 
   // Hide/show animation
   useGSAP(
     () => {
+      setNavHidden(hiding);
       if (!navRef.current) return;
       gsap.to(navRef.current, {
         autoAlpha: hiding ? 0 : 1,
