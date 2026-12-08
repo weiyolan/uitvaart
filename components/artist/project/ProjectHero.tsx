@@ -160,7 +160,7 @@ export default function ProjectHero({
           {words.map((w, i) => [
             // a real space between the words (textContent / copy-paste); not rendered in the flex row
             i > 0 ? " " : null,
-            <span key={i} aria-hidden="true" className="inline-flex overflow-hidden pb-[0.12em] -mb-[0.12em]">
+            <span key={i} aria-hidden="true" className="inline-flex overflow-hidden pb-[0.3em] -mb-[0.3em]">
               <span
                 className="inline-block"
                 style={{

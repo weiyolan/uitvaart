@@ -39,7 +39,7 @@ const size = (r: number) => (r >= 1 ? { w: BOX, h: Math.round(BOX / r) } : { w: 
 export default function PhotoTrail({ photos, cardKey, moving }: { photos: TrailPhoto[]; cardKey: string; moving: boolean }) {
   // The carousel renders on the client only, so the DOM is there on the first render.
   const [host] = useState(() => document.querySelector<HTMLElement>(".artist"));
-  const [enabled] = useState(() => matchMedia("(pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [enabled] = useState(() => matchMedia("(any-hover: hover) and (any-pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [over, setOver] = useState(false);
   // Flip-book position per front card: a new front card starts at its first photo.
   const [at, setAt] = useState({ key: cardKey, i: 0 });
