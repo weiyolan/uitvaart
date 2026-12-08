@@ -688,6 +688,7 @@ export const CORPORATE_QUERY = defineQuery(`{
 export const CORPORATE_CASE_SLUGS_QUERY = defineQuery(`*[_type == "corporateCase" && defined(slug.current)].slug.current`);
 
 /* ---------- Artist chapter (/[lang]/artist) ----------
+   (home "trail": the first gallery photos, for the front card's cursor flip-book, carousel/PhotoTrail.)
    Projected into the SHAPE OF THE OLD miloweiler.com props, so the copied
    components stay 1:1: locale objects {en, fr, nl} (each with fallback),
    images as {alt{en,fr,nl}, image{hotspot, crop, asset{url, metadata}}},
@@ -701,7 +702,8 @@ export const ARTIST_HOME_QUERY = defineQuery(`{
     date,
     "description": {"en": coalesce(description[language == "en"][0].value, description[language == "nl"][0].value), "fr": coalesce(description[language == "fr"][0].value, description[language == "en"][0].value, description[language == "nl"][0].value), "nl": coalesce(description[language == "nl"][0].value, description[language == "en"][0].value)},
     "cover": cover->{ "alt": {"en": coalesce(alt[language == "en"][0].value, alt[language == "nl"][0].value), "fr": coalesce(alt[language == "fr"][0].value, alt[language == "en"][0].value, alt[language == "nl"][0].value), "nl": coalesce(alt[language == "nl"][0].value, alt[language == "en"][0].value)}, "image": image{hotspot, crop, "asset": asset->{_id, "_ref": _id, url, metadata{lqip, dimensions, palette}}} },
-    "count": count(gallery[defined(photo)])
+    "count": count(gallery[defined(photo)]),
+    "trail": gallery[defined(photo)][0...14].photo->image{hotspot, "asset": asset->{_id, "_ref": _id, url, metadata{lqip, dimensions{aspectRatio}}}}
   },
   "seo": *[_id == "artistPage"][0].seo{ "title": {"en": coalesce(metaTitle[language == "en"][0].value, metaTitle[language == "nl"][0].value), "fr": coalesce(metaTitle[language == "fr"][0].value, metaTitle[language == "en"][0].value, metaTitle[language == "nl"][0].value), "nl": coalesce(metaTitle[language == "nl"][0].value, metaTitle[language == "en"][0].value)}, "description": {"en": coalesce(metaDescription[language == "en"][0].value, metaDescription[language == "nl"][0].value), "fr": coalesce(metaDescription[language == "fr"][0].value, metaDescription[language == "en"][0].value, metaDescription[language == "nl"][0].value), "nl": coalesce(metaDescription[language == "nl"][0].value, metaDescription[language == "en"][0].value)}, "image": ogImage->image.asset->url, noIndex }
 }`);

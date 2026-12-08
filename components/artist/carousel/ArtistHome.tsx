@@ -8,6 +8,7 @@ import type { ARTIST_HOME_QUERY_RESULT } from "@/sanity/types";
 import { useAppContext } from "../context/ArtistApp";
 import type { ArtistImage } from "../SanityImage";
 import CardCarousel, { type CarouselItem } from "./CardCarousel";
+import { trailPhotos } from "./PhotoTrail";
 import { plainExcerpt } from "@/lib/artist/excerpt";
 import { cancelFlight } from "../lib/pageTransition";
 
@@ -50,6 +51,7 @@ export function ArtistHome({ projects }: { projects: HomeProject[] }) {
           href: `/${p.slug}`,
           // Background: the cover's palette (darkened in the carousel) → #1a1a1a
           bgColor: image.asset.metadata?.palette?.darkMuted?.background || "#1a1a1a",
+          trail: trailPhotos(p.trail),
         },
       ];
     });

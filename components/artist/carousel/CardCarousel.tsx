@@ -11,6 +11,7 @@ import CarouselRail, { M as STRIP_M, MOBILE_CARD_UP_SHIFT_VH } from "./CarouselR
 import AsciiMarkers from "./AsciiMarkers";
 import FlowBackground, { FlowOverlay } from "./flow/FlowBackground";
 import FlowTuner from "./flow/FlowTuner";
+import PhotoTrail, { type TrailPhoto } from "./PhotoTrail";
 import { useFlowSettings } from "./flow/settings";
 import { buildLanes, place, exitOpacity } from "./flow/path";
 
@@ -26,6 +27,8 @@ export type CarouselItem = {
   year: string;
   href: string;
   bgColor: string;
+  /** Miniatures that flip under the cursor on the front card (./PhotoTrail). */
+  trail: TrailPhoto[];
 };
 
 const Z_DISTANCE = 150 //150
@@ -515,6 +518,7 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
 
       {flow.grain ? <FlowOverlay /> : null}
       <FlowTuner />
+      <PhotoTrail photos={duplicated[frontCardIndex]?.trail ?? []} cardKey={String(frontCardIndex)} moving={!titleVisible} />
 
       <CarouselRail
         labels={railLabels}
