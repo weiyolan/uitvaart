@@ -1,6 +1,7 @@
 "use client";
-/* Miniatures of the front project's photos, floating just under the cursor while it rests on the
-   front card (same look as the project hero's prev / next peek). Every STEP px of pointer travel
+/* Miniatures of the front project's photos, centred on the cursor while it rests on the front card:
+   the "View" ring sits on the picture (difference blend). One frame morphs its width / height between
+   the photos' formats (portrait ↔ landscape), the photos cut inside it. Every STEP px of pointer travel
    swaps to the next photo, so moving the mouse flips through the project. Fine pointers only, not
    with reduced motion. Hidden while the stack moves, on click (the card flies to its page), and
    when the pointer leaves the card. Portalled to .artist; the cursor (z 10000) stays above. */
@@ -12,7 +13,8 @@ import sanityImageLoader from "@/lib/sanity-image-loader";
 export type TrailPhoto = { src: string; ratio: number; position: string };
 
 const BOX = 190; // px: the longer side of a miniature
-const GAP = 52; // px from the pointer to the miniature's top edge (clears the 88 px "View" ring)
+const EASE = "cubic-bezier(.22,1,.36,1)";
+const MORPH = `width .28s ${EASE}, height .28s ${EASE}, scale .35s ${EASE}`;
 const STEP = 46; // px of pointer travel per swap
 
 type TrailImage = { hotspot?: { x?: number | null; y?: number | null } | null; asset?: { url?: string | null; metadata?: { dimensions?: { aspectRatio?: number | null } | null } | null } | null };
@@ -47,14 +49,14 @@ export default function PhotoTrail({ photos, cardKey, moving }: { photos: TrailP
   useEffect(() => {
     const el = box.current;
     if (!el || !enabled || photos.length === 0) return;
-    const qx = gsap.quickTo(el, "x", { duration: 0.35, ease: "power3.out" });
-    const qy = gsap.quickTo(el, "y", { duration: 0.35, ease: "power3.out" });
+    // Close to the ring's own trailing (Cursor EASE), so picture and ring move as one.
+    const qx = gsap.quickTo(el, "x", { duration: 0.22, ease: "power3.out" });
+    const qy = gsap.quickTo(el, "y", { duration: 0.22, ease: "power3.out" });
     let lx = NaN, ly = NaN, travel = 0, inside = false;
     const place = (cx: number, cy: number, snap: boolean) => {
-      // Centred under the pointer; above it when there is no room below; inside the viewport.
-      const below = cy + GAP + BOX + 12 <= innerHeight;
-      const px = Math.min(Math.max(12, cx - BOX / 2), innerWidth - BOX - 12);
-      const py = below ? cy + GAP : Math.max(12, cy - GAP - BOX);
+      // The box's origin is the picture's centre: on the pointer, kept inside the viewport.
+      const px = Math.min(Math.max(BOX / 2 + 12, cx), innerWidth - BOX / 2 - 12);
+      const py = Math.min(Math.max(BOX / 2 + 12, cy), innerHeight - BOX / 2 - 12);
       if (snap) gsap.set(el, { x: px, y: py });
       qx(px);
       qy(py);
@@ -95,41 +97,35 @@ export default function PhotoTrail({ photos, cardKey, moving }: { photos: TrailP
 
   if (!host || !enabled || photos.length === 0) return null;
   const on = over && !moving;
+  const { w, h } = size(photos[index]?.ratio ?? 1.5);
   return createPortal(
     <div
       ref={box}
       aria-hidden="true"
       data-photo-trail=""
       data-on={on ? "" : undefined}
-      className="fixed left-0 top-0 pointer-events-none"
-      style={{ width: BOX, height: BOX, zIndex: 46, opacity: on ? 1 : 0, transition: "opacity .25s ease" }}
+      className="fixed left-0 top-0 w-0 h-0 pointer-events-none"
+      style={{ zIndex: 46, opacity: on ? 1 : 0, transition: "opacity .25s ease" }}
     >
-      {photos.map((p, i) => {
-        const { w, h } = size(p.ratio);
-        const shown = i === index;
-        return (
-          // Every miniature is mounted (preloaded) and the swap is instant: a flip-book, not a crossfade.
+      <div
+        data-trail-frame=""
+        className="absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[4px] bg-black shadow-[0_18px_50px_rgb(0_0_0/0.5)]"
+        style={{ width: w, height: h, transition: MORPH, scale: on ? "1" : "0.9" }}
+      >
+        {photos.map((p, i) => (
+          // Every miniature is mounted (preloaded) and cut instantly; only the frame's format animates.
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={p.src}
             src={p.src}
             alt=""
-            width={w}
-            height={h}
             decoding="async"
-            data-active={shown ? "" : undefined}
-            className="absolute rounded-[4px] object-cover bg-black shadow-[0_18px_50px_rgb(0_0_0/0.5)]"
-            style={{
-              left: (BOX - w) / 2,
-              top: 0,
-              width: w,
-              height: h,
-              objectPosition: p.position,
-              visibility: shown ? "visible" : "hidden",
-            }}
+            data-active={i === index ? "" : undefined}
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{ objectPosition: p.position, visibility: i === index ? "visible" : "hidden" }}
           />
-        );
-      })}
+        ))}
+      </div>
     </div>,
     host,
   );
