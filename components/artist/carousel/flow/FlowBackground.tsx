@@ -82,15 +82,20 @@ export default function FlowBackground({
         baseNext.current.style.opacity = f.toFixed(3);
       }
       if (glow && glowA.current && glowB.current) {
-        // A shows the card at floor(pos), B the next one: crossfade + a slight drift against the flow
-        const set = (el: HTMLDivElement, slot: 0 | 1, i: number, o: number, dx: number) => {
+        // The card at floor(pos) and the next one crossfade, with a slight drift against the flow.
+        // Ping-pong: a card keeps its layer while it is shown (layer = parity of the unwrapped index), so
+        // crossing a card only swaps the image of the layer that is invisible at that moment (Safari
+        // decodes a new background image asynchronously: swapping a visible layer flashes for a frame).
+        const set = (slot: 0 | 1, i: number, o: number, dx: number) => {
+          const el = slot ? glowB.current! : glowA.current!;
           const url = lqips[i] ? `url(${lqips[i]})` : "none";
           if (shown[slot] !== url) el.style.backgroundImage = shown[slot] = url;
           el.style.opacity = (o * GLOW).toFixed(3);
           el.style.transform = `translate3d(${(-dx * 24).toFixed(1)}px, ${(dx * 24).toFixed(1)}px, 0) scale(1.12)`;
         };
-        set(glowA.current, 0, fi, 1 - f, f);
-        set(glowB.current, 1, ni, f, f - 1);
+        const slot = wrap(Math.floor(pos), 2) as 0 | 1;
+        set(slot, fi, 1 - f, f);
+        set((1 - slot) as 0 | 1, ni, f, f - 1);
       }
     };
     gsap.ticker.add(tick);

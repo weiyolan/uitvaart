@@ -177,7 +177,7 @@ const CarouselCard = forwardRef<HTMLDivElement, Props>(function CarouselCard({
       >
         <div
           data-card-frame=""
-          className="absolute inset-0 rounded-xs md:rounded-md overflow-hidden bg-cover"
+          className="absolute inset-0 rounded-xs md:rounded-md overflow-hidden bg-cover isolate transform-gpu"
           style={{ backgroundImage: lqip ? `url(${lqip})` : undefined, backgroundPosition: position }}
         >
           {/* Far from the front: only the tiny blurred placeholder (no full-size request). */}
