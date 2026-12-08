@@ -3,11 +3,12 @@
    (see ./settings). Values apply live and stay on this browser; "copy" puts them on the clipboard. */
 import { DEFAULTS, useFlowSettings, type FlowSettings } from "./settings";
 
-type Slider = { key: "fadeAt" | "cardSize" | "bend"; label: string; min: number; max: number; lo?: string; hi?: string };
+type Slider = { key: "fadeAt" | "cardSize" | "bend" | "dwell"; label: string; min: number; max: number; lo?: string; hi?: string };
 const SLIDERS: Slider[] = [
   { key: "fadeAt", label: "fade out", min: 0, max: 1, lo: "mid", hi: "off-screen" },
   { key: "cardSize", label: "card size", min: 0.5, max: 0.82 },
   { key: "bend", label: "bend", min: 0.1, max: 0.9 },
+  { key: "dwell", label: "hold in focus", min: 0, max: 0.35, lo: "off", hi: "long" },
 ];
 const TOGGLES: { key: "glow" | "lines" | "grain"; label: string }[] = [
   { key: "glow", label: "photo glow" },

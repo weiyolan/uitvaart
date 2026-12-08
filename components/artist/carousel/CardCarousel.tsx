@@ -58,6 +58,15 @@ const IMAGE_WINDOW = 3
 // Rail jumps farther than this teleport to one card before the target, then animate one step.
 const FAR_JUMP = 3
 
+/** Card position (in cards) → drawn position: flat for `d` of a step on each side of a whole card, a
+    smoothstep in between, so each card holds in focus a moment while the stack moves (0 = linear). */
+function dwell(pos: number, d: number) {
+  if (d <= 0) return pos
+  const n = Math.floor(pos)
+  const t = Math.min(1, Math.max(0, (pos - n - d) / (1 - 2 * d)))
+  return n + t * t * (3 - 2 * t)
+}
+
 function darkenColor(hex: string, lightness = 12, satBoost = 10) {
   const r = parseInt(hex.slice(1, 3), 16) / 255
   const g = parseInt(hex.slice(3, 5), 16) / 255
@@ -135,6 +144,9 @@ export default function CardCarousel({ items, portrait = null }: { items: Carous
   const cardRefs = useRef<(HTMLDivElement | null)[]>([])
   const scrollValue = useRef(startIndex * Z_DISTANCE)
   const currentValue = useRef(startIndex * Z_DISTANCE)
+  // What is drawn: currentValue through the dwell curve (cards + background follow this one).
+  const shownValue = useRef(startIndex * Z_DISTANCE)
+  const dwellAmt = useRef(0)
   const hasScrolled = useRef(false)
   // Card the last gesture settled on (snap origin) + live gesture state.
   const settled = useRef(startIndex)
@@ -339,20 +351,30 @@ export default function CardCarousel({ items, portrait = null }: { items: Carous
     // Last written style per card: only touch the DOM when a value changes (no work while at rest).
     const last = cardRefs.current.map(() => ({ t: '', z: -1, o: -1, p: '' }))
     let rendered = NaN
-    function onTick() {
-      // Lerp toward target
+    function onTick(_time: number, deltaMs: number) {
+      // Lerp toward target, per 60 Hz frame: the same feel at 30 / 60 / 120 fps (Safari often runs at 60
+      // or 30 in Low Power mode where Chrome runs at 120 on ProMotion screens).
+      const frames = Math.min(Math.max(deltaMs, 1), 100) / (1000 / 60)
+      const k = 1 - Math.pow(1 - (dragging.current ? DRAG_LERP : LERP_FACTOR), frames)
       const delta = scrollValue.current - currentValue.current
-      currentValue.current += delta * (dragging.current ? DRAG_LERP : LERP_FACTOR)
+      currentValue.current += delta * k
       if (Math.abs(delta) < 0.01) currentValue.current = scrollValue.current
 
-      // Title/description only once the stack has come to rest.
-      const resting = !dragging.current && Math.abs(delta) < Z_DISTANCE * 0.02
+      // Dwell: the cards hold in focus briefly around each whole card while the stack moves; eased
+      // off while a finger drags (the card stays under the finger) and back on after release.
+      dwellAmt.current += ((dragging.current ? 0 : flow.dwell) - dwellAmt.current) * Math.min(1, 0.15 * frames)
+      if (Math.abs(dwellAmt.current - flow.dwell) < 0.001 && !dragging.current) dwellAmt.current = flow.dwell
+      const shown = dwell(currentValue.current / Z_DISTANCE, dwellAmt.current) * Z_DISTANCE
+      shownValue.current = shown
+
+      // Title/description once the stack looks still (the card can sit in its hold before the lerp ends).
+      const resting = !dragging.current && Math.abs(scrollValue.current - shown) < Z_DISTANCE * 0.02
       if (resting !== lastIdx.current.resting) {
         lastIdx.current.resting = resting
         setTitleVisible(resting)
       }
-      if (currentValue.current === rendered) return
-      rendered = currentValue.current
+      if (shown === rendered) return
+      rendered = shown
 
       const halfTotal = totalZDistance / 2
 
@@ -361,7 +383,7 @@ export default function CardCarousel({ items, portrait = null }: { items: Carous
         const prev = last[i] ?? (last[i] = { t: '', z: -1, o: -1, p: '' })
 
         // Wrapped z-position
-        const rawZ = i * Z_DISTANCE - currentValue.current
+        const rawZ = i * Z_DISTANCE - shown
         const wrappedZ = wrap(rawZ + halfTotal, totalZDistance) - halfTotal
 
         // Double flow: waiting cards sit along their lane's incoming curve (smaller further back), the
@@ -404,7 +426,7 @@ export default function CardCarousel({ items, portrait = null }: { items: Carous
 
     gsap.ticker.add(onTick)
     return () => gsap.ticker.remove(onTick)
-  }, { dependencies: [totalCards, totalZDistance, TOTAL_REAL, lanes, flow.fadeAt] })
+  }, { dependencies: [totalCards, totalZDistance, TOTAL_REAL, lanes, flow.fadeAt, flow.dwell] })
 
   // Initial reveal: show wrapper, hide the chrome, then stagger cards in by depth while the chrome comes alive.
   // Selectors are scoped to the .artist root (the nav lives in the shell, outside this component).
@@ -470,7 +492,7 @@ export default function CardCarousel({ items, portrait = null }: { items: Carous
       <FlowBackground
         colors={bgColors}
         lqips={lqips}
-        scrollRef={currentValue}
+        scrollRef={shownValue}
         zDistance={Z_DISTANCE}
         lanes={lanes}
         width={width || 0}
@@ -526,7 +548,7 @@ export default function CardCarousel({ items, portrait = null }: { items: Carous
         showIndex={showRailIndex}
         activeIndex={activeIndex}
         onSelect={goToIndex}
-        scrollRef={currentValue}
+        scrollRef={shownValue}
         zDistance={Z_DISTANCE}
         isMobile={isMobileWheel}
         cardLeft={cardLeft}
