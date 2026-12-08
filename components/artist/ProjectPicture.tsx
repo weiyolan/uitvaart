@@ -86,7 +86,7 @@ export default function ProjectPicture({
 
       {/* Focus / zoom controls for the active photo. Sit above everything so they
           stay clickable over the navigation halves. */}
-      <div className={`absolute bottom-2 right-2 sm:bottom-3 sm:right-3 z-[5] flex flex-col items-center gap-1.5 transition-opacity duration-300 ${immersive && !focus ? "opacity-0 pointer-events-none" : "pointer-events-auto"}`} inert={immersive && !focus}>
+      <div className={`absolute bottom-[78px] right-2 sm:right-4 lg:bottom-[104px] lg:right-5 z-[5] flex flex-col items-center gap-1.5 transition-opacity duration-300 ${immersive && !focus ? "opacity-0 pointer-events-none" : "pointer-events-auto"}`} inert={immersive && !focus}>
         {!focus ? (
           <Ctl label={t.projectZoom} onClick={() => setFocus(true)}>
             <circle cx="9" cy="9" r="6" />

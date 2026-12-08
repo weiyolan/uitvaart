@@ -380,3 +380,7 @@ html.lenis.lenis-stopped:has(.artist) { overflow: hidden; scrollbar-gutter: stab
 @media (prefers-reduced-motion: reduce) {
   .artist dialog.aw-contact[open], .artist dialog.aw-contact[open]::backdrop { animation: none; }
 }
+
+/* Immersive lightbox, pointer at rest: the cursor ring and dot fade out with the controls. */
+body.has-cursor:has([data-ui-hidden]) .cursor-layer { opacity: 0; transition: opacity .5s ease-out; }
+body.has-cursor .cursor-layer { transition: opacity .25s ease-out; }

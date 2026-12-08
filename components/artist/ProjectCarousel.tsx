@@ -7,6 +7,11 @@ import { gsap, Draggable, InertiaPlugin } from "./lib/gsap";
 import { useAppContext } from "./context/ArtistApp";
 import type { ArtistImage } from "./SanityImage";
 
+// ms without pointer movement before the immersive toggle and the cursor ring fade out
+const IDLE_MS = 2200;
+// Every overlay control fades with this (hide / show).
+const FADE = "transition-opacity duration-500 ease-out";
+
 type ImageMeta = ArtistImage & { asset?: { metadata?: { dimensions?: { width?: number | null; height?: number | null } | null } | null } | null };
 
 export default function ProjectCarousel({
@@ -45,6 +50,32 @@ export default function ProjectCarousel({
   const immersive = open && immersiveOn;
   const immersiveRef = useRef(immersive);
   immersiveRef.current = immersive;
+  // In immersive mode the toggle (and the cursor ring) fade out too after IDLE_MS without pointer movement.
+  const [idle, setIdle] = useState(false);
+  const hideAll = immersive && idle;
+  useEffect(() => {
+    if (!immersive) return;
+    let timer = 0;
+    const wake = () => {
+      setIdle(false);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setIdle(true), IDLE_MS);
+    };
+    timer = window.setTimeout(() => setIdle(true), IDLE_MS);
+    window.addEventListener("pointermove", wake, { passive: true });
+    window.addEventListener("pointerdown", wake, { passive: true });
+    window.addEventListener("keydown", wake);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointermove", wake);
+      window.removeEventListener("pointerdown", wake);
+      window.removeEventListener("keydown", wake);
+    };
+  }, [immersive]);
+  const toggleImmersive = () => {
+    setIdle(false);
+    setImmersive((v) => !v);
+  };
 
   // While a photo is zoomed: suspend the sheet's vertical drag-to-dismiss and let
   // the page suspend its swipe-to-navigate, so pan gestures stay on the image.
@@ -104,6 +135,8 @@ export default function ProjectCarousel({
       .to(sheet, { y: 44, duration: 0.42, ease: "power2.in" }, 0)
       .to(container, { opacity: 0, duration: 0.4, ease: "power2.in" }, 0.04);
   }
+  const toggleImmersiveRef = useRef(toggleImmersive);
+  toggleImmersiveRef.current = toggleImmersive;
   const animatedCloseRef = useRef(animatedClose);
   animatedCloseRef.current = animatedClose;
 
@@ -115,7 +148,7 @@ export default function ProjectCarousel({
         // Esc first brings the controls back, a second Esc closes.
         if (immersiveRef.current) setImmersive(false);
         else animatedCloseRef.current();
-      } else if ((e.key === "f" || e.key === "F") && !e.metaKey && !e.ctrlKey && !e.altKey) setImmersive((v) => !v); else if (e.key === "ArrowLeft") navRef.current.prevVisibility();
+      } else if ((e.key === "f" || e.key === "F") && !e.metaKey && !e.ctrlKey && !e.altKey) toggleImmersiveRef.current(); else if (e.key === "ArrowLeft") navRef.current.prevVisibility();
       else if (e.key === "ArrowRight") navRef.current.nextVisibility();
       else if (e.key === "Tab") {
         const c = containerRef.current;
@@ -258,6 +291,7 @@ export default function ProjectCarousel({
       aria-label={dialogLabel}
       // While closed, keep its buttons out of the Tab order and away from screen readers.
       inert={!open}
+      data-ui-hidden={hideAll ? "" : undefined}
       className={`carouselContainer focus:outline-hidden w-full h-[100dvh] z-[100] fixed overscroll-y-none overflow-y-hidden top-0 left-0 invisible opacity-0 text-foreground ${open ? "pointer-events-auto" : "pointer-events-none"}`}
       onPointerDownCapture={(e) => {
         pointerStartRef.current = { x: e.clientX, y: e.clientY };
@@ -267,20 +301,21 @@ export default function ProjectCarousel({
         const moved = p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10;
         if (!moved && (e.target === sheetRef.current || e.target === backdropRef.current)) animatedClose();
       }}>
-      <div ref={backdropRef} aria-hidden className="absolute inset-0 bg-background/90" />
+      <div ref={backdropRef} aria-hidden className="absolute inset-0 bg-background" />
       <div aria-hidden className="absolute inset-0 bg-black pointer-events-none transition-opacity duration-500" style={{ opacity: immersive ? 1 : 0 }} />
-      {/* Thin hairline framing the top edge of the modal */}
-      <div aria-hidden className={`absolute top-0 inset-x-0 h-px bg-foreground z-[4] pointer-events-none transition-opacity duration-300 ${immersive ? "opacity-0" : "opacity-20"}`} />
-      <Layout cardSection className={`carouselContainer relative h-full flex items-center justify-center transition-[padding] duration-500 ${immersive ? "!px-0" : "lg:!px-6"}`}>
+      {/* The photo takes the whole screen; every control floats on top of it (with soft scrims) and
+          immersive mode only fades them out, so nothing moves. */}
+      <Layout cardSection className="carouselContainer relative h-full !px-0">
         <div className="carouselContainer relative w-full h-full border-0">
-          <div ref={sheetRef} id="carouselContainer" className={`relative flex flex-col justify-end overflow-x-hidden w-full h-full transition-[padding] duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${immersive ? "pt-0 pb-0" : "pt-10 mobm:pt-12 lg:pt-11 pb-2 lg:pb-3"}`}>
+          <div ref={sheetRef} id="carouselContainer" className="relative overflow-x-hidden w-full h-full">
+            <div aria-hidden className={`absolute top-0 inset-x-0 h-24 z-[2] pointer-events-none bg-gradient-to-b from-black/55 to-transparent ${FADE} ${immersive ? "opacity-0" : ""}`} />
             {/* Drag affordance: grows from a round dot into a rounded grabber bar on open */}
-            <div aria-hidden className={`absolute top-2 mobm:top-3 left-1/2 -translate-x-1/2 z-[2] pointer-events-none transition-opacity duration-300 ${immersive ? "opacity-0" : ""}`}>
+            <div aria-hidden className={`absolute top-2 mobm:top-3 left-1/2 -translate-x-1/2 z-[3] pointer-events-none ${FADE} ${immersive ? "opacity-0" : ""}`}>
               <div ref={handleRef} className="w-10 mobm:w-12 h-1.5 rounded-full bg-foreground/40" />
             </div>
             {/* Subtle photo metadata (number · year · dimensions) */}
             {metaText && (
-              <div aria-hidden className={`absolute top-2.5 mobm:top-4 left-3 sm:left-4 z-[2] font-mono text-[10px] sm:text-xs tracking-wide text-foreground/50 pointer-events-none transition-opacity duration-300 ${immersive ? "opacity-0" : ""}`}>
+              <div aria-hidden className={`absolute top-3 mobm:top-4 left-3 sm:left-5 z-[3] font-mono text-[10px] sm:text-xs tracking-wide text-foreground/70 pointer-events-none ${FADE} ${immersive ? "opacity-0" : ""}`}>
                 {metaText}
               </div>
             )}
@@ -293,27 +328,24 @@ export default function ProjectCarousel({
               open={open}
               immersive={immersive}
             />
-            {/* The thumbnail strip folds away in immersive mode, so the photo grows into its space. */}
+            {/* Thumbnail strip, floating over the bottom of the photo. */}
             <div
-              className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${immersive ? "opacity-0 pointer-events-none" : ""}`}
-              style={{ gridTemplateRows: immersive ? "0fr" : "1fr" }}
+              className={`absolute bottom-0 inset-x-0 z-[3] pt-10 pb-1 lg:pb-2 px-2 lg:px-5 bg-gradient-to-t from-black/70 via-black/35 to-transparent ${FADE} ${immersive ? "opacity-0 pointer-events-none" : ""}`}
               inert={immersive}
             >
-              <div className="min-h-0 overflow-hidden">
-                <ProjectPictures images={images} handleVisibility={handleVisibility} visibleItem={visibleItem} />
-              </div>
+              <ProjectPictures images={images} handleVisibility={handleVisibility} visibleItem={visibleItem} />
             </div>
           </div>
 
-          <div className="fixed top-0 right-0 z-[3] flex">
+          <div className="fixed top-0 right-0 z-[4] flex">
             <button
               type="button"
               title={immersive ? t.projectImmersiveExit : t.projectImmersive}
               aria-label={immersive ? t.projectImmersiveExit : t.projectImmersive}
               aria-pressed={immersive}
               data-immersive-toggle=""
-              onClick={() => setImmersive((v) => !v)}
-              className={`flex justify-center items-center w-[50px] h-[50px] transition-opacity duration-300 focus:outline-hidden focus-visible:opacity-100 ${immersive ? "opacity-40 hover:opacity-100" : "opacity-70 hover:opacity-100"}`}
+              onClick={toggleImmersive}
+              className={`flex justify-center items-center w-[50px] h-[50px] ${FADE} focus:outline-hidden focus-visible:opacity-100 ${hideAll ? "opacity-0" : immersive ? "opacity-50 hover:opacity-100" : "opacity-80 hover:opacity-100"}`}
             >
               <svg className="w-[17px] sm:w-[19px]" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 {immersive ? (
@@ -331,7 +363,7 @@ export default function ProjectCarousel({
               onClick={animatedClose}
               tabIndex={immersive ? -1 : undefined}
               aria-hidden={immersive || undefined}
-              className={`flex justify-center items-center w-[50px] h-[50px] transition-opacity duration-300 ${immersive ? "opacity-0 pointer-events-none" : ""}`}
+              className={`flex justify-center items-center w-[50px] h-[50px] ${FADE} ${immersive ? "opacity-0 pointer-events-none" : ""}`}
             >
               <svg className="w-[17px] sm:w-[20px]" viewBox="0 0 23 23">
                 <path d="M 3 16.5 L 17 2.5" fill="transparent" strokeWidth="2.5" stroke="currentColor" strokeLinecap="round" />
