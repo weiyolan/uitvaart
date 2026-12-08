@@ -9,6 +9,7 @@ import { useAppContext } from "../context/ArtistApp";
 import type { ArtistImage } from "../SanityImage";
 import CardCarousel, { type CarouselItem } from "./CardCarousel";
 import { plainExcerpt } from "@/lib/artist/excerpt";
+import { cancelFlight } from "../lib/pageTransition";
 
 export type HomeProject = NonNullable<ARTIST_HOME_QUERY_RESULT>["projects"][number];
 
@@ -24,6 +25,8 @@ export function ArtistHome({ projects }: { projects: HomeProject[] }) {
   // wheel/touch navigation, so stop the global Lenis here (and re-enable it on
   // navigate-away) to remove the native scrollbar and avoid a wheel-handler conflict.
   const lenis = useLenis();
+  // Back on the carousel: never keep a picture that was flying to a project page.
+  useEffect(() => cancelFlight(), []);
   useEffect(() => {
     lenis?.stop();
     return () => lenis?.start();

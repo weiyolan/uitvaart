@@ -1,7 +1,8 @@
 "use client";
 import { forwardRef, useRef, useCallback, useEffect, useState } from "react";
 import { gsap, SplitText, useGSAP } from "../lib/gsap";
-import SanityImage, { type ArtistImage } from "../SanityImage";
+import { imageProps, type ArtistImage } from "../SanityImage";
+import sanityImageLoader from "@/lib/sanity-image-loader";
 import { cursorViewLabel } from "../Cursor";
 import { useAppContext } from "../context/ArtistApp";
 
@@ -26,7 +27,13 @@ type Props = {
   titleVisible: boolean;
   mobileDescriptionTop: number | null;
   onTransitionClick?: unknown;
+  /** Rendered card width (px): picks the image size. */
+  cardWidth: number;
 };
+
+// Widths offered to the browser. Capped at 2000 px: a carousel card never needs a 4K scan, and
+// several cards are decoded and composited at once (this was what made the stack stutter).
+const CARD_WIDTHS = [480, 800, 1200, 1600, 2000];
 
 const CarouselCard = forwardRef<HTMLDivElement, Props>(function CarouselCard({
   label,
@@ -45,6 +52,7 @@ const CarouselCard = forwardRef<HTMLDivElement, Props>(function CarouselCard({
   mobileDescriptionTop,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onTransitionClick,
+  cardWidth,
 }, ref) {
   const { locale, t } = useAppContext()
   const localRef = useRef<HTMLDivElement | null>(null)
@@ -144,17 +152,16 @@ const CarouselCard = forwardRef<HTMLDivElement, Props>(function CarouselCard({
   function handleClick(e: React.MouseEvent) {
     e.preventDefault()
     if (!isFront) return
-    // Transition disabled — navigate directly
     onOpen()
-    // if (!onTransitionClick) return
-    // const rect = localRef.current?.getBoundingClientRect()
-    // if (!rect) return
-    // onTransitionClick(
-    //   { src: image.asset.url, lqip: image.asset?.metadata?.lqip, alt: alt || label },
-    //   rect,
-    //   href,
-    // )
   }
+
+  // Cover-fit source: a landscape wider than 16:9 is fitted on the card's height, so it needs more width.
+  const { src: base, width: iw, height: ih } = imageProps(image)
+  const need = Math.round(cardWidth * Math.max(1, (iw / ih) / (16 / 9)))
+  const srcSet = base ? CARD_WIDTHS.map((w) => `${sanityImageLoader({ src: base, width: w, quality: 75 })} ${w}w`).join(', ') : ''
+  const hotspot = image.hotspot
+  const position = hotspot ? `${(hotspot.x ?? 0.5) * 100}% ${(hotspot.y ?? 0.5) * 100}%` : 'center'
+  const lqip = image.asset?.metadata?.lqip
 
   return (
     <div
@@ -168,29 +175,32 @@ const CarouselCard = forwardRef<HTMLDivElement, Props>(function CarouselCard({
         data-cursor-label={isFront ? cursorViewLabel(locale) : undefined}
         className="block w-full h-full group"
       >
-        <div className="absolute inset-0 rounded-xs md:rounded-md overflow-hidden brightness-100 transition-[filter] duration-500 ease-out group-hover:brightness-110">
-          {mountImage ? (
-            <SanityImage
-              image={image}
-              fill
-              blur
-              priority={eager}
-              sizes="(max-width: 768px) 90vw, 80vw"
+        <div
+          data-card-frame=""
+          className="absolute inset-0 rounded-xs md:rounded-md overflow-hidden bg-cover"
+          style={{ backgroundImage: lqip ? `url(${lqip})` : undefined, backgroundPosition: position }}
+        >
+          {/* Far from the front: only the tiny blurred placeholder (no full-size request). */}
+          {mountImage && base ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              data-card-img=""
+              src={sanityImageLoader({ src: base, width: 1200, quality: 75 })}
+              srcSet={srcSet}
+              sizes={`${need}px`}
               alt={alt || label}
-              containerClass="rounded-none"
+              draggable={false}
+              decoding="async"
+              fetchPriority={eager ? 'high' : 'auto'}
+              loading={eager ? 'eager' : 'lazy'}
+              className="absolute inset-0 w-full h-full object-cover select-none"
+              style={{ objectPosition: position }}
             />
-          ) : (
-            // Far from the front: only the tiny blurred placeholder (no full-size request).
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-cover bg-center"
-              style={{ backgroundImage: image.asset?.metadata?.lqip ? `url(${image.asset.metadata.lqip})` : undefined }}
-            />
-          )}
+          ) : null}
         </div>
 
         {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-black/20 rounded-xs md:rounded-md transition-opacity duration-500 group-hover:opacity-80" />
+        <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-black/20 rounded-xs md:rounded-md transition-opacity duration-500 group-hover:opacity-70" />
 
         {/* Description legibility scrim (desktop only) */}
         {description && (

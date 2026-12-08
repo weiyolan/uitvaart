@@ -45,8 +45,10 @@ function ProjectBody({ project, slug, neighbours }: { project: ArtistProject; sl
         image={mainImage?.image ?? null}
         alt={project.mainImage?.alt?.[locale]}
         slug={slug}
-        prevSlug={prev?.slug ?? slug}
-        nextSlug={next?.slug ?? slug}
+        prev={prev}
+        next={next}
+        index={at >= 0 ? at + 1 : undefined}
+        total={n || undefined}
         onOpen={() => openRef.current?.(0)}
       />
       {/* photos: edge to edge on phones, Milo's Studio grid from 648px */}

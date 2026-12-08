@@ -3,11 +3,19 @@
 import Link from "next/link";
 import { useAppContext } from "../context/ArtistApp";
 import SanityImage, { type ArtistImage } from "../SanityImage";
+import { flyToFullscreen } from "../lib/pageTransition";
 
 export default function NextProject({ slug, title, image }: { slug: string; title: string; image: ArtistImage | null }) {
   const { t, href } = useAppContext();
   return (
-    <Link href={href(`/${slug}`)} data-next-project="" className="group relative block w-full h-[38svh] min-h-[220px] md:h-[55vh] overflow-hidden mt-10 md:mt-16 force-dark text-foreground">
+    <Link
+      href={href(`/${slug}`)}
+      // The card's photo grows to the full screen while the next project loads.
+      onClick={(e) => {
+        const img = e.currentTarget.querySelector("img");
+        if (img?.complete && img.naturalWidth) flyToFullscreen({ from: e.currentTarget.getBoundingClientRect(), src: img.currentSrc || img.src, position: img.style.objectPosition || "center", radius: 0 });
+      }}
+      data-next-project="" className="group relative block w-full h-[38svh] min-h-[220px] md:h-[55vh] overflow-hidden mt-10 md:mt-16 force-dark text-foreground">
       {image?.asset ? (
         <SanityImage fill image={image} sizes="100vw" containerClass="rounded-none" className="transition-transform duration-700 group-hover:scale-[1.03]" alt="" />
       ) : null}

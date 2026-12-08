@@ -2,7 +2,8 @@
 import { useRef, useState, useMemo, useCallback, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { gsap, Observer, useGSAP } from "../lib/gsap";
-import { useAppContext, useRouter } from "../context/ArtistApp";
+import { useAppContext, useRouter } from "../context/ArtistApp"
+import { flyToFullscreen } from "../lib/pageTransition";
 import type { ArtistImage } from "../SanityImage";
 import CarouselCard from "./CarouselCard";
 import ScrollHint from "./ScrollHint";
@@ -41,10 +42,14 @@ const WHEEL_SNAP_MS = 140
 const SNAP_BIAS = 0.2
 const PERSPECTIVE = 1200
 const WHEEL_BREAKPOINT = 1024
-// Card vertical stagger scales with card height (less on small phones, more on big screens)
-const STAGGER_FRACTION = 0.09
-const STAGGER_MIN = 12
-const STAGGER_MAX = 120
+// The stack recedes along a different diagonal per card ("scattered" depth): per card depth step, as a
+// share of the card size (x, y), and a slight tilt (deg) that straightens out at the front.
+const DRIFT_X = 0.11
+const DRIFT_Y = 0.13
+const DRIFT_X_MOBILE = 0.05
+const DRIFT_Y_MOBILE = 0.09
+const TILT_MAX = 1.8
+const GOLDEN_ANGLE = 2.39996 // rad: consecutive cards head off in well-separated directions
 // Fewer real cards than this → repeat them so the wrap-around loop has depth (2 → 6 …).
 const MIN_LOOP = 6
 // Cards behind the front that stay visible; deeper cards fade to 0 (was: fade over half the loop).
@@ -89,6 +94,31 @@ function darkenColor(hex: string, lightness = 12, satBoost = 10) {
   return `rgb(${Math.round((r1 + m) * 255)}, ${Math.round((g1 + m) * 255)}, ${Math.round((b1 + m) * 255)})`
 }
 
+/** Small seeded PRNG (mulberry32): the scatter is new on every visit, stable while on the page. */
+function rng(seed: number) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/** Unit drift direction + tilt per card. Biased upward (behind cards peek out above the front one). */
+function makeDrift(n: number, seed: number) {
+  const r = rng(seed)
+  const start = r() * Math.PI * 2
+  return Array.from({ length: n }, (_, i) => {
+    const a = start + i * GOLDEN_ANGLE + (r() - 0.5) * 0.6
+    const x = Math.cos(a)
+    const y = Math.sin(a) * 0.75 - 0.45 // mostly up (-y), sometimes slightly down
+    const len = Math.hypot(x, y) || 1
+    return { x: x / len, y: y / len, tilt: (r() - 0.5) * 2 * TILT_MAX }
+  })
+}
+
 function wrap(value: number, total: number) {
   return ((value % total) + total) % total
 }
@@ -119,7 +149,7 @@ function initialIndex(items: CarouselItem[], p: string | null) {
 }
 
 export default function CardCarousel({ items }: { items: CarouselItem[] }) {
-  const { width, height, t } = useAppContext()
+  const { width, height, t, href } = useAppContext()
   const router = useRouter()
   const TOTAL_REAL = items.length
   // ?p= seeds the first render (no flash of card 1). useSearchParams, not window.location: on a
@@ -154,10 +184,28 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
 
   // Opening a project: first stamp ?p=<slug> on the current history entry, so the browser's back
   // button returns to this card (seeded via ?p= above, then stripped again) instead of card 1.
-  const openProject = useCallback((item: CarouselItem) => {
+  // With the clicked card's picture: it grows to the full screen while the project page loads.
+  const openProject = useCallback((item: CarouselItem, card?: HTMLElement | null) => {
     window.history.replaceState(null, '', `${window.location.pathname}?p=${encodeURIComponent(item.slug)}`)
+    const img = card?.querySelector<HTMLImageElement>('img[data-card-img]')
+    const box = card?.querySelector<HTMLElement>('[data-card-frame]')
+    if (img && box) {
+      flyToFullscreen({
+        from: box.getBoundingClientRect(),
+        src: img.complete && img.naturalWidth ? img.currentSrc || img.src : '',
+        lqip: item.image.asset?.metadata?.lqip,
+        position: img.style.objectPosition || 'center',
+        radius: parseFloat(getComputedStyle(box).borderTopLeftRadius) || 0,
+      })
+    }
     router.push(item.href)
   }, [router])
+
+  // The front project's page is fetched ahead, so a click opens it right away.
+  const frontHref = items[activeIndex]?.href
+  useEffect(() => {
+    if (frontHref) router.prefetch(href(frontHref))
+  }, [frontHref, router, href])
 
   // Cards whose full image was mounted once stay mounted (no re-download / flicker when scrolling back).
   // Updated during render when the front card changes (React's "adjust state on prop change" pattern).
@@ -176,17 +224,19 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
     setSeen({ front: frontCardIndex, set })
   }
 
-  // Responsive card dimensions (16:9, centered)
+  // Responsive card dimensions (16:9, centered) — as large as the room allows next to the rail.
   const cardWidth = useMemo(() => {
     if (!width || !height) return 800
-    const maxW = width < 768 ? width * 0.9 : width * 0.75
-    const maxH = height * 0.7
+    const maxW = width < 768 ? width * 0.9 : width * 0.84
+    const maxH = height * (width < 768 ? 0.7 : 0.76)
     return Math.min(maxW, maxH * (16 / 9))
   }, [width, height])
   const cardHeight = cardWidth * (9 / 16)
 
-  // Vertical stagger between stacked cards, proportional to card size
-  const yStep = Math.max(STAGGER_MIN, Math.min(STAGGER_MAX, cardHeight * STAGGER_FRACTION))
+  // Per-card drift (px per card of depth) + tilt.
+  const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31))
+  const xStep = cardWidth * (isMobileWheel ? DRIFT_X_MOBILE : DRIFT_X)
+  const yStep = cardHeight * (isMobileWheel ? DRIFT_Y_MOBILE : DRIFT_Y)
 
   // Left edge of the centered card — keep the project rail beside it on big screens
   const cardLeft = width ? Math.max(0, (width - cardWidth) / 2) : 0
@@ -260,7 +310,7 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
       if (el?.closest('input, textarea, select, [contenteditable="true"]')) return
       if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); scrollBy(1) }
       else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); scrollBy(-1) }
-      else if (e.key === 'Enter' && frontItem && (!el || el === document.body || el === wrapperRef.current)) { e.preventDefault(); openProject(frontItem) }
+      else if (e.key === 'Enter' && frontItem && (!el || el === document.body || el === wrapperRef.current)) { e.preventDefault(); openProject(frontItem, cardRefs.current[lastIdx.current.front]) }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -315,11 +365,16 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
 
   // GSAP ticker render loop
   const lastIdx = useRef({ active: startIndex, front: startIndex, resting: true })
+  const drift = useMemo(() => makeDrift(totalCards, seed), [totalCards, seed])
   useGSAP(() => {
+    // Last written style per card: only touch the DOM when a value changes (no work while at rest).
+    const last = cardRefs.current.map(() => ({ t: '', z: -1, o: -1, p: '' }))
+    let rendered = NaN
     function onTick() {
       // Lerp toward target
       const delta = scrollValue.current - currentValue.current
       currentValue.current += delta * (dragging.current ? DRAG_LERP : LERP_FACTOR)
+      if (Math.abs(delta) < 0.01) currentValue.current = scrollValue.current
 
       // Title/description only once the stack has come to rest.
       const resting = !dragging.current && Math.abs(delta) < Z_DISTANCE * 0.02
@@ -327,11 +382,14 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
         lastIdx.current.resting = resting
         setTitleVisible(resting)
       }
+      if (currentValue.current === rendered) return
+      rendered = currentValue.current
 
       const halfTotal = totalZDistance / 2
 
       cardRefs.current.forEach((el, i) => {
         if (!el) return
+        const prev = last[i] ?? (last[i] = { t: '', z: -1, o: -1, p: '' })
 
         // Wrapped z-position
         const rawZ = i * Z_DISTANCE - currentValue.current
@@ -340,21 +398,29 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
         // Perspective scale — cards further back appear smaller
         const perspectiveScale = PERSPECTIVE / (PERSPECTIVE - wrappedZ)
 
-        // Y offset — derived from perspective scale so gaps diminish with depth
+        // Each card travels its own straight diagonal: in from the back on one side, out past the
+        // viewer on the other. Offsets shrink with depth (perspective), the tilt fades out at the front.
         const cardDepth = wrappedZ / Z_DISTANCE
-        const yOffset = cardDepth * yStep * perspectiveScale
+        const d = drift[i]
+        const x = -cardDepth * xStep * d.x * perspectiveScale
+        const y = -cardDepth * yStep * d.y * perspectiveScale
+        const tilt = Math.max(-1, Math.min(1, -cardDepth)) * d.tilt
 
         // Opacity — asymmetric: cards in front fade fast, cards behind fade gently (BACK_VISIBLE deep)
-        const opacity = cardOpacity(wrappedZ, halfTotal)
+        const opacity = Math.round(cardOpacity(wrappedZ, halfTotal) * 1000) / 1000
 
         // z-index — front cards on top
         const zIndex = totalCards - Math.abs(Math.round(wrappedZ / Z_DISTANCE))
-        el.style.transform = `translateY(${yOffset}px) scale(${perspectiveScale})`
-        el.style.zIndex = String(zIndex)
-
-        el.style.opacity = String(opacity)
-        el.style.visibility = opacity < 0.01 ? 'hidden' : 'visible'
-        el.style.pointerEvents = wrappedZ < Z_DISTANCE * 0.1 && wrappedZ > -Z_DISTANCE * 0.5 ? 'auto' : 'none'
+        const transform = opacity < 0.01 ? prev.t : `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg) scale(${perspectiveScale.toFixed(4)})`
+        const pe = wrappedZ < Z_DISTANCE * 0.1 && wrappedZ > -Z_DISTANCE * 0.5 ? 'auto' : 'none'
+        if (transform !== prev.t) el.style.transform = prev.t = transform
+        if (zIndex !== prev.z) el.style.zIndex = String((prev.z = zIndex))
+        if (opacity !== prev.o) {
+          el.style.opacity = String(opacity)
+          el.style.visibility = opacity < 0.01 ? 'hidden' : 'visible'
+          prev.o = opacity
+        }
+        if (pe !== prev.p) el.style.pointerEvents = prev.p = pe
       })
 
       // Determine active (front) card index
@@ -376,7 +442,7 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
 
     gsap.ticker.add(onTick)
     return () => gsap.ticker.remove(onTick)
-  }, { dependencies: [totalCards, totalZDistance, TOTAL_REAL, yStep] })
+  }, { dependencies: [totalCards, totalZDistance, TOTAL_REAL, xStep, yStep, drift] })
 
   // Initial reveal: show wrapper, hide the chrome, then stagger cards in by depth while the chrome comes alive.
   // Selectors are scoped to the .artist root (the nav lives in the shell, outside this component).
@@ -468,7 +534,8 @@ export default function CardCarousel({ items }: { items: CarouselItem[] }) {
               eager={i === startIndex}
               year={item.year}
               index={(i % TOTAL_REAL) + 1}
-              onOpen={() => openProject(item)}
+              onOpen={() => openProject(item, cardRefs.current[i])}
+              cardWidth={cardWidth}
               isFront={i === frontCardIndex}
               titleVisible={titleVisible}
               mobileDescriptionTop={mobileDescriptionTop}

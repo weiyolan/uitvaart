@@ -265,10 +265,13 @@ body:has(.artist) {
 
 /* ============== Circle-and-dot cursor (desktop only, see Cursor.tsx) ============== */
 /* The elements are appended to <body> (outside .artist), so these are keyed on body.has-cursor. */
+/* The layer is a manual popover (top layer, above modal dialogs). It carries the difference blend, so ring and
+   dot invert what is underneath — the page or an open dialog. UA popover styles are reset. */
+.cursor-layer { position: fixed; inset: 0; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; pointer-events: none; z-index: 10000; mix-blend-mode: difference; color: inherit; }
 .cursor, .cursor-dot { position: fixed; top: 0; left: 0; border-radius: 50%; pointer-events: none; z-index: 10000; opacity: 0; transition: opacity .2s; }
 /* white + difference blend = the inverse of whatever is underneath → always high contrast */
-.cursor { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid #fff; mix-blend-mode: difference; transition: opacity .2s, width .2s cubic-bezier(.22, 1, .36, 1), height .2s cubic-bezier(.22, 1, .36, 1), margin .2s cubic-bezier(.22, 1, .36, 1); }
-.cursor-dot { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: #fff; mix-blend-mode: difference; }
+.cursor { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid #fff; transition: opacity .2s, width .2s cubic-bezier(.22, 1, .36, 1), height .2s cubic-bezier(.22, 1, .36, 1), margin .2s cubic-bezier(.22, 1, .36, 1); }
+.cursor-dot { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: #fff; }
 .cursor.on, .cursor-dot.on { opacity: 1; }
 .cursor.big { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
 .cursor.label { width: 88px; height: 88px; margin: -44px 0 0 -44px; }

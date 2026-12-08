@@ -3,7 +3,9 @@
    Circle-and-dot cursor: fine pointers only, respects reduced motion. The dot follows the pointer; the ring
    trails behind and settles around it when the pointer rests. Ring and dot both invert what's under them
    (difference blend). Hidden until the first move, when the pointer leaves the window, over text fields and
-   over [data-native-cursor]. Large clickables opt in with [data-cursor-label] (ring grows and shows the label). */
+   over [data-native-cursor]. Large clickables opt in with [data-cursor-label] (ring grows and shows the label).
+   Ring + dot live in a manual popover (top layer), re-raised whenever a <dialog> opens, so the cursor is
+   drawn above modal dialogs (the contact card) too — z-index cannot reach above the top layer. */
 import { useEffect } from "react";
 
 const BIG = "a, button, [role=button], label, .cursor-pointer, .picture-thumb";
@@ -23,9 +25,29 @@ export default function Cursor() {
     const dot = document.createElement("div");
     ring.className = "cursor";
     dot.className = "cursor-dot";
-    for (const el of [ring, dot]) el.setAttribute("aria-hidden", "true");
-    document.body.append(ring, dot);
+    const layer = document.createElement("div");
+    layer.className = "cursor-layer";
+    layer.setAttribute("aria-hidden", "true");
+    layer.append(ring, dot);
+    document.body.append(layer);
     document.body.classList.add("has-cursor");
+    const popover = typeof layer.showPopover === "function";
+    // Topmost = the last element shown in the top layer: show again after every dialog that opens.
+    const raise = () => {
+      if (!popover) return;
+      try {
+        if (layer.matches(":popover-open")) layer.hidePopover();
+        layer.showPopover();
+      } catch {
+        /* not connected yet / unsupported: the plain fixed layer still works */
+      }
+    };
+    if (popover) layer.popover = "manual";
+    raise();
+    const dialogs = new MutationObserver((list) => {
+      if (list.some((m) => m.target instanceof HTMLDialogElement && m.target.open)) raise();
+    });
+    dialogs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
 
     let x = 0, y = 0, rx = 0, ry = 0, frame = 0, seen = false;
 
@@ -101,8 +123,8 @@ export default function Cursor() {
       removeEventListener("pointerdown", press);
       removeEventListener("pointerup", release);
       document.body.classList.remove("has-cursor", "native-cursor");
-      ring.remove();
-      dot.remove();
+      dialogs.disconnect();
+      layer.remove();
     };
   }, []);
   return null;
