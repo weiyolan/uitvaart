@@ -8,7 +8,7 @@ const SLIDERS: Slider[] = [
   { key: "fadeAt", label: "fade out", min: 0, max: 1, lo: "mid", hi: "off-screen" },
   { key: "cardSize", label: "card size", min: 0.5, max: 0.82 },
   { key: "bend", label: "bend", min: 0.1, max: 0.9 },
-  { key: "dwell", label: "hold in focus", min: 0, max: 0.35, lo: "off", hi: "long" },
+  { key: "dwell", label: "linger in focus", min: 0, max: 0.9, lo: "off", hi: "strong" },
 ];
 const TOGGLES: { key: "glow" | "lines" | "grain"; label: string }[] = [
   { key: "glow", label: "photo glow" },

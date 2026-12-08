@@ -58,13 +58,12 @@ const IMAGE_WINDOW = 3
 // Rail jumps farther than this teleport to one card before the target, then animate one step.
 const FAR_JUMP = 3
 
-/** Card position (in cards) → drawn position: flat for `d` of a step on each side of a whole card, a
-    smoothstep in between, so each card holds in focus a moment while the stack moves (0 = linear). */
-function dwell(pos: number, d: number) {
-  if (d <= 0) return pos
-  const n = Math.floor(pos)
-  const t = Math.min(1, Math.max(0, (pos - n - d) / (1 - 2 * d)))
-  return n + t * t * (3 - 2 * t)
+/** Card position (in cards) → drawn position: the stack slows down around each whole card and speeds up
+    between two, so each card lingers in focus while the stack moves. A sine ease, so it never stops dead
+    (no tick): speed is (1 − a) of normal on a card and (1 + a) halfway between. a = 0 → linear. */
+function dwell(pos: number, a: number) {
+  if (a <= 0) return pos
+  return pos - (a * Math.sin(2 * Math.PI * pos)) / (2 * Math.PI)
 }
 
 function darkenColor(hex: string, lightness = 12, satBoost = 10) {
@@ -360,14 +359,14 @@ export default function CardCarousel({ items, portrait = null }: { items: Carous
       currentValue.current += delta * k
       if (Math.abs(delta) < 0.01) currentValue.current = scrollValue.current
 
-      // Dwell: the cards hold in focus briefly around each whole card while the stack moves; eased
+      // Dwell: the stack slows down around each whole card while it moves (cards linger in focus); eased
       // off while a finger drags (the card stays under the finger) and back on after release.
       dwellAmt.current += ((dragging.current ? 0 : flow.dwell) - dwellAmt.current) * Math.min(1, 0.15 * frames)
       if (Math.abs(dwellAmt.current - flow.dwell) < 0.001 && !dragging.current) dwellAmt.current = flow.dwell
       const shown = dwell(currentValue.current / Z_DISTANCE, dwellAmt.current) * Z_DISTANCE
       shownValue.current = shown
 
-      // Title/description once the stack looks still (the card can sit in its hold before the lerp ends).
+      // Title/description once the stack looks still (it creeps into focus slowly at the end of the lerp).
       const resting = !dragging.current && Math.abs(scrollValue.current - shown) < Z_DISTANCE * 0.02
       if (resting !== lastIdx.current.resting) {
         lastIdx.current.resting = resting

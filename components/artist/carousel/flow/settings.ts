@@ -11,14 +11,14 @@ export type FlowSettings = {
   cardSize: number;
   /** Curvature of the two lanes (0.1 ≈ straight diagonals, 0.9 = round almond). */
   bend: number;
-  /** Share of each card step, on either side of a card, where the moving stack holds it in focus (0 = off). */
+  /** How much the moving stack slows down on each card (0 = off, 0.6 = 40 % of normal speed in focus). */
   dwell: number;
   glow: boolean;
   lines: boolean;
   grain: boolean;
 };
 
-export const DEFAULTS: FlowSettings = { fadeAt: 0.55, cardSize: 0.65, bend: 0.35, dwell: 0.18, glow: true, lines: false, grain: true };
+export const DEFAULTS: FlowSettings = { fadeAt: 0.55, cardSize: 0.65, bend: 0.35, dwell: 0.6, glow: true, lines: false, grain: true };
 
 const KEY = "artist-flow-tune";
 const EVENT = "artist-flow-tune";
