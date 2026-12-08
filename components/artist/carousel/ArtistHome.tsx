@@ -13,12 +13,13 @@ import { plainExcerpt } from "@/lib/artist/excerpt";
 import { cancelFlight } from "../lib/pageTransition";
 
 export type HomeProject = NonNullable<ARTIST_HOME_QUERY_RESULT>["projects"][number];
+export type HomePortrait = NonNullable<ARTIST_HOME_QUERY_RESULT>["portrait"];
 
 // Replaces next/dynamic(ssr: false): render the carousel on the client only.
 const subscribe = () => () => {};
 const useMounted = () => useSyncExternalStore(subscribe, () => true, () => false);
 
-export function ArtistHome({ projects }: { projects: HomeProject[] }) {
+export function ArtistHome({ projects, portrait }: { projects: HomeProject[]; portrait?: HomePortrait | null }) {
   const { locale, href, t } = useAppContext();
   const mounted = useMounted();
 
@@ -75,7 +76,7 @@ export function ArtistHome({ projects }: { projects: HomeProject[] }) {
       <div className="h-screen overflow-hidden">{mounted && localized.length > 0 ? (
           // useSearchParams inside → Suspense boundary (prerendered page).
           <Suspense fallback={null}>
-            <CardCarousel items={localized} />
+            <CardCarousel items={localized} portrait={portrait ?? null} />
           </Suspense>
         ) : null}</div>
     </main>

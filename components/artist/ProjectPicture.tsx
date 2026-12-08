@@ -65,7 +65,7 @@ export default function ProjectPicture({
                 prevVisibility();
               }
             }}>
-            {(width ?? 0) > 1024 && <AiFillCaretLeft className="opacity-0 group-hover:opacity-30 transition duration-300 w-10 h-10 " />}
+            {(width ?? 0) > 1024 && !immersive && <AiFillCaretLeft className="opacity-0 group-hover:opacity-30 transition duration-300 w-10 h-10 " />}
           </div>
           <div
             role="button"
@@ -79,7 +79,7 @@ export default function ProjectPicture({
                 nextVisibility();
               }
             }}>
-            {(width ?? 0) > 1024 && <AiFillCaretRight className="opacity-0 group-hover:opacity-30 transition duration-300 w-10 h-10 " />}
+            {(width ?? 0) > 1024 && !immersive && <AiFillCaretRight className="opacity-0 group-hover:opacity-30 transition duration-300 w-10 h-10 " />}
           </div>
         </>
       )}

@@ -30,7 +30,7 @@ export default async function ArtistHomePage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(artistHomeJsonLd(lang, projects)) }} />
-      <ArtistHome projects={projects} />
+      <ArtistHome projects={projects} portrait={data?.portrait ?? null} />
     </>
   );
 }

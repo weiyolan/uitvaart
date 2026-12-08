@@ -345,7 +345,7 @@ export default function ProjectCarousel({
               aria-pressed={immersive}
               data-immersive-toggle=""
               onClick={toggleImmersive}
-              className={`flex justify-center items-center w-[50px] h-[50px] ${FADE} focus:outline-hidden focus-visible:opacity-100 ${hideAll ? "opacity-0" : immersive ? "opacity-50 hover:opacity-100" : "opacity-80 hover:opacity-100"}`}
+              className={`flex justify-center items-center w-[50px] h-[50px] ${FADE} focus:outline-hidden focus-visible:opacity-100 ${hideAll ? "opacity-0" : immersive ? "opacity-30 hover:opacity-70" : "opacity-55 hover:opacity-100"}`}
             >
               <svg className="w-[17px] sm:w-[19px]" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 {immersive ? (

@@ -688,7 +688,8 @@ export const CORPORATE_QUERY = defineQuery(`{
 export const CORPORATE_CASE_SLUGS_QUERY = defineQuery(`*[_type == "corporateCase" && defined(slug.current)].slug.current`);
 
 /* ---------- Artist chapter (/[lang]/artist) ----------
-   (home "trail": the first gallery photos, for the front card's cursor flip-book, carousel/PhotoTrail.)
+   (home "trail": the first gallery photos, for the front card's cursor flip-book, carousel/PhotoTrail;
+   home "portrait": Milo's portrait from Corporate → Over mij, under the cursor on his contact details.)
    Projected into the SHAPE OF THE OLD miloweiler.com props, so the copied
    components stay 1:1: locale objects {en, fr, nl} (each with fallback),
    images as {alt{en,fr,nl}, image{hotspot, crop, asset{url, metadata}}},
@@ -705,6 +706,7 @@ export const ARTIST_HOME_QUERY = defineQuery(`{
     "count": count(gallery[defined(photo)]),
     "trail": gallery[defined(photo)][0...14].photo->image{hotspot, "asset": asset->{_id, "_ref": _id, url, metadata{lqip, dimensions{aspectRatio}}}}
   },
+  "portrait": *[_type == "corporatePage"][0].about.photo->image{hotspot, "asset": asset->{_id, "_ref": _id, url, metadata{lqip, dimensions{aspectRatio}}}},
   "seo": *[_id == "artistPage"][0].seo{ "title": {"en": coalesce(metaTitle[language == "en"][0].value, metaTitle[language == "nl"][0].value), "fr": coalesce(metaTitle[language == "fr"][0].value, metaTitle[language == "en"][0].value, metaTitle[language == "nl"][0].value), "nl": coalesce(metaTitle[language == "nl"][0].value, metaTitle[language == "en"][0].value)}, "description": {"en": coalesce(metaDescription[language == "en"][0].value, metaDescription[language == "nl"][0].value), "fr": coalesce(metaDescription[language == "fr"][0].value, metaDescription[language == "en"][0].value, metaDescription[language == "nl"][0].value), "nl": coalesce(metaDescription[language == "nl"][0].value, metaDescription[language == "en"][0].value)}, "image": ogImage->image.asset->url, noIndex }
 }`);
 

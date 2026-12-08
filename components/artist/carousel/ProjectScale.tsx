@@ -15,7 +15,7 @@ export default function ProjectScale({ activeIndex, labels, onSelect }: { active
       <span className="font-mono text-xs md:text-sm tabular-nums text-foreground/70 whitespace-nowrap shrink-0">
         <span className="text-foreground">{pad2(activeIndex + 1)}</span> / {pad2(total)}
       </span>
-      <div className="relative flex items-end justify-between flex-1 min-w-0 max-w-[min(56vw,760px)] h-6 pointer-events-auto" onMouseLeave={() => setHover(null)}>
+      <div className="relative flex items-end justify-between flex-1 min-w-0 max-w-[min(56vw,520px)] h-6 pointer-events-auto" onMouseLeave={() => setHover(null)}>
         {labels.map((label, i) => {
           // Wrapped distance to the active project (the stack loops).
           const raw = Math.abs(i - activeIndex);
@@ -36,7 +36,7 @@ export default function ProjectScale({ activeIndex, labels, onSelect }: { active
             >
               <span
                 aria-hidden
-                className="block w-px bg-foreground rounded-full"
+                className="block w-px md:w-[2px] bg-foreground rounded-full"
                 style={{ height: h, opacity: o, transition: "height .45s cubic-bezier(.22,1,.36,1), opacity .45s ease" }}
               />
             </button>
