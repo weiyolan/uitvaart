@@ -9,6 +9,9 @@ import { corporatePath, servicePath } from "@/lib/routes";
 import { CORPORATE_LINK_LABEL } from "@/lib/entry-content";
 import { contactInfo } from "@/lib/business";
 
+// Web-design credit (ywdesign.co has the same three locales).
+const CREDIT: Record<Locale, string> = { nl: "Website door", en: "Site by", fr: "Site par" };
+
 export function Footer({
   lang,
   nav,
@@ -67,6 +70,12 @@ export function Footer({
         <div className="foot-bottom">
           <span>{foot.rights}</span>
           <span>{foot.made}</span>
+          <span>
+            {CREDIT[lang]}{" "}
+            <a href={`https://ywdesign.co/${lang}`} style={{ color: "inherit", textDecoration: "underline" }}>
+              ywdesign.co
+            </a>
+          </span>
         </div>
       </div>
     </footer>
